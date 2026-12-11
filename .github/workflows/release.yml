@@ -1,0 +1,86 @@
+name: Build and release Pocket Archivist
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Lua and run the journal regression tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.1
+          for file in PocketArchivist/*.lua; do luac5.1 -p "$file"; done
+          lua5.1 tests/journal.lua
+      - name: Test the release workflow offline
+        run: bash tests/release.sh
+      - name: Package the add-on
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python3 scripts/build.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/build.py
+          fi
+          unzip -t dist/PocketArchivist-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketArchivist
+          path: dist/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pocket-archivist-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: PocketArchivist
+          path: dist
+      - name: Attach the tested ZIP to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          zip="dist/PocketArchivist-${tag#v}.zip"
+          name=$(basename "$zip")
+          if gh release view "$tag" >/dev/null 2>&1; then
+            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+            if grep -Fqx "$name" <<< "$assets"; then
+              gh release download "$tag" --pattern "$name" --dir "$RUNNER_TEMP"
+              cmp "$zip" "$RUNNER_TEMP/$name"
+            else
+              gh release upload "$tag" "$zip"
+            fi
+          else
+            flags=()
+            if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$tag" "$zip" --verify-tag --title "Pocket Archivist ${tag#v}" \
+              --notes-file CHANGELOG.md "${flags[@]}"
+          fi
+      - name: Upload the same ZIP to CurseForge
+        if: vars.CURSEFORGE_PROJECT_ID != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: bash scripts/curseforge.sh "$GITHUB_REF_NAME" "dist/PocketArchivist-${GITHUB_REF_NAME#v}.zip"

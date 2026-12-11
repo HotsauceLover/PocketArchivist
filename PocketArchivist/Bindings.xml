@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="POCKETARCHIVIST_TOGGLE" header="POCKETARCHIVIST">
+        PocketArchivistToggle()
+    </Binding>
+    <Binding name="POCKETARCHIVIST_INSPECT">
+        PocketArchivistInspect()
+    </Binding>
+</Bindings>
