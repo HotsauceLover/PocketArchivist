@@ -1,4 +1,4 @@
-Pocket Archivist 0.5.0
+Pocket Archivist 0.5.1
 An in-game field guide for WoW Forever
 
 Install or update

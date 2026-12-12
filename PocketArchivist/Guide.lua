@@ -7,6 +7,7 @@ guide.releases = {
     {version = "0.3.0", page = true, text = "Look up quests, items, and people. Quest pages include live objectives and selected landmark directions."},
     {version = "0.4.0", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
     {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
+    {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
 }
 
 guide.passage = [[Every journey leaves something forgotten.
@@ -39,8 +40,12 @@ end
 
 function guide.Greeting()
     local first = guide.FirstVisit()
-    local name = UnitName("player")
+    local name, surname = UnitName("player")
     if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
+        if not (issecretvalue and issecretvalue(surname)) and type(surname) == "string" and surname ~= "" then
+            local separator = Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR
+            name = name .. separator .. surname
+        end
         return (first and "A book for your travels, %s." or "Welcome back, %s."):format(name)
     end
     return first and "A book for your travels." or "Welcome back."

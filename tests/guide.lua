@@ -12,7 +12,8 @@ local function boot(saved, releases)
     end
     C_Timer = {After = function(_, fn) timers[#timers + 1] = fn end}
     function InCombatLockdown() return session.combat end
-    function UnitName() return session.name end
+    function UnitName() return session.name, session.surname end
+    Constants = {CharacterNameSeparatorConsts = {CHARACTERNAME_SURNAME_SEPARATOR = " "}}
     assert(loadfile("PocketArchivist/Guide.lua"))("PocketArchivist", archive)
     if releases then archive.Guide.releases = releases end
     function archive.Chat(message) session.chat[#session.chat + 1] = message end
@@ -47,6 +48,10 @@ assert(s.pages[1] == "welcome" and #s.chat == 1 and s.guide.FirstVisit())
 assert(s.guide.Greeting() == "A book for your travels.")
 s.name = "Mira"
 assert(s.guide.Greeting() == "A book for your travels, Mira.")
+s.surname = "Brightbrook"
+assert(s.guide.Greeting() == "A book for your travels, Mira Brightbrook.")
+s.surname = ""
+assert(s.guide.Greeting() == "A book for your travels, Mira.")
 s = boot(PocketArchivistGuide) -- Reload while the first splash is still open.
 s:login()
 assert(s.pages[1] == "welcome" and #s.chat == 0)
@@ -56,6 +61,8 @@ s = boot(PocketArchivistGuide)
 s.name = "Orin"
 s:login()
 assert(#s.pages == 0 and #s.chat == 0 and s.guide.Greeting() == "Welcome back, Orin.")
+s.surname = "Stoneheart"
+assert(s.guide.Greeting() == "Welcome back, Orin Stoneheart.")
 
 -- A future fix, feature and second fix. Their publication order also works with prerelease tags.
 local releases = {

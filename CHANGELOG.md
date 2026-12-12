@@ -1,4 +1,8 @@
-# Pocket Archivist 0.5.0
+# Pocket Archivist 0.5.1
+
+- The introduction greets your character using both first name and surname, following WoW Forever's name formatting.
+
+## Pocket Archivist 0.5.0
 
 - A parchment welcome greets your character by name. Open the archive or close the welcome once for all your characters.
 - Revisit the introduction through **Help**. The book keeps your place while you read.
