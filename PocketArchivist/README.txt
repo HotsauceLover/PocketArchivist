@@ -1,4 +1,4 @@
-Pocket Archivist 0.4.0
+Pocket Archivist 0.5.0
 An in-game field guide for WoW Forever
 
 Install or update
@@ -13,6 +13,8 @@ https://www.curseforge.com/wow/addons/questiedb
 Open the book
 
 /pa                      Your quest log. Use it again to close the book.
+/pa help                 Reread the welcome for your current character.
+/pa updates              Read release notes or change automatic update pages.
 /pa 99162                A quest by ID, including after turn-in.
 /pa item Deviate Hide    Item sources and connections to your active quests.
 /pa npc Deviate Viper    Creature locations and quests involving that NPC.
@@ -24,6 +26,19 @@ empty quest search returns to your log. Click the book beside Back on a
 quest's Map & Quest Log detail page for a direct lookup. Shift-click retains
 the game's tracking behavior. Drag the book to move it. Its position is
 saved when you log out or reload.
+
+Welcome and release notes
+
+The book opens to a welcome page on your first login after installation or
+an upgrade from an older edition without the welcome. Open the Archive takes
+you to your quests. Clicking the X or pressing Escape dismisses the welcome
+for all your characters. Open Help in the book to read it again.
+
+After a significant update, one page covers the changes since your last
+edition. Routine fixes appear in chat. Automatic pages wait until loading
+and combat have ended and the book is free. To use chat announcements alone,
+uncheck Show update pages automatically under Help > Release notes. Help's
+Return to the Archive button takes you back to the entry you were reading.
 
 Your notebook
 

@@ -1,0 +1,132 @@
+local _, archive = ...
+local guide = {}
+archive.Guide = guide
+
+-- Keep releases in publication order. Only editions with a page open the book automatically.
+guide.releases = {
+    {version = "0.3.0", page = true, text = "Look up quests, items, and people. Quest pages include live objectives and selected landmark directions."},
+    {version = "0.4.0", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
+    {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
+}
+
+guide.passage = [[Every journey leaves something forgotten.
+
+A name overheard at an inn. A path beyond the ridge. A promise made before the road grew long.
+
+These pages hold what memory lets slip—and leave room for what you discover.
+
+Open them when you need a familiar landmark. Leave a note for your next visit. The road remains yours.]]
+
+guide.instructions = "Search for quests, items, and people by name or ID. Consult your current quests, bookmark useful entries, and keep personal notes for another day."
+
+local function settings()
+    if type(PocketArchivistGuide) ~= "table" then PocketArchivistGuide = {} end
+    return PocketArchivistGuide
+end
+
+local function releaseIndex(version)
+    if type(version) ~= "string" then return 0 end
+    for i, release in ipairs(guide.releases) do
+        if release.version == version then return i end
+    end
+    -- A newer installation may already have recorded a version this copy does not know.
+    return math.huge
+end
+
+function guide.FirstVisit()
+    return releaseIndex(settings().seenVersion) == 0
+end
+
+function guide.Greeting()
+    local first = guide.FirstVisit()
+    local name = UnitName("player")
+    if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
+        return (first and "A book for your travels, %s." or "Welcome back, %s."):format(name)
+    end
+    return first and "A book for your travels." or "Welcome back."
+end
+
+function guide.AutoUpdates()
+    return settings().autoUpdates ~= false
+end
+
+function guide.SetAutoUpdates(enabled)
+    settings().autoUpdates = enabled == true
+end
+
+function guide.ReleaseText(onlyNew)
+    local first = onlyNew and releaseIndex(settings().seenVersion) + 1 or 1
+    local entries = {}
+    for i = #guide.releases, first, -1 do
+        local release = guide.releases[i]
+        entries[#entries + 1] = release.version .. "\n" .. release.text
+    end
+    return table.concat(entries, "\n\n")
+end
+
+function guide.Acknowledge(view)
+    local s = settings()
+    local seen = releaseIndex(s.seenVersion)
+    if ((view == "welcome" and seen == 0) or (view == "updates" and seen > 0)) and seen < #guide.releases then
+        s.seenVersion = guide.releases[#guide.releases].version
+    end
+end
+
+function archive.Chat(message)
+    print("|cffcda75ePocket Archivist:|r " .. message)
+end
+
+local function pendingPage(seen)
+    if seen == 0 then return "welcome" end
+    if guide.AutoUpdates() then
+        for i = seen + 1, #guide.releases do
+            if guide.releases[i].page then return "updates" end
+        end
+    end
+end
+
+local events = CreateFrame("Frame")
+local inWorld, loading, queued, finished
+local function check()
+    queued = false
+    if not inWorld or loading or InCombatLockdown() then return end
+    local s = settings()
+    local seen = releaseIndex(s.seenVersion)
+    local latest = #guide.releases
+    if seen < latest then
+        if releaseIndex(s.announcedVersion) < latest then
+            if seen == 0 then
+                archive.Chat("A few pages for the road ahead. Type |cffffdc91/pa|r to open your book.")
+            else
+                archive.Chat("Updated to " .. guide.releases[latest].version .. ". Type |cffffdc91/pa updates|r to read what changed.")
+            end
+            s.announcedVersion = guide.releases[latest].version
+        end
+        local view = pendingPage(seen)
+        if view then
+            if not archive.ShowGuide(view, true) then return end -- The open book will retry when closed.
+        else
+            guide.Acknowledge("updates")
+        end
+    end
+    finished = true
+    events:UnregisterAllEvents()
+end
+
+function guide.CheckWhenReady()
+    if finished or queued or not inWorld or loading then return end
+    queued = true
+    C_Timer.After(0.2, check)
+end
+
+for _, event in ipairs({"PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "LOADING_SCREEN_ENABLED",
+                        "LOADING_SCREEN_DISABLED", "PLAYER_REGEN_ENABLED"}) do
+    events:RegisterEvent(event)
+end
+events:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_ENTERING_WORLD" then inWorld = true
+    elseif event == "PLAYER_LEAVING_WORLD" then inWorld = false
+    elseif event == "LOADING_SCREEN_ENABLED" then loading = true
+    elseif event == "LOADING_SCREEN_DISABLED" then loading = false end
+    guide.CheckWhenReady()
+end)
