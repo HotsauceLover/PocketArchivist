@@ -16,12 +16,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check Lua and run the journal regression tests
+      - name: Check Lua and run the add-on tests
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y lua5.1
           for file in PocketArchivist/*.lua; do luac5.1 -p "$file"; done
           lua5.1 tests/journal.lua
+          lua5.1 tests/notebook.lua
       - name: Test the release workflow offline
         run: bash tests/release.sh
       - name: Package the add-on

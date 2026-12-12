@@ -232,7 +232,27 @@ local function liveState(kind, id)
     return table.concat(names, "\n")
 end
 
-local function selectEntry(id, preserve)
+local function rememberSelection()
+    if book.selected then archive.RememberPage(book.kind, book.selected, book.entryTitle) end
+end
+
+local function rememberLookup()
+    if book:GetScript("OnUpdate") then book.rememberResult = true else rememberSelection() end
+end
+
+local function closeNotebook()
+    if book.notebook and book.notebook:IsShown() then
+        book.notebook:Hide()
+        book.index:Show()
+        book.notebookButton:SetText("Notebook")
+    end
+end
+
+local function refreshNotebook()
+    if book.notebook and book.notebook:IsShown() then book.notebook:Refresh() end
+end
+
+local function selectEntry(id, preserve, title)
     local expanded, scroll = {}, 0
     local copying = preserve and book.copy:IsShown() and book.copy.sourceBlock
     local copyingID = copying and copying.section and copying.section.sources and copying.section.sources.id
@@ -252,15 +272,25 @@ local function selectEntry(id, preserve)
         b.section = nil
     end
     book.link:SetEnabled(id ~= nil)
+    book.bookmark:SetShown(id ~= nil)
+    book.noteButton:SetShown(id ~= nil)
     if not id then
         book.title:SetText("")
         book.meta:SetText("")
         book.sheet:SetHeight(1)
         book.scroll:SetVerticalScroll(0)
-        book.url, book.state = nil, nil
+        book.url, book.state, book.entryTitle = nil, nil, nil
         return
     end
-    local page = archive.ReadEntry(book.kind, id)
+    local page = archive.ReadEntry(book.kind, id, title or (preserve and book.entryTitle))
+    book.entryTitle = page.title
+    local saved = archive.SavedPage(book.kind, id)
+    local note = saved and saved.note
+    book.bookmark:SetText(saved and saved.bookmarked and "Unbookmark" or "Bookmark")
+    book.noteButton:SetText(note and "Edit note" or "Add note")
+    if note then
+        table.insert(page.blocks, 1, {heading = "My note", body = note:gsub("|", "||")})
+    end
     book.url, book.state = page.url, liveState(book.kind, id)
     book.title:SetText(page.title)
     book.meta:SetText(page.meta)
@@ -291,7 +321,7 @@ local function showPage(number, preferred, preserve)
     local pages = math.ceil(#matches / ROWS)
     book.page = math.max(1, math.min(number, pages))
     local offset = (book.page - 1) * ROWS
-    local selected = matches[offset + 1] and matches[offset + 1].id
+    local selected = matches[offset + 1]
     for i, row in ipairs(book.rows) do
         local match = matches[offset + i]
         row.questID = match and match.id
@@ -299,13 +329,13 @@ local function showPage(number, preferred, preserve)
         if match then
             row.title:SetText(match.title)
             row.sub:SetText(archive.Summary(match.id, book.kind))
-            if match.id == preferred then selected = preferred end
+            if match.id == preferred then selected = match end
         end
     end
     book.prev:SetEnabled(book.page > 1)
     book.next:SetEnabled(book.page < pages)
     book.count:SetText(pages > 0 and ("%d / %d"):format(book.page, pages) or "")
-    selectEntry(selected, preserve)
+    selectEntry(selected and selected.id, preserve, selected and selected.title)
 end
 
 local function showJournal(preserve)
@@ -338,6 +368,7 @@ local function search(wait)
     local query = archive.Trim(book.search:GetText())
     if book.query == query and book.queryKind == kind then return end
     book.query, book.queryKind = query, kind
+    book.rememberResult = false
     book:SetScript("OnUpdate", nil)
     book.matches = {}
     showPage(1)
@@ -354,10 +385,14 @@ local function search(wait)
         local result = step()
         if not result then return end
         self:SetScript("OnUpdate", nil)
-        if kind == "Quest" and #result == 0 then
+        if #result == 0 then
             local numeric = tonumber(query:match("^#?(%d+)$"))
-            if numeric and C_QuestLog.IsOnQuest(numeric) then
-                result[1] = {id = numeric, title = C_QuestLog.GetTitleForQuestID(numeric) or ("Quest #" .. numeric)}
+            if numeric then
+                local title = archive.RememberedTitle(kind, numeric)
+                if kind == "Quest" and C_QuestLog.IsOnQuest(numeric) then
+                    title = C_QuestLog.GetTitleForQuestID(numeric) or title or ("Quest #" .. numeric)
+                end
+                if title then result[1] = {id = numeric, title = title} end
             end
         end
         self.matches = result
@@ -369,6 +404,11 @@ local function search(wait)
             self.status:SetText(("%d %s"):format(#result, singular .. (#result == 1 and "" or "s")))
         end
         showPage(1)
+        if self.rememberResult then
+            self.rememberResult = false
+            rememberSelection()
+            refreshNotebook()
+        end
     end)
 end
 
@@ -377,6 +417,165 @@ local function setQuery(kind, query)
     for key, tab in pairs(book.tabs) do tab:SetEnabled(key ~= kind) end
     book.search:SetText(query)
     search(0)
+end
+
+local function indexRow(index, i)
+    local row = CreateFrame("Button", nil, index)
+    row:SetPoint("TOPLEFT", 7, -91 - (i - 1) * 38)
+    row:SetSize(233, 37)
+    row.mark = row:CreateTexture(nil, "BACKGROUND")
+    row.mark:SetAllPoints()
+    row.mark:SetColorTexture(0.54, 0.32, 0.10, 0.30)
+    local hover = row:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetAllPoints()
+    hover:SetColorTexture(0.56, 0.36, 0.15, 0.17)
+    row.title = font(row, "GameFontNormal", INK)
+    row.title:SetPoint("TOPLEFT", 8, -4)
+    row.title:SetSize(215, 16)
+    row.title:SetWordWrap(false)
+    row.sub = font(row, "GameFontHighlightSmall", SEPIA)
+    row.sub:SetPoint("TOPLEFT", 8, -21)
+    row.sub:SetSize(215, 15)
+    row.sub:SetWordWrap(false)
+    return row
+end
+
+local function indexPager(index, owner, turn)
+    owner.prev, owner.next = button(index, "Prev", 55), button(index, "Next", 55)
+    owner.prev:SetPoint("BOTTOMLEFT", 14, 12)
+    owner.next:SetPoint("BOTTOMRIGHT", -14, 12)
+    owner.prev:SetScript("OnClick", function() turn(-1) end)
+    owner.next:SetScript("OnClick", function() turn(1) end)
+    owner.count = font(index, "GameFontNormalSmall", SEPIA)
+    owner.count:SetPoint("CENTER", index, "BOTTOM", 0, 23)
+    index:EnableMouseWheel(true)
+    index:SetScript("OnMouseWheel", function(_, delta)
+        if delta < 0 and owner.next:IsEnabled() then turn(1)
+        elseif delta > 0 and owner.prev:IsEnabled() then turn(-1) end
+    end)
+end
+
+local emptyNotebook = {
+    Recent = "Click a result or press Enter after a search to keep a lookup here.",
+    Bookmarks = "Use Bookmark on an entry to find it here on any character.",
+    Notes = "Use Add note on an entry to keep a reminder for all your characters.",
+}
+
+local function createNotebook(parent)
+    local index = paper(parent, 12, 247, 0.95)
+    index.view, index.number, index.tabs, index.rows = "Recent", 1, {}, {}
+    local status = font(index, "GameFontHighlightSmall", SEPIA)
+    status:SetPoint("TOPLEFT", 16, -47)
+    status:SetWidth(215)
+    local function show(number)
+        local pages = math.ceil(#index.entries / ROWS)
+        index.number = math.max(1, math.min(number, pages))
+        for i, row in ipairs(index.rows) do
+            local entry = index.entries[(index.number - 1) * ROWS + i]
+            row.entry = entry
+            row:SetShown(entry ~= nil)
+            if entry then
+                row.title:SetText(entry.title)
+                local kind = entry.kind == "Npc" and "NPC" or entry.kind
+                local sub = index.view == "Notes" and entry.note:gsub("|", "||") or ("#" .. entry.id)
+                row.sub:SetText(kind .. "  ·  " .. sub)
+                row.mark:SetShown(entry.kind == parent.kind and entry.id == parent.selected)
+            end
+        end
+        index.prev:SetEnabled(index.number > 1)
+        index.next:SetEnabled(index.number < pages)
+        index.count:SetText(pages > 0 and ("%d / %d"):format(index.number, pages) or "")
+    end
+    function index:Refresh()
+        self.entries = archive.NotebookPages(self.view)
+        status:SetText(#self.entries == 0 and emptyNotebook[self.view]
+            or (self.view == "Recent" and "This character" or "All characters"))
+        for key, tab in pairs(self.tabs) do tab:SetEnabled(key ~= self.view) end
+        show(self.number)
+    end
+    local left = 10
+    for _, view in ipairs({"Recent", "Bookmarks", "Notes"}) do
+        local width = view == "Bookmarks" and 90 or 65
+        local tab = button(index, view, width)
+        tab:SetPoint("TOPLEFT", left, -9)
+        left = left + width + 3
+        tab:SetScript("OnClick", function()
+            index.view, index.number = view, 1
+            index:Refresh()
+        end)
+        index.tabs[view] = tab
+    end
+    for i = 1, ROWS do
+        local row = indexRow(index, i)
+        row:SetScript("OnClick", function() archive.OpenEntry(row.entry.kind, row.entry.id) end)
+        index.rows[i] = row
+    end
+    indexPager(index, index, function(delta) show(index.number + delta) end)
+    return index
+end
+
+local function createNoteEditor(parent)
+    local editor = CreateFrame("Frame", nil, parent)
+    editor:SetAllPoints(parent)
+    editor:SetFrameStrata("DIALOG")
+    editor:SetFrameLevel(parent:GetFrameLevel() + 25)
+    editor:EnableMouse(true)
+    editor:EnableMouseWheel(true)
+    local dialog = CreateFrame("Frame", nil, editor, "BackdropTemplate")
+    dialog:SetSize(420, 116)
+    dialog:SetPoint("CENTER")
+    panel(dialog)
+    local label = font(dialog, "GameFontNormal", GOLD)
+    label:SetPoint("TOPLEFT", 18, -14)
+    label:SetSize(382, 18)
+    label:SetWordWrap(false)
+    local edit = CreateFrame("EditBox", nil, dialog, "InputBoxTemplate")
+    edit:SetPoint("TOPLEFT", 22, -37)
+    edit:SetSize(375, 26)
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(archive.NoteLimit)
+    local limit = font(dialog, "GameFontHighlightSmall", GOLD)
+    limit:SetPoint("BOTTOMLEFT", 18, 19)
+    limit:SetText(archive.NoteLimit .. " characters max")
+    local save, cancel = button(dialog, "Save", 102), button(dialog, "Cancel", 72)
+    save:SetPoint("BOTTOMRIGHT", -15, 14)
+    cancel:SetPoint("RIGHT", save, "LEFT", -5, 0)
+    local function changed()
+        local text = archive.Trim(edit:GetText())
+        save:SetText(text == "" and editor.original ~= "" and "Remove note" or "Save")
+        save:SetEnabled(text ~= editor.original)
+    end
+    local function accept()
+        if archive.Trim(edit:GetText()) ~= editor.original then
+            archive.SaveNote(editor.kind, editor.id, editor.title, edit:GetText())
+            archive.RememberPage(editor.kind, editor.id, editor.title)
+            if parent.kind == editor.kind and parent.selected == editor.id then
+                selectEntry(editor.id, true, editor.title)
+            end
+            refreshNotebook()
+        end
+        editor:Hide()
+    end
+    save:SetScript("OnClick", accept)
+    cancel:SetScript("OnClick", function() editor:Hide() end)
+    edit:SetScript("OnTextChanged", changed)
+    edit:SetScript("OnEnterPressed", accept)
+    edit:SetScript("OnEscapePressed", function() editor:Hide() end)
+    editor:SetScript("OnHide", function() edit:ClearFocus() end)
+    function editor:Open(kind, id, title)
+        local saved = archive.SavedPage(kind, id)
+        self.original = saved and saved.note or ""
+        self.kind, self.id, self.title = kind, id, title
+        label:SetText("Note for " .. title)
+        self:Show()
+        edit:SetText(self.original)
+        edit:SetCursorPosition(#self.original)
+        edit:SetFocus()
+        changed()
+    end
+    editor.edit, editor.save, editor.cancel = edit, save, cancel
+    editor:Hide()
+    return editor
 end
 
 local function createBook()
@@ -427,6 +626,19 @@ local function createBook()
     close:SetScript("OnClick", function() f:Hide() end)
 
     local index = paper(f, 12, 247, 0.95)
+    f.index = index
+    f.notebookButton = button(f, "Notebook", 106)
+    f.notebookButton:SetPoint("RIGHT", close, "LEFT", -5, 0)
+    f.notebookButton:SetScript("OnClick", function()
+        if f.notebook and f.notebook:IsShown() then closeNotebook() return end
+        f.search:ClearFocus()
+        f.copy:Hide()
+        index:Hide()
+        f.notebook = f.notebook or createNotebook(f)
+        f.notebook:Show()
+        f.notebook:Refresh()
+        f.notebookButton:SetText("Back to index")
+    end)
     local right = paper(f, 262, WIDTH - 274, 1)
     f.kind, f.tabs = "Quest", {}
     for i, kind in ipairs({"Quest", "Item", "Npc"}) do
@@ -452,39 +664,16 @@ local function createBook()
 
     f.rows, f.blocks, f.matches, f.page = {}, {}, {}, 1
     for i = 1, ROWS do
-        local row = CreateFrame("Button", nil, index)
-        row:SetPoint("TOPLEFT", 7, -91 - (i - 1) * 38)
-        row:SetSize(233, 37)
-        row.mark = row:CreateTexture(nil, "BACKGROUND")
-        row.mark:SetAllPoints()
-        row.mark:SetColorTexture(0.54, 0.32, 0.10, 0.30)
-        local hover = row:CreateTexture(nil, "HIGHLIGHT")
-        hover:SetAllPoints()
-        hover:SetColorTexture(0.56, 0.36, 0.15, 0.17)
-        row.title = font(row, "GameFontNormal", INK)
-        row.title:SetPoint("TOPLEFT", 8, -4)
-        row.title:SetSize(215, 16)
-        row.title:SetWordWrap(false)
-        row.sub = font(row, "GameFontHighlightSmall", SEPIA)
-        row.sub:SetPoint("TOPLEFT", 8, -21)
-        row.sub:SetSize(215, 15)
-        row.sub:SetWordWrap(false)
-        row:SetScript("OnClick", function() input:ClearFocus() selectEntry(row.questID) end)
+        local row = indexRow(index, i)
+        row:SetScript("OnClick", function()
+            input:ClearFocus()
+            selectEntry(row.questID, false, row.title:GetText())
+            rememberSelection()
+        end)
         row:Hide()
         f.rows[i] = row
     end
-    f.prev, f.next = button(index, "Prev", 55), button(index, "Next", 55)
-    f.prev:SetPoint("BOTTOMLEFT", 14, 12)
-    f.next:SetPoint("BOTTOMRIGHT", -14, 12)
-    f.prev:SetScript("OnClick", function() showPage(f.page - 1) end)
-    f.next:SetScript("OnClick", function() showPage(f.page + 1) end)
-    f.count = font(index, "GameFontNormalSmall", SEPIA)
-    f.count:SetPoint("CENTER", index, "BOTTOM", 0, 23)
-    index:EnableMouseWheel(true)
-    index:SetScript("OnMouseWheel", function(_, delta)
-        if delta < 0 and f.next:IsEnabled() then showPage(f.page + 1)
-        elseif delta > 0 and f.prev:IsEnabled() then showPage(f.page - 1) end
-    end)
+    indexPager(index, f, function(delta) showPage(f.page + delta) end)
 
     f.scroll = CreateFrame("ScrollFrame", "PocketArchivistScroll", right, "UIPanelScrollFrameTemplate")
     f.scroll:SetPoint("TOPLEFT", 21, -16)
@@ -500,15 +689,38 @@ local function createBook()
     f.link = button(right, "Wowhead link", 108)
     f.link:SetPoint("BOTTOMRIGHT", -12, 12)
     f.link:SetScript("OnClick", function() copyText("Copy Wowhead link", f.url) end)
+    f.bookmark = button(right, "Bookmark", 100)
+    f.bookmark:SetPoint("BOTTOMLEFT", 16, 12)
+    f.bookmark:SetScript("OnClick", function()
+        input:ClearFocus()
+        local marked = archive.ToggleBookmark(f.kind, f.selected, f.entryTitle)
+        f.bookmark:SetText(marked and "Unbookmark" or "Bookmark")
+        rememberSelection()
+        refreshNotebook()
+    end)
+    f.noteButton = button(right, "Add note", 78)
+    f.noteButton:SetPoint("LEFT", f.bookmark, "RIGHT", 5, 0)
+    f.noteButton:SetScript("OnClick", function()
+        input:ClearFocus()
+        f.copy:Hide()
+        f.noteEditor = f.noteEditor or createNoteEditor(f)
+        f.noteEditor:Open(f.kind, f.selected, f.entryTitle)
+    end)
     f.copy = createCopyDialog(f)
     showPage(1)
 
     input:SetScript("OnTextChanged", function() search(0.12) end)
     input:SetScript("OnEscapePressed", function(self) self:ClearFocus() f:Hide() end)
-    input:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    input:SetScript("OnEnterPressed", function(self)
+        search(0)
+        if f.query ~= "" then rememberLookup() end
+        self:ClearFocus()
+    end)
     f:SetScript("OnHide", function()
         input:ClearFocus()
         f.copy:Hide()
+        if f.noteEditor then f.noteEditor:Hide() end
+        closeNotebook()
         f:SetScript("OnUpdate", nil)
         f.query = nil
     end)
@@ -524,8 +736,15 @@ local function open(kind, query)
     window:Show()
     window:Raise()
     window.copy:Hide()
+    if window.noteEditor then window.noteEditor:Hide() end
+    closeNotebook()
     setQuery(kind, query)
-    if query == "" then window.search:SetFocus() else window.search:ClearFocus() end
+    if query == "" then
+        window.search:SetFocus()
+    else
+        window.search:ClearFocus()
+        rememberLookup()
+    end
 end
 
 function archive.OpenEntry(kind, id)

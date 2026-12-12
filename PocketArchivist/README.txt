@@ -1,4 +1,4 @@
-Pocket Archivist 0.3.0
+Pocket Archivist 0.4.0
 An in-game field guide for WoW Forever
 
 Install or update
@@ -24,6 +24,20 @@ empty quest search returns to your log. Click the book beside Back on a
 quest's Map & Quest Log detail page for a direct lookup. Shift-click retains
 the game's tracking behavior. Drag the book to move it. Its position is
 saved when you log out or reload.
+
+Your notebook
+
+Click Notebook at the top of the book. Recent keeps the last eight entries
+you explicitly opened on this character. Click a result, press Enter on a
+search, or use a direct lookup such as /pa 99162. Bookmarking a page or
+saving a note also counts. Choose a notebook row to reopen that entry.
+Back to index returns to your search.
+
+Use Bookmark at the foot of an entry to keep it. Use Add note to write a
+one-line reminder of up to 200 characters, then press Enter or click Save.
+Your note appears at the top of the entry. To remove it, choose Edit note,
+clear the text, and click Remove note. Cancel or Escape discards an edit.
+Bookmarks and notes are saved independently and shared across your characters.
 
 Tooltips and objectives
 
