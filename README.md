@@ -9,6 +9,8 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 | In game | Opens |
 | --- | --- |
 | `/pa` | Your current quests |
+| **Help** or `/pa help` | The introduction, addressed to your current character |
+| `/pa updates` | Release notes and the automatic update page setting |
 | Book icon beside Back in the native quest details | The selected quest |
 | `/pa 99162` | Treacherous Cold |
 | `/pa item Deviate Hide` | Item sources and active quest connections |
@@ -17,6 +19,8 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 | `/pa center` | The book at the center of the screen |
 
 Choose the hover shortcut under **Options → Keybindings → Pocket Archivist**. The add-on assigns no default key. [Player guide](PocketArchivist/README.txt)
+
+The introduction opens once per account, including when upgrading from 0.4.0. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
 
 **Notebook** reopens the last eight entries you looked up on this character. Use **Bookmark** to keep a page or **Add note** to write a short reminder on a quest, item, or NPC. Bookmarks and notes are available to your other characters. The **Notes** tab also lists entries you wrote on without bookmarking them.
 
@@ -37,6 +41,6 @@ To enable automatic CurseForge uploads, create a World of Warcraft add-on projec
 
 Once configured, the next version tag uploads the same ZIP to CurseForge, targets the exact Forever patch in the TOC and declares QuestieDB as a required dependency. Successful uploads show their CurseForge file ID on the GitHub release asset. CurseForge controls review and publication. [CurseForge author tokens](https://authors.curseforge.com/account/api-tokens) · [CurseForge upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api)
 
-For a release, update the add-on version in the TOC and player guide, update CHANGELOG.md, commit and push to main, then push the matching version tag. The release job can be rerun for that same tag after setting up CurseForge. For a local ZIP, run `python3 scripts/build.py` using Python 3.9 or newer.
+For a release, update the add-on version in the TOC and player guide, update CHANGELOG.md, and append a short entry to `Guide.lua`'s release list. Set `page = true` for a change that warrants an automatic page. A routine fix only needs the version and text. Commit and push to main, then push the matching version tag. The release job can be rerun for that same tag after setting up CurseForge. For a local ZIP, run `python3 scripts/build.py` using Python 3.9 or newer.
 
 If a transfer loses its response, the GitHub asset label shows “CurseForge upload pending.” Check the project's Files tab. If the file arrived, edit the GitHub asset label to end in “CurseForge file 12345” using its actual ID. If it did not arrive, clear the label and rerun the release job. This preserves one upload per tag.

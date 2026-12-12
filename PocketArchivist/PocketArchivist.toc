@@ -1,16 +1,17 @@
 ## Interface: 16001
 ## Title: Pocket Archivist
 ## Notes: A pocket field guide to quests, items and NPCs in WoW Forever. Open with /pa.
-## Version: 0.4.0
+## Version: 0.5.1
 ## X-License: GPL-3.0-only
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## Dependencies: QuestieDB
-## SavedVariables: PocketArchivistPosition, PocketArchivistNotebook
+## SavedVariables: PocketArchivistPosition, PocketArchivistNotebook, PocketArchivistGuide
 ## SavedVariablesPerCharacter: PocketArchivistRecent
 
 Archive.lua
 Journal.lua
 Notebook.lua
+Guide.lua
 Book.lua
 Hints.lua

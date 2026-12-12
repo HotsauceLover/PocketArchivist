@@ -462,7 +462,7 @@ local emptyNotebook = {
 }
 
 local function createNotebook(parent)
-    local index = paper(parent, 12, 247, 0.95)
+    local index = paper(parent.pages, 12, 247, 0.95)
     index.view, index.number, index.tabs, index.rows = "Recent", 1, {}, {}
     local status = font(index, "GameFontHighlightSmall", SEPIA)
     status:SetPoint("TOPLEFT", 16, -47)
@@ -578,6 +578,88 @@ local function createNoteEditor(parent)
     return editor
 end
 
+local function createGuidePage(parent)
+    local guide = archive.Guide
+    local page = paper(parent, 12, WIDTH - 24, 1)
+    page.welcomeTab = button(page, "Introduction", 106)
+    page.welcomeTab:SetPoint("TOPLEFT", 46, -12)
+    page.welcomeTab:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
+    page.notesTab = button(page, "Release notes", 112)
+    page.notesTab:SetPoint("LEFT", page.welcomeTab, "RIGHT", 5, 0)
+    page.notesTab:SetScript("OnClick", function() archive.ShowGuide("updates") end)
+
+    local scroll = CreateFrame("ScrollFrame", "PocketArchivistGuideScroll", page, "UIPanelScrollFrameTemplate")
+    scroll.scrollBarHideable = true
+    local sheet = CreateFrame("Frame", nil, scroll)
+    sheet:SetSize(page:GetWidth() - 108, 1)
+    scroll:SetScrollChild(sheet)
+    local title = font(sheet, "QuestTitleFont", INK)
+    title:SetPoint("TOPLEFT")
+    title:SetWidth(sheet:GetWidth())
+    local body = font(sheet, "GameFontHighlight", INK)
+    body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -14)
+    body:SetWidth(sheet:GetWidth())
+    body:SetSpacing(3)
+    local within = font(sheet, "GameFontNormal", SEPIA)
+    within:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -18)
+    within:SetText("Within these pages")
+    local instructions = font(sheet, "GameFontHighlight", INK)
+    instructions:SetPoint("TOPLEFT", within, "BOTTOMLEFT", 0, -5)
+    instructions:SetWidth(sheet:GetWidth())
+    instructions:SetSpacing(2)
+    instructions:SetText(guide.instructions)
+
+    local hint = font(page, "GameFontHighlightSmall", SEPIA)
+    hint:SetPoint("BOTTOMLEFT", 46, 26)
+    hint:SetText("You can revisit this introduction in Help.")
+    local auto = CreateFrame("CheckButton", "PocketArchivistAutoUpdates", page, "UICheckButtonTemplate")
+    auto:SetPoint("BOTTOMLEFT", 42, 17)
+    auto:SetSize(26, 26)
+    auto.Text:SetText("Show update pages automatically")
+    auto.Text:SetTextColor(unpack(INK))
+    auto.Text:SetShadowOffset(0, 0)
+    auto:SetHitRectInsets(0, -math.ceil(auto.Text:GetStringWidth()), 0, 0)
+    auto:SetScript("OnClick", function(self) guide.SetAutoUpdates(self:GetChecked()) end)
+    page.accept = button(page, "", 160)
+    page.accept:SetPoint("BOTTOMRIGHT", -42, 19)
+
+    function page:Display(view, automatic)
+        self.view = view
+        local welcome = view == "welcome"
+        local first = welcome and guide.FirstVisit()
+        self:Show()
+        self.welcomeTab:SetShown(not automatic)
+        self.notesTab:SetShown(not automatic)
+        self.welcomeTab:SetEnabled(not welcome)
+        self.notesTab:SetEnabled(welcome)
+        title:SetText(welcome and guide.Greeting() or "New pages in the archive")
+        body:SetText(welcome and guide.passage or guide.ReleaseText(automatic))
+        within:SetShown(welcome)
+        instructions:SetShown(welcome)
+        local height = title:GetStringHeight() + 14 + body:GetStringHeight()
+        if welcome then height = height + 23 + within:GetStringHeight() + instructions:GetStringHeight() end
+        sheet:SetHeight(math.ceil(height) + 4)
+        scroll:ClearAllPoints()
+        scroll:SetPoint("TOPLEFT", 46, automatic and -32 or -55)
+        scroll:SetPoint("BOTTOMRIGHT", -62, 64)
+        scroll:SetVerticalScroll(0)
+        hint:SetShown(first)
+        auto:SetShown(not welcome)
+        auto:SetChecked(guide.AutoUpdates())
+        self.accept:SetText(first and "Open the Archive" or "Return to the Archive")
+    end
+    page:Hide()
+    return page
+end
+
+local function leaveGuide()
+    local page = book.guidePage
+    if not page or not page:IsShown() then return end
+    archive.Guide.Acknowledge(page.view)
+    page:Hide()
+    book.pages:Show()
+end
+
 local function createBook()
     local f = CreateFrame("Frame", "PocketArchivistBook", UIParent, "BackdropTemplate")
     book = f
@@ -621,14 +703,19 @@ local function createBook()
     local name = font(f, "GameFontNormalLarge", GOLD)
     name:SetPoint("LEFT", icon, "RIGHT", 9, 0)
     name:SetText("Pocket Archivist")
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", -5, -5)
-    close:SetScript("OnClick", function() f:Hide() end)
+    f.closeButton = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    f.closeButton:SetPoint("TOPRIGHT", -5, -5)
+    f.closeButton:SetScript("OnClick", function() f:Hide() end)
 
-    local index = paper(f, 12, 247, 0.95)
+    f.pages = CreateFrame("Frame", nil, f)
+    f.pages:SetAllPoints()
+    local index = paper(f.pages, 12, 247, 0.95)
     f.index = index
-    f.notebookButton = button(f, "Notebook", 106)
-    f.notebookButton:SetPoint("RIGHT", close, "LEFT", -5, 0)
+    f.notebookButton = button(f.pages, "Notebook", 106)
+    f.notebookButton:SetPoint("RIGHT", f.closeButton, "LEFT", -5, 0)
+    f.helpButton = button(f.pages, "Help", 62)
+    f.helpButton:SetPoint("RIGHT", f.notebookButton, "LEFT", -5, 0)
+    f.helpButton:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
     f.notebookButton:SetScript("OnClick", function()
         if f.notebook and f.notebook:IsShown() then closeNotebook() return end
         f.search:ClearFocus()
@@ -639,7 +726,7 @@ local function createBook()
         f.notebook:Refresh()
         f.notebookButton:SetText("Back to index")
     end)
-    local right = paper(f, 262, WIDTH - 274, 1)
+    local right = paper(f.pages, 262, WIDTH - 274, 1)
     f.kind, f.tabs = "Quest", {}
     for i, kind in ipairs({"Quest", "Item", "Npc"}) do
         local tab = button(index, labels[kind], 72)
@@ -717,22 +804,26 @@ local function createBook()
         self:ClearFocus()
     end)
     f:SetScript("OnHide", function()
+        if f:IsShown() then return end -- Hiding the game's UI is not a dismissal.
+        leaveGuide()
         input:ClearFocus()
         f.copy:Hide()
         if f.noteEditor then f.noteEditor:Hide() end
         closeNotebook()
         f:SetScript("OnUpdate", nil)
         f.query = nil
+        archive.Guide.CheckWhenReady()
     end)
     return f
 end
 
 local function open(kind, query)
     if not archive.Connect() then
-        print("Pocket Archivist needs QuestieDB for WoW Forever. Install the Forever release and restart WoW.")
+        archive.Chat("Install QuestieDB for WoW Forever and restart the game to open your quest log.")
         return
     end
     local window = book or createBook()
+    leaveGuide()
     window:Show()
     window:Raise()
     window.copy:Hide()
@@ -747,18 +838,48 @@ local function open(kind, query)
     end
 end
 
+local function returnToArchive()
+    if book.query == nil then open("Quest", "") else leaveGuide() end
+end
+
+function archive.ShowGuide(view, automatic)
+    if automatic and book and book:IsShown() then return false end
+    local window = book or createBook()
+    if window.noteEditor and window.noteEditor:IsShown() then
+        archive.Chat("Finish editing your note to open Help.")
+        return false
+    end
+    if not window.guidePage then
+        window.guidePage = createGuidePage(window)
+        window.guidePage.accept:SetScript("OnClick", returnToArchive)
+    end
+    local page = window.guidePage
+    if page:IsVisible() and page.view ~= view then archive.Guide.Acknowledge(page.view) end
+    window:Show()
+    window:Raise()
+    window.search:ClearFocus()
+    window.copy:Hide()
+    window.pages:Hide()
+    page:Display(view, automatic)
+    return true
+end
+
 function archive.OpenEntry(kind, id)
     open(kind, tostring(id))
 end
 
 function PocketArchivistToggle()
-    if book and book:IsShown() then book:Hide() else open("Quest", "") end
+    if not book or not book:IsShown() then open("Quest", "")
+    elseif book.guidePage and book.guidePage:IsShown() then returnToArchive()
+    else book:Hide() end
 end
 
 local commands = {quest = "Quest", item = "Item", npc = "Npc"}
 local function openBook(message)
     local text = archive.Trim(message)
     if text == "" then PocketArchivistToggle() return end
+    if text:lower() == "help" then archive.ShowGuide("welcome") return end
+    if text:lower() == "updates" then archive.ShowGuide("updates") return end
     if text:lower() == "hover" then PocketArchivistInspect() return end
     if text:lower() == "center" then
         PocketArchivistPosition = nil

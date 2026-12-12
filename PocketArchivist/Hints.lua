@@ -34,7 +34,7 @@ function PocketArchivistInspect()
         local kind, id = tooltipEntry(GameTooltip)
         if kind then archive.OpenEntry(kind, id) return end
     end
-    print("Pocket Archivist: Hover over an item or NPC with a field entry, then use the lookup key.")
+    archive.Chat("Hover over an item or NPC with a field entry, then use the lookup key.")
 end
 
 local function hint(tooltip, data)

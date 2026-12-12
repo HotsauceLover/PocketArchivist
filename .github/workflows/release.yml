@@ -23,6 +23,7 @@ jobs:
           for file in PocketArchivist/*.lua; do luac5.1 -p "$file"; done
           lua5.1 tests/journal.lua
           lua5.1 tests/notebook.lua
+          lua5.1 tests/guide.lua
       - name: Test the release workflow offline
         run: bash tests/release.sh
       - name: Package the add-on
