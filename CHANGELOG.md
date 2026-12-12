@@ -1,8 +1,7 @@
-# Pocket Archivist 0.3.0
+# Pocket Archivist 0.4.0
 
-- Open the book to your current quest log and watch objective counts update as you play.
-- Search quests, items or NPCs by name or ID. View item sources, NPC locations and related active quests.
-- See quest connections on item and creature tooltips. Bind a key to open the hovered entry.
-- Read landmark directions for Trouble at the Docks, Deviate Hides and The Glowing Shard.
-- The Glowing Shard now identifies Sputtervalve as someone to speak to.
-- Copy an individual source from an expanded list and keep your book position between sessions.
+- Open **Notebook → Recent** to revisit the last eight entries you deliberately looked up on this character.
+- Bookmark a quest, item, or NPC to find it again on any of your characters.
+- Add a short personal note to an entry. Read it at the top of the page or find it later under **Notebook → Notes**.
+
+[Previous release](https://github.com/HotsauceLover/PocketArchivist/releases/tag/v0.3.0)

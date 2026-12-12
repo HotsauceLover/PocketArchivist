@@ -68,6 +68,7 @@ local function areaName(id)
 end
 
 function archive.Summary(id, kind)
+    if (kind == "Item" or kind == "Npc") and not db[kind].Exists(id) then return "#" .. id end
     local parts = {}
     local level, area
     if kind == "Item" then
@@ -292,11 +293,11 @@ local function objectives(page, id, area)
     end
 end
 
-function archive.ReadQuest(id)
+function archive.ReadQuest(id, savedTitle)
     local quest = db.Quest
     local listed = quest.Exists(id)
     local title = listed and quest.name(id) or (C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id))
-    local page = {title = title or ("Quest #" .. id), meta = archive.Summary(id), blocks = {},
+    local page = {title = title or savedTitle or ("Quest #" .. id), meta = archive.Summary(id), blocks = {},
         url = "https://www.wowhead.com/forever/quest=" .. id}
     local progress = archive.QuestProgress and archive.QuestProgress(id)
     if progress then
@@ -340,8 +341,13 @@ local function questList(page, heading, ids)
     addBlock(page, heading, table.concat(names, "\n"))
 end
 
-function archive.ReadEntry(kind, id)
-    if kind == "Quest" then return archive.ReadQuest(id) end
+function archive.ReadEntry(kind, id, savedTitle)
+    if kind == "Quest" then return archive.ReadQuest(id, savedTitle) end
+    if not db[kind].Exists(id) then
+        return {title = savedTitle or (kind .. " #" .. id), meta = "#" .. id,
+            url = "https://www.wowhead.com/forever/" .. lower(kind) .. "=" .. id,
+            blocks = {{heading = "Field guide", body = "QuestieDB has no field entry for this ID."}}}
+    end
     local title = entityName(db[kind], id, kind)
     local page = {title = title, meta = archive.Summary(id, kind), blocks = {},
         url = "https://www.wowhead.com/forever/" .. lower(kind) .. "=" .. id}
