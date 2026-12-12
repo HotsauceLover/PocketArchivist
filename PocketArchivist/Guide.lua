@@ -43,7 +43,8 @@ function guide.Greeting()
     local name, surname = UnitName("player")
     if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
         if not (issecretvalue and issecretvalue(surname)) and type(surname) == "string" and surname ~= "" then
-            local separator = Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR
+            local names = Constants and Constants.CharacterNameSeparatorConsts
+            local separator = names and names.CHARACTERNAME_SURNAME_SEPARATOR or " "
             name = name .. separator .. surname
         end
         return (first and "A book for your travels, %s." or "Welcome back, %s."):format(name)

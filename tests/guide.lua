@@ -50,6 +50,8 @@ s.name = "Mira"
 assert(s.guide.Greeting() == "A book for your travels, Mira.")
 s.surname = "Brightbrook"
 assert(s.guide.Greeting() == "A book for your travels, Mira Brightbrook.")
+Constants = nil
+assert(s.guide.Greeting() == "A book for your travels, Mira Brightbrook.")
 s.surname = ""
 assert(s.guide.Greeting() == "A book for your travels, Mira.")
 s = boot(PocketArchivistGuide) -- Reload while the first splash is still open.
