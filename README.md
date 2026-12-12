@@ -9,7 +9,7 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 | In game | Opens |
 | --- | --- |
 | `/pa` | Your current quests |
-| **Help** or `/pa help` | The introduction, addressed to your current character |
+| **Help** or `/pa help` | The introduction and starting level of detail |
 | `/pa updates` | Release notes and the automatic update page setting |
 | Book icon beside Back in the native quest details | The selected quest |
 | `/pa 99162` | Treacherous Cold |
@@ -21,6 +21,8 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 Choose the hover shortcut under **Options → Keybindings → Pocket Archivist**. The add-on assigns no default key. [Player guide](PocketArchivist/README.txt)
 
 The introduction opens once per account, including when upgrading from 0.4.0. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
+
+Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
 Click a teal name in an entry to follow a quest, item, or NPC. Back retraces
 up to 32 links and restores your place, including expanded source lists.

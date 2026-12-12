@@ -158,7 +158,7 @@ local questNotes = {
 
 local function addBlock(page, heading, body, share)
     if body and body ~= "" then
-        local section = {heading = heading, body = body, share = share}
+        local section = {heading = heading, body = body, share = share, level = page.level or 1}
         page.blocks[#page.blocks + 1] = section
         return section
     end
@@ -235,9 +235,12 @@ function archive.ShareDirections(label, detail)
     return label .. " — " .. detail:gsub("\n", "  ")
 end
 
-local function targetBlock(page, label, detail)
+local function targetBlock(page, label, detail, note)
     if detail == "" then detail = "Location unrecorded." end
-    return addBlock(page, label, detail, archive.ShareDirections(label, detail))
+    local block = addBlock(page, label, detail, archive.ShareDirections(label, detail))
+    block.note = note
+    block.copyLabel = label
+    return block
 end
 
 local function targetLabel(name, custom, icon)
@@ -258,12 +261,12 @@ local function objectives(page, id, area)
             local note = notes and notes[target]
             if kind == "Item" then
                 local sources = sourcesForItem(target, name, area, note)
-                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true))
+                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true), note)
                 section.linkedHeading = link(kind, target, label)
                 if sources.count > previewSize then section.sources = sources end
             else
                 local place = placeOf(entity, target, area)
-                local section = targetBlock(page, label, note and at(note, place) or place or "")
+                local section = targetBlock(page, label, note and at(note, place) or place or "", note)
                 section.linkedHeading = link(kind, target, label)
             end
         end
@@ -328,16 +331,20 @@ function archive.ReadQuest(id, savedTitle)
         if text ~= "" then goal[#goal + 1] = text end
     end
     addBlock(page, "Objective", table.concat(goal, "\n"))
+    page.level = 3
     if questNotes[id] then
         addBlock(page, "Field notes", questNotes[id], archive.ShareDirections(page.title, questNotes[id]))
     end
+    page.level = 2
     objectives(page, id, area)
     addBlock(page, "Pick up", contacts(quest.startedBy(id), area))
     addBlock(page, "Turn in", contacts(quest.finishedBy(id), area))
 
+    page.level = 1
     local rewards = db.Support.Get("QuestXP")
     local xp = rewards and rewards.db and rewards.db[id]
     if xp and xp[2] and xp[2] > 0 then addBlock(page, "Listed reward", xp[2] .. " XP") end
+    page.level = 3
     if fieldNotes[id] or questNotes[id] then
         addBlock(page, "Sources", "Landmarks reported by Forever players. Quest data and map positions from QuestieDB.")
     end
@@ -371,17 +378,64 @@ function archive.ReadEntry(kind, id, savedTitle)
     end
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
+        if sources.count > 0 then
+            local methods = {objectDrops = "World objects", npcDrops = "Creature drops", vendors = "Vendors",
+                itemDrops = "Inside another item", questRewards = "Quest rewards"}
+            local hints = {}
+            for _, group in ipairs(sources) do hints[#hints + 1] = methods[group.kind.field] end
+            page.sourceHint = table.concat(hints, " · ")
+            page.level = 2
+        end
         local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true) or "No sources recorded.")
         if sources.count > previewSize then block.sources = sources end
+        page.level = 2
         local starts = db.Item.startQuest(id)
         if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
         addBlock(page, "Role", db.Npc.subName(id))
         local place = placeOf(db.Npc, id)
-        addBlock(page, "Where to find them", place or "Location unrecorded.", place and archive.ShareDirections(title, place))
+        local block = addBlock(page, "Where to find them", place or "Location unrecorded.", place and archive.ShareDirections(title, place))
+        block.copyLabel = title
+        page.level = 2
         questList(page, "Gives quests", db.Npc.questStarts(id))
         questList(page, "Accepts turn-ins", db.Npc.questEnds(id))
     end
     return page
+end
+
+-- Reduce a fresh entry before handing it to the book. Full source controls
+-- (including the single-source copy picker) belong to clear directions.
+function archive.ApplyGuidance(page, level)
+    if level == 3 then return end
+    local visible, nextLevel = {}, nil
+    local function offer(n)
+        if not nextLevel or n < nextLevel then nextLevel = n end
+    end
+    if level == 1 and page.sourceHint then
+        visible[1] = {heading = "Source types", body = page.sourceHint}
+    end
+    for _, block in ipairs(page.blocks) do
+        local minimum = block.level or 1
+        if block.note and block.body == block.note then minimum = 3 end
+        if minimum > level then
+            offer(minimum)
+        else
+            local body = block.body
+            if block.note then
+                body = body:sub(#block.note + 1):gsub("^ — ", ""):gsub("^\n", "")
+            end
+            -- Match only the decimal pair produced by location().
+            if minimum == 2 or block.copyLabel then
+                body = body:gsub(" %(%d+%.%d, %d+%.%d%)", "")
+            end
+            if body ~= block.body or block.sources then offer(3) end
+            block.sources = nil
+            block.body = body
+            if block.share then block.share = archive.ShareDirections(block.copyLabel or block.heading, body) end
+            if body ~= "" then visible[#visible + 1] = block end
+        end
+    end
+    page.blocks = visible
+    return nextLevel
 end

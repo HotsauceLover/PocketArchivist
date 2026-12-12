@@ -274,17 +274,22 @@ end
 
 local function selectEntry(id, preserve, title, restore)
     local expanded, scroll = {}, 0
+    local level = archive.Guide.Level()
     local copying = preserve and book.copy:IsShown() and book.copy.sourceBlock
     local copyingID = copying and copying.section and copying.section.sources and copying.section.sources.id
     if preserve and book.selected == id then
         scroll = book.scroll:GetVerticalScroll()
         expanded = expandedPages()
+        level = book.level or level
     elseif restore and id == restore.id then
         expanded, scroll = restore.expanded, restore.scroll
+        level = restore.level or level
     else
         book.copy:Hide()
     end
     book.selected = id
+    book.level = level
+    book.reveal:Hide()
     for _, row in ipairs(book.rows) do row.mark:SetShown(id ~= nil and row.questID == id) end
     for _, b in ipairs(book.blocks) do
         b:Hide()
@@ -302,6 +307,11 @@ local function selectEntry(id, preserve, title, restore)
         return
     end
     local page = archive.ReadEntry(book.kind, id, title or (preserve and book.entryTitle))
+    book.nextLevel = archive.ApplyGuidance(page, level)
+    if book.nextLevel then
+        book.reveal:SetText(level == 1 and "I'm stuck" or "More detail")
+        book.reveal:Show()
+    end
     book.entryTitle = page.title
     local saved = archive.SavedPage(book.kind, id)
     local note = saved and saved.note
@@ -479,7 +489,7 @@ followLink = function(target)
     trail[#trail + 1] = {
         kind = book.kind, id = book.selected, page = book.page, matches = book.matches,
         query = book.query, input = book.search:GetText(), status = book.status:GetText(),
-        expanded = expandedPages(), scroll = book.scroll:GetVerticalScroll(),
+        level = book.level, expanded = expandedPages(), scroll = book.scroll:GetVerticalScroll(),
         notebook = book.notebook and book.notebook:IsShown(),
     }
     local title = entity.name(id) or (kind .. " #" .. id)
@@ -680,6 +690,33 @@ local function createGuidePage(parent)
     instructions:SetSpacing(2)
     instructions:SetText(guide.instructions)
 
+    local prompt = font(page, "GameFontNormal", SEPIA)
+    prompt:SetPoint("BOTTOMLEFT", 46, 126)
+    prompt:SetText("How much help should each entry start with?")
+    local description = font(page, "GameFontHighlight", INK)
+    description:SetPoint("TOPLEFT", prompt, "BOTTOMLEFT", 0, -40)
+    description:SetWidth(page:GetWidth() - 92)
+    page.choices = {}
+    local function showChoice()
+        local level = guide.Level()
+        for i, choice in ipairs(page.choices) do choice:SetChecked(i == level) end
+        description:SetText(guide.descriptions[level])
+    end
+    for i, label in ipairs(guide.levels) do
+        local choice = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+        choice:SetSize(26, 26)
+        choice:SetPoint("TOPLEFT", prompt, "BOTTOMLEFT", (i - 1) * 210 - 4, -6)
+        choice.Text:SetText(label)
+        choice.Text:SetTextColor(unpack(INK))
+        choice.Text:SetShadowOffset(0, 0)
+        choice:SetHitRectInsets(0, -math.ceil(choice.Text:GetStringWidth()), 0, 0)
+        choice:SetScript("OnClick", function()
+            guide.SetLevel(i)
+            showChoice()
+        end)
+        page.choices[i] = choice
+    end
+
     local hint = font(page, "GameFontHighlightSmall", SEPIA)
     hint:SetPoint("BOTTOMLEFT", 46, 26)
     hint:SetText("You can revisit this introduction in Help.")
@@ -696,6 +733,7 @@ local function createGuidePage(parent)
 
     function page:Display(view, automatic)
         self.view = view
+        showChoice()
         local welcome = view == "welcome"
         local first = welcome and guide.FirstVisit()
         self:Show()
@@ -712,7 +750,7 @@ local function createGuidePage(parent)
         sheet:SetHeight(math.ceil(height) + 4)
         scroll:ClearAllPoints()
         scroll:SetPoint("TOPLEFT", 46, automatic and -32 or -55)
-        scroll:SetPoint("BOTTOMRIGHT", -62, 64)
+        scroll:SetPoint("BOTTOMRIGHT", -62, 150)
         scroll:SetVerticalScroll(0)
         hint:SetShown(first)
         auto:SetShown(not welcome)
@@ -729,6 +767,12 @@ local function leaveGuide()
     archive.Guide.Acknowledge(page.view)
     page:Hide()
     book.pages:Show()
+    if page.initialLevel ~= archive.Guide.Level() then
+        for _, view in ipairs(book.trail) do
+            view.level, view.scroll, view.expanded = nil, 0, {}
+        end
+        if book.selected then selectEntry(book.selected, false, book.entryTitle) end
+    end
 end
 
 local function createBook()
@@ -871,6 +915,14 @@ local function createBook()
         f.noteEditor = f.noteEditor or createNoteEditor(f)
         f.noteEditor:Open(f.kind, f.selected, f.entryTitle)
     end)
+    f.reveal = button(right, "", 104)
+    f.reveal:SetPoint("RIGHT", f.link, "LEFT", -6, 0)
+    f.reveal:SetScript("OnClick", function()
+        if not f.selected or not f.nextLevel then return end
+        input:ClearFocus()
+        f.level = f.nextLevel
+        selectEntry(f.selected, true)
+    end)
     f.copy = createCopyDialog(f)
     showPage(1)
 
@@ -934,6 +986,7 @@ function archive.ShowGuide(view, automatic)
         window.guidePage.accept:SetScript("OnClick", returnToArchive)
     end
     local page = window.guidePage
+    if not page:IsShown() then page.initialLevel = archive.Guide.Level() end
     if page:IsVisible() and page.view ~= view then archive.Guide.Acknowledge(page.view) end
     window:Show()
     window:Raise()

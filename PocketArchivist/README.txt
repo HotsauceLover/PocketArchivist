@@ -1,4 +1,4 @@
-Pocket Archivist 0.6.0
+Pocket Archivist 0.7.0
 An in-game field guide for WoW Forever
 
 Install or update
@@ -26,6 +26,16 @@ empty quest search returns to your log. Click the book beside Back on a
 quest's Map & Quest Log detail page for a direct lookup. Shift-click retains
 the game's tracking behavior. Drag the book to move it. Its position is
 saved when you log out or reload.
+
+Choosing how much help to show
+
+Use /pa help to set one starting level for all your characters.
+A gentle reminder shows objectives, broad areas or item source types.
+A helpful reference adds names, source previews and quest connections.
+Clear directions includes available coordinates, field notes and full lists.
+New installs start at A helpful reference. Upgrades keep Clear directions.
+I'm stuck and More detail reveal the next available information on this
+entry. Back restores that view. Personal notes and Wowhead stay available.
 
 Welcome and release notes
 

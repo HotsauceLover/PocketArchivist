@@ -1,4 +1,10 @@
-# Pocket Archivist 0.6.0
+# Pocket Archivist 0.7.0
+
+- Choose a starting level of detail on the welcome page, update page or in Help.
+- Use I'm stuck and More detail to reveal more on one entry. Back remembers how much you revealed.
+- Existing installations keep the full view. New installations start with A helpful reference.
+
+## Pocket Archivist 0.6.0
 
 - Follow teal links from quests to items, pickup and turn-in NPCs, and from sources back to related quests.
 - Use Back to return to your search or journal with your expanded sources and scroll position restored.

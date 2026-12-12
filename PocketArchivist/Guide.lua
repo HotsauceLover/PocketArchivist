@@ -9,6 +9,7 @@ guide.releases = {
     {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
     {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
     {version = "0.6.0", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
+    {version = "0.7.0", page = true, text = "Choose how much each entry shows at first. Use I'm stuck or More detail to reveal more on that page. Change your starting choice anytime in Help."},
 }
 
 guide.passage = [[Every journey leaves something forgotten.
@@ -24,6 +25,26 @@ guide.instructions = "Search for quests, items, and people by name or ID. Consul
 local function settings()
     if type(PocketArchivistGuide) ~= "table" then PocketArchivistGuide = {} end
     return PocketArchivistGuide
+end
+
+guide.levels = {"A gentle reminder", "A helpful reference", "Clear directions"}
+guide.descriptions = {
+    "Start with objectives, general areas and item source types.",
+    "Include names, quest connections and nearby areas.",
+    "Show all available details, including coordinates and landmark notes.",
+}
+
+function guide.Level()
+    local s = settings()
+    if not guide.levels[s.level] then
+        -- Keep the familiar full view on upgrade. Save the initial choice before acknowledgement.
+        s.level = type(s.seenVersion) == "string" and 3 or 2
+    end
+    return s.level
+end
+
+function guide.SetLevel(level)
+    if guide.levels[level] then settings().level = level end
 end
 
 local function releaseIndex(version)
@@ -72,6 +93,7 @@ function guide.ReleaseText(onlyNew)
 end
 
 function guide.Acknowledge(view)
+    guide.Level()
     local s = settings()
     local seen = releaseIndex(s.seenVersion)
     if ((view == "welcome" and seen == 0) or (view == "updates" and seen > 0)) and seen < #guide.releases then

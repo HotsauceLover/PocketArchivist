@@ -109,3 +109,37 @@ s:login()
 s.guide.Acknowledge("updates")
 assert(#s.pages == 0 and #s.chat == 0 and PocketArchivistGuide.seenVersion == "2.0.0")
 print("Welcome, character greeting, release notes, dismissal, scheduling and update preferences passed")
+
+-- An upgrade keeps full directions. A new account keeps its default after dismissal.
+s = boot({seenVersion = "0.6.0"})
+assert(s.guide.Level() == 3)
+s = boot()
+s.guide.Acknowledge("welcome")
+s = boot(PocketArchivistGuide)
+assert(s.guide.Level() == 2)
+s.guide.SetLevel(1)
+s.guide.SetLevel(99)
+s = boot(PocketArchivistGuide)
+assert(s.guide.Level() == 1)
+
+local archive = {}
+assert(loadfile("PocketArchivist/Archive.lua"))("PocketArchivist", archive)
+local function entry()
+    return {blocks = {
+        {heading = "Objective", body = "Find the cart."},
+        {heading = "Turn in", body = "Scout (12.3, 45.6)", level = 2},
+        {heading = "Supplies", body = "Under the tree.\nValley (15.0, 22.2)",
+         note = "Under the tree.", share = "Full directions", sources = {}, level = 2},
+    }}
+end
+local page = entry()
+assert(archive.ApplyGuidance(page, 1) == 2 and #page.blocks == 1)
+page = entry()
+assert(archive.ApplyGuidance(page, 2) == 3 and page.blocks[2].body == "Scout")
+assert(page.blocks[3].share == "Supplies — Valley" and not page.blocks[3].sources)
+page = entry()
+assert(not archive.ApplyGuidance(page, 3) and page.blocks[3].sources)
+page = {blocks = {{body = "Field (10.1, 11.0)", copyLabel = "Scout"}}}
+assert(archive.ApplyGuidance(page, 1) == 3 and page.blocks[1].body == "Field")
+assert(not archive.ApplyGuidance({blocks = {{body = "Location unrecorded."}}}, 1))
+print("Starting preferences, reveal steps, copy text and sparse entries passed")
