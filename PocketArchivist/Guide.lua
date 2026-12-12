@@ -8,6 +8,7 @@ guide.releases = {
     {version = "0.4.0", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
     {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
     {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
+    {version = "0.6.0", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
 }
 
 guide.passage = [[Every journey leaves something forgotten.

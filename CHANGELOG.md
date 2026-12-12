@@ -1,4 +1,9 @@
-# Pocket Archivist 0.5.1
+# Pocket Archivist 0.6.0
+
+- Follow teal links from quests to items, pickup and turn-in NPCs, and from sources back to related quests.
+- Use Back to return to your search or journal with your expanded sources and scroll position restored.
+
+## Pocket Archivist 0.5.1
 
 - The introduction greets your character using both first name and surname, following WoW Forever's name formatting.
 

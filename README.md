@@ -22,6 +22,10 @@ Choose the hover shortcut under **Options → Keybindings → Pocket Archivist**
 
 The introduction opens once per account, including when upgrading from 0.4.0. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
 
+Click a teal name in an entry to follow a quest, item, or NPC. Back retraces
+up to 32 links and restores your place, including expanded source lists.
+Starting a new search or closing the book clears this trail.
+
 **Notebook** reopens the last eight entries you looked up on this character. Use **Bookmark** to keep a page or **Add note** to write a short reminder on a quest, item, or NPC. Bookmarks and notes are available to your other characters. The **Notes** tab also lists entries you wrote on without bookmarking them.
 
 ## License

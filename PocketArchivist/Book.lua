@@ -123,11 +123,22 @@ local function createCopyDialog(parent)
     return dialog
 end
 
+local followLink
+
+local function clearTrail()
+    book.trail = {}
+    book.back:Hide()
+end
+
 local function detailBlock(n)
     local block = book.blocks[n]
     if block then return block end
     local parent = book.sheet
     block = CreateFrame("Frame", nil, parent)
+    block:SetHyperlinksEnabled(true)
+    block:SetScript("OnHyperlinkClick", function(_, target, _, mouseButton)
+        if mouseButton == "LeftButton" then followLink(target) end
+    end)
     block.heading = font(block, "GameFontNormal", SEPIA)
     block.body = font(block, "GameFontHighlight", INK)
     block.body:SetSpacing(2)
@@ -182,7 +193,7 @@ local function displaySources(b, number)
         b.more:SetText("Show fewer")
         local first = (number - 1) * SOURCE_PAGE_SIZE + 1
         local last = math.min(number * SOURCE_PAGE_SIZE, sources.count)
-        local text = archive.SourceText(sources, first, last)
+        local text = archive.SourceText(sources, first, last, false, true)
         b.body:SetText(text)
         b.shareText = archive.ShareDirections(section.heading, text)
         if sources.count > SOURCE_PAGE_SIZE then
@@ -252,16 +263,24 @@ local function refreshNotebook()
     if book.notebook and book.notebook:IsShown() then book.notebook:Refresh() end
 end
 
-local function selectEntry(id, preserve, title)
+local function expandedPages()
+    local expanded = {}
+    for _, b in ipairs(book.blocks) do
+        local sources = b.section and b.section.sources
+        if sources then expanded[sources.id] = b.sourcePage end
+    end
+    return expanded
+end
+
+local function selectEntry(id, preserve, title, restore)
     local expanded, scroll = {}, 0
     local copying = preserve and book.copy:IsShown() and book.copy.sourceBlock
     local copyingID = copying and copying.section and copying.section.sources and copying.section.sources.id
     if preserve and book.selected == id then
         scroll = book.scroll:GetVerticalScroll()
-        for _, b in ipairs(book.blocks) do
-            local sources = b.section and b.section.sources
-            if sources then expanded[sources.id] = b.sourcePage end
-        end
+        expanded = expandedPages()
+    elseif restore and id == restore.id then
+        expanded, scroll = restore.expanded, restore.scroll
     else
         book.copy:Hide()
     end
@@ -298,7 +317,7 @@ local function selectEntry(id, preserve, title)
         local b = detailBlock(i)
         b:Show()
         b.section = section
-        b.heading:SetText(section.heading)
+        b.heading:SetText(section.linkedHeading or section.heading)
         b.copy:SetShown(section.share ~= nil)
         if section.sources then
             addSourceControls(b, section.sources.count)
@@ -316,7 +335,7 @@ local function selectEntry(id, preserve, title)
     book.scroll:SetVerticalScroll(scroll)
 end
 
-local function showPage(number, preferred, preserve)
+local function showPage(number, preferred, preserve, restore)
     local matches = book.matches
     local pages = math.ceil(#matches / ROWS)
     book.page = math.max(1, math.min(number, pages))
@@ -335,7 +354,7 @@ local function showPage(number, preferred, preserve)
     book.prev:SetEnabled(book.page > 1)
     book.next:SetEnabled(book.page < pages)
     book.count:SetText(pages > 0 and ("%d / %d"):format(book.page, pages) or "")
-    selectEntry(selected and selected.id, preserve, selected and selected.title)
+    selectEntry(selected and selected.id, preserve, selected and selected.title, restore)
 end
 
 local function showJournal(preserve)
@@ -367,6 +386,7 @@ local function search(wait)
     local kind = book.kind
     local query = archive.Trim(book.search:GetText())
     if book.query == query and book.queryKind == kind then return end
+    clearTrail()
     book.query, book.queryKind = query, kind
     book.rememberResult = false
     book:SetScript("OnUpdate", nil)
@@ -417,6 +437,57 @@ local function setQuery(kind, query)
     for key, tab in pairs(book.tabs) do tab:SetEnabled(key ~= kind) end
     book.search:SetText(query)
     search(0)
+end
+
+-- Set the query before the edit box fires OnTextChanged. This is a completed
+-- lookup, so there is no asynchronous search to overwrite the restored page.
+local function displayLookup(view)
+    book.search:ClearFocus()
+    book.copy:Hide()
+    closeNotebook()
+    book.kind, book.queryKind, book.query = view.kind, view.kind, view.query
+    for kind, tab in pairs(book.tabs) do tab:SetEnabled(kind ~= view.kind) end
+    book.search:SetText(view.input)
+    book.matches = view.matches
+    book.status:SetText(view.status)
+    if view.kind == "Quest" and view.query == "" then
+        book.matches = archive.ActiveQuests()
+        book.status:SetText(("Your quests (%d)"):format(#book.matches))
+        for i, quest in ipairs(book.matches) do
+            if quest.id == view.id then view.page = math.ceil(i / ROWS) break end
+        end
+    end
+    showPage(view.page, view.id, false, view)
+    if view.notebook then
+        book.index:Hide()
+        book.notebook:Show()
+        book.notebook:Refresh()
+        book.notebookButton:SetText("Back to index")
+    end
+    book.back:SetShown(#book.trail > 0)
+end
+
+followLink = function(target)
+    local kind, number = target:match("^pa:(%a+):(%d+)$")
+    local id = tonumber(number)
+    if not labels[kind] or not id or not book.selected or book:GetScript("OnUpdate") then return end
+    if book.kind == kind and book.selected == id then return end
+    local entity = archive.Connect()[kind]
+    if not entity.Exists(id) then return end
+    local trail = book.trail
+    if #trail >= 32 then table.remove(trail, 1) end
+    trail[#trail + 1] = {
+        kind = book.kind, id = book.selected, page = book.page, matches = book.matches,
+        query = book.query, input = book.search:GetText(), status = book.status:GetText(),
+        expanded = expandedPages(), scroll = book.scroll:GetVerticalScroll(),
+        notebook = book.notebook and book.notebook:IsShown(),
+    }
+    local title = entity.name(id) or (kind .. " #" .. id)
+    displayLookup({
+        kind = kind, id = id, page = 1, matches = {{id = id, title = title}},
+        query = number, input = number, status = "Linked entry", expanded = {}, scroll = 0,
+    })
+    rememberSelection()
 end
 
 local function indexRow(index, i)
@@ -726,6 +797,13 @@ local function createBook()
         f.notebook:Refresh()
         f.notebookButton:SetText("Back to index")
     end)
+    f.back = button(f.pages, "Back", 72)
+    f.back:SetPoint("RIGHT", f.helpButton, "LEFT", -5, 0)
+    f.back:SetScript("OnClick", function()
+        local view = table.remove(f.trail)
+        if view then displayLookup(view) end
+    end)
+    clearTrail()
     local right = paper(f.pages, 262, WIDTH - 274, 1)
     f.kind, f.tabs = "Quest", {}
     for i, kind in ipairs({"Quest", "Item", "Npc"}) do
@@ -811,6 +889,7 @@ local function createBook()
         if f.noteEditor then f.noteEditor:Hide() end
         closeNotebook()
         f:SetScript("OnUpdate", nil)
+        clearTrail()
         f.query = nil
         archive.Guide.CheckWhenReady()
     end)
@@ -829,6 +908,7 @@ local function open(kind, query)
     window.copy:Hide()
     if window.noteEditor then window.noteEditor:Hide() end
     closeNotebook()
+    clearTrail()
     setQuery(kind, query)
     if query == "" then
         window.search:SetFocus()
