@@ -24,6 +24,8 @@ The introduction opens once per account, including when upgrading from 0.4.0. Ch
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
+**Map** opens a zone at A helpful reference. With Clear directions, choose **Pin** or **Pin all** to mark listed locations on the world map. Shift-click an archive pin to remove it. **Clear pins** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
+
 Click a teal name in an entry to follow a quest, item, or NPC. Back retraces
 up to 32 links and restores your place, including expanded source lists.
 Starting a new search or closing the book clears this trail.

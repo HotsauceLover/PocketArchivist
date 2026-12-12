@@ -1,4 +1,10 @@
-# Pocket Archivist 0.7.0
+# Pocket Archivist 0.8.0
+
+- Open a zone from A helpful reference or place world-map pins with Clear directions.
+- Choose a single location or all listed locations on the current source page. Shared locations use one pin.
+- Close the map to return to the same entry. Shift-click a book pin to remove it or use `/pa clearpins` to clear the set.
+
+## Pocket Archivist 0.7.0
 
 - Choose a starting level of detail on the welcome page, update page or in Help.
 - Use I'm stuck and More detail to reveal more on one entry. Back remembers how much you revealed.

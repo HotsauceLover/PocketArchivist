@@ -181,10 +181,102 @@ local function layoutEntry()
     book.sheet:SetHeight(math.max(1, used))
 end
 
+local function createMapDialog(parent)
+    local pins = archive.Pins
+    local dialog = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    dialog:SetAllPoints()
+    dialog:SetFrameLevel(parent:GetFrameLevel() + 35)
+    dialog:EnableMouse(true)
+    local box = CreateFrame("Frame", nil, dialog, "BackdropTemplate")
+    box:SetSize(500, 352)
+    box:SetPoint("CENTER")
+    panel(box)
+    local title = font(box, "GameFontNormalLarge", GOLD)
+    title:SetPoint("TOPLEFT", 20, -20)
+    title:SetWidth(438)
+    title:SetMaxLines(1)
+    local hint = font(box, "GameFontHighlightSmall", GOLD)
+    hint:SetPoint("TOPLEFT", 20, -48)
+    hint:SetWidth(460)
+    local close = CreateFrame("Button", nil, box, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -4, -4)
+    close:SetScript("OnClick", function() dialog:Hide() end)
+    dialog.rows = {}
+    for i = 1, 5 do
+        local row = button(box, "", 84)
+        row:SetPoint("TOPRIGHT", -20, -83 - (i - 1) * 43)
+        row.name = font(box, "GameFontHighlight", {1, 1, 1})
+        row.name:SetPoint("TOPLEFT", 20, -78 - (i - 1) * 43)
+        row.name:SetWidth(366)
+        row.name:SetMaxLines(1)
+        row.area = font(box, "GameFontHighlightSmall", GOLD)
+        row.area:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row:SetScript("OnClick", function()
+            if pins.Has(dialog.entry, row.data) then
+                pins.Remove(row.data)
+                dialog:Display(dialog.number)
+            else
+                pins.Open(parent, {row.data})
+            end
+        end)
+        dialog.rows[i] = row
+    end
+    dialog.prev = button(box, "Prev", 52)
+    dialog.prev:SetPoint("BOTTOMLEFT", 20, 20)
+    dialog.prev:SetScript("OnClick", function() dialog:Display(dialog.number - 1) end)
+    local count = font(box, "GameFontHighlightSmall", GOLD)
+    count:SetPoint("LEFT", dialog.prev, "RIGHT", 7, 0)
+    dialog.next = button(box, "Next", 52)
+    dialog.next:SetPoint("BOTTOMLEFT", 136, 20)
+    dialog.next:SetScript("OnClick", function() dialog:Display(dialog.number + 1) end)
+    dialog.all = button(box, "", 124)
+    dialog.all:SetPoint("BOTTOMRIGHT", -20, 20)
+    dialog.all:SetScript("OnClick", function() pins.Open(parent, dialog.choices) end)
+    function dialog:Display(number)
+        self.number = number
+        self.entry = parent.kind .. ":" .. parent.selected
+        local exact = parent.level == 3
+        title:SetText(parent.entryTitle)
+        hint:SetText(exact and "Pins stay until removed, replaced by another entry or reloaded." or "Open a zone without placing a pin.")
+        local n = #self.choices
+        local pages = math.ceil(n / 5)
+        self.prev:SetShown(pages > 1)
+        self.next:SetShown(pages > 1)
+        self.prev:SetEnabled(number > 1)
+        self.next:SetEnabled(number < pages)
+        count:SetText(pages > 1 and (number .. " / " .. pages) or "")
+        self.all:SetShown(exact and n > 1)
+        self.all:SetText(("Pin all (%d)"):format(n))
+        for i, row in ipairs(self.rows) do
+            local data = self.choices[(number - 1) * 5 + i]
+            row.data = data
+            row:SetShown(data ~= nil)
+            row.name:SetShown(data ~= nil)
+            row.area:SetShown(data ~= nil and exact)
+            if data then
+                row.name:SetText(data.label)
+                row:SetText(exact and (pins.Has(self.entry, data) and "Remove" or "Pin") or "Open")
+                if exact then row.area:SetText(("%s (%.1f, %.1f)"):format(data.area, data.x, data.y)) end
+            end
+        end
+        self:Show()
+    end
+    dialog:Hide()
+    return dialog
+end
+
+local function updateMap()
+    local choices = archive.Pins.Choices(book)
+    book.mapButton:SetShown(#choices > 0 and OpenWorldMap ~= nil)
+    book.mapChoices = choices
+    if book.mapDialog then book.mapDialog:Hide() end
+end
+
 local function displaySources(b, number)
     local section = b.section
     local sources = section.sources
     b.sourcePage = number
+    b.points = section.points
     if number == 0 then
         b.more:SetText(("Show %d sources"):format(sources.count))
         b.body:SetText(section.body)
@@ -193,7 +285,8 @@ local function displaySources(b, number)
         b.more:SetText("Show fewer")
         local first = (number - 1) * SOURCE_PAGE_SIZE + 1
         local last = math.min(number * SOURCE_PAGE_SIZE, sources.count)
-        local text = archive.SourceText(sources, first, last, false, true)
+        b.points = {}
+        local text = archive.SourceText(sources, first, last, false, true, b.points)
         b.body:SetText(text)
         b.shareText = archive.ShareDirections(section.heading, text)
         if sources.count > SOURCE_PAGE_SIZE then
@@ -208,6 +301,7 @@ end
 local function changeSourcePage(b, number)
     book.copy:Hide()
     displaySources(b, number)
+    updateMap()
     layoutEntry()
 end
 
@@ -287,6 +381,8 @@ local function selectEntry(id, preserve, title, restore)
     else
         book.copy:Hide()
     end
+    book.mapButton:Hide()
+    if book.mapDialog then book.mapDialog:Hide() end
     book.selected = id
     book.level = level
     book.reveal:Hide()
@@ -312,6 +408,7 @@ local function selectEntry(id, preserve, title, restore)
         book.reveal:SetText(level == 1 and "I'm stuck" or "More detail")
         book.reveal:Show()
     end
+    book.points = page.points
     book.entryTitle = page.title
     local saved = archive.SavedPage(book.kind, id)
     local note = saved and saved.note
@@ -326,6 +423,7 @@ local function selectEntry(id, preserve, title, restore)
     for i, section in ipairs(page.blocks) do
         local b = detailBlock(i)
         b:Show()
+        b.points = section.points
         b.section = section
         b.heading:SetText(section.linkedHeading or section.heading)
         b.copy:SetShown(section.share ~= nil)
@@ -341,6 +439,7 @@ local function selectEntry(id, preserve, title, restore)
             b.shareText = section.share
         end
     end
+    updateMap()
     layoutEntry()
     book.scroll:SetVerticalScroll(scroll)
 end
@@ -923,6 +1022,20 @@ local function createBook()
         f.level = f.nextLevel
         selectEntry(f.selected, true)
     end)
+    f.mapButton = button(right, "Map", 60)
+    f.mapButton:SetPoint("LEFT", f.noteButton, "RIGHT", 6, 0)
+    f.mapButton:SetScript("OnClick", function()
+        input:ClearFocus()
+        f.copy:Hide()
+        f.mapDialog = f.mapDialog or createMapDialog(f)
+        f.mapDialog.choices = f.mapChoices
+        f.mapDialog:Display(1)
+    end)
+    f.clearPins = button(f.pages, "Clear pins", 94)
+    f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)
+    f.clearPins:SetScript("OnClick", archive.Pins.Clear)
+    archive.Pins.Changed = function() f.clearPins:SetShown(archive.Pins.Any()) end
+    archive.Pins.Changed()
     f.copy = createCopyDialog(f)
     showPage(1)
 
@@ -934,7 +1047,8 @@ local function createBook()
         self:ClearFocus()
     end)
     f:SetScript("OnHide", function()
-        if f:IsShown() then return end -- Hiding the game's UI is not a dismissal.
+        if f.viewingMap or f:IsShown() then return end -- Hiding the game's UI is not a dismissal.
+        if f.mapDialog then f.mapDialog:Hide() end
         leaveGuide()
         input:ClearFocus()
         f.copy:Hide()
@@ -954,6 +1068,8 @@ local function open(kind, query)
         return
     end
     local window = book or createBook()
+    window.viewingMap = nil
+    if window.mapDialog then window.mapDialog:Hide() end
     leaveGuide()
     window:Show()
     window:Raise()
@@ -977,6 +1093,8 @@ end
 function archive.ShowGuide(view, automatic)
     if automatic and book and book:IsShown() then return false end
     local window = book or createBook()
+    window.viewingMap = nil
+    if window.mapDialog then window.mapDialog:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")
         return false
@@ -1011,6 +1129,7 @@ local commands = {quest = "Quest", item = "Item", npc = "Npc"}
 local function openBook(message)
     local text = archive.Trim(message)
     if text == "" then PocketArchivistToggle() return end
+    if text:lower() == "clearpins" then archive.Pins.Clear() return end
     if text:lower() == "help" then archive.ShowGuide("welcome") return end
     if text:lower() == "updates" then archive.ShowGuide("updates") return end
     if text:lower() == "hover" then PocketArchivistInspect() return end

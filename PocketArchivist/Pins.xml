@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Frame name="PocketArchivistMapPinTemplate" virtual="true" hidden="true"
+           enableMouse="true" mixin="PocketArchivistMapPinMixin">
+        <Size x="22" y="22"/>
+    </Frame>
+</Ui>

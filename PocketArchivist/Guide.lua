@@ -10,6 +10,7 @@ guide.releases = {
     {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
     {version = "0.6.0", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
     {version = "0.7.0", page = true, text = "Choose how much each entry shows at first. Use I'm stuck or More detail to reveal more on that page. Change your starting choice anytime in Help."},
+    {version = "0.8.0", page = true, text = "Use Map to open an area or place book pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
 }
 
 guide.passage = [[Every journey leaves something forgotten.

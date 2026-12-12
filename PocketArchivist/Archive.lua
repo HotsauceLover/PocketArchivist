@@ -93,7 +93,13 @@ end
 
 -- QuestieDB returns area IDs and zone-local percentages. A (-1, -1) spawn means
 -- the entity is known in this area, with no point to report (common for instances).
-local function location(spawns, fallbackArea, questArea)
+-- Keep numeric coordinates alongside the displayed lines. Never parse player text.
+local function location(spawns, fallbackArea, questArea, points, label)
+    local function record(zone, x, y)
+        if points and zone and zone > 0 then
+            points[#points + 1] = {zone = zone, label = label, x = x, y = y}
+        end
+    end
     local areas = {}
     for zone in pairs(spawns or {}) do
         if type(zone) == "number" and zone > 0 then areas[#areas + 1] = zone end
@@ -104,19 +110,22 @@ local function location(spawns, fallbackArea, questArea)
         if b == questArea then return false end
         return a < b
     end)
-    if #areas == 0 then return areaName(fallbackArea) end
+    if #areas == 0 then record(fallbackArea) return areaName(fallbackArea) end
 
     local spots = {}
     for i = 1, math.min(2, #areas) do
         local zone = areas[i]
         local detail = areaName(zone)
+        local px, py
         for _, point in ipairs(spawns[zone]) do
             local x, y = point[1], point[2]
             if x and y and x >= 0 and y >= 0 and x <= 100 and y <= 100 then
+                px, py = x, y
                 detail = ("%s (%.1f, %.1f)"):format(detail, x, y)
                 break
             end
         end
+        record(zone, px, py)
         spots[#spots + 1] = detail
     end
     return table.concat(spots, "  /  ")
@@ -126,8 +135,8 @@ local function entityName(entity, id, fallback)
     return entity.name(id) or (fallback .. " #" .. id)
 end
 
-local function placeOf(entity, id, area)
-    return location(entity.spawns(id), entity.zoneID(id), area)
+local function placeOf(entity, id, area, points, label)
+    return location(entity.spawns(id), entity.zoneID(id), area, points, label)
 end
 
 local function at(name, place)
@@ -170,13 +179,14 @@ local function link(kind, id, name)
     return ("|cff174e60|Hpa:%s:%d|h%s|h|r"):format(kind, id, name)
 end
 
-local function contacts(refs, area)
+local function contacts(refs, area, points, role)
     local lines = {}
     for group, kind in ipairs({"Npc", "Object", "Item"}) do
         local entity = db[kind]
         for _, id in ipairs(refs and refs[group] or {}) do
-            local name = link(kind, id, entityName(entity, id, kind))
-            local place = kind ~= "Item" and placeOf(entity, id, area)
+            local plain = entityName(entity, id, kind)
+            local name = link(kind, id, plain)
+            local place = kind ~= "Item" and placeOf(entity, id, area, points, role .. " · " .. plain)
             if kind == "Item" then name = "Use " .. name end
             lines[#lines + 1] = at(name, place)
         end
@@ -206,7 +216,7 @@ local function sourcesForItem(id, name, area, note)
 end
 
 -- Read names and spawn positions only for the requested slice of QuestieDB's lists.
-function archive.SourceText(sources, first, last, omitNote, linked)
+function archive.SourceText(sources, first, last, omitNote, linked, points)
     local lines = {}
     if sources.note and not omitNote then lines[1] = sources.note end
     local offset = 0
@@ -216,7 +226,7 @@ function archive.SourceText(sources, first, last, omitNote, linked)
         for i = math.max(1, first - offset), math.min(#group.ids, last - offset) do
             local id = group.ids[i]
             local name = entityName(entity, id, kind.entity)
-            local place = entity.spawns and placeOf(entity, id, sources.area)
+            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name))
             if name == sources.name and place then
                 lines[#lines + 1] = place
             else
@@ -261,11 +271,13 @@ local function objectives(page, id, area)
             local note = notes and notes[target]
             if kind == "Item" then
                 local sources = sourcesForItem(target, name, area, note)
-                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true), note)
+                local points = {}
+                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true, points), note)
+                section.points = points
                 section.linkedHeading = link(kind, target, label)
                 if sources.count > previewSize then section.sources = sources end
             else
-                local place = placeOf(entity, target, area)
+                local place = placeOf(entity, target, area, page.points, label)
                 local section = targetBlock(page, label, note and at(note, place) or place or "", note)
                 section.linkedHeading = link(kind, target, label)
             end
@@ -282,7 +294,7 @@ local function objectives(page, id, area)
         local lines = {}
         for i, target in ipairs(row[1] or {}) do
             if i > 3 then break end
-            lines[#lines + 1] = at(link("Npc", target, entityName(db.Npc, target, "NPC")), placeOf(db.Npc, target, area))
+            lines[#lines + 1] = at(link("Npc", target, entityName(db.Npc, target, "NPC")), placeOf(db.Npc, target, area, page.points, entityName(db.Npc, target, "NPC")))
         end
         local name = row[2] and entityName(db.Npc, row[2], "NPC") or "Quest target"
         local label = targetLabel(name, row[3], row[4])
@@ -299,12 +311,12 @@ local function objectives(page, id, area)
     local trigger = db.Quest.triggerEnd(id)
     if trigger then
         local text = tidy(trigger[1])
-        local place = location(trigger[2], nil, area)
+        local place = location(trigger[2], nil, area, page.points, "Quest event")
         addBlock(page, "Quest event", text ~= "" and at(text, place) or place)
     end
     for _, extra in ipairs(db.Quest.extraObjectives(id) or {}) do
         local text = tidy(extra[3])
-        if text ~= "" then addBlock(page, "Quest clue", at(text, location(extra[1], nil, area))) end
+        if text ~= "" then addBlock(page, "Quest clue", at(text, location(extra[1], nil, area, page.points, "Quest clue"))) end
     end
 end
 
@@ -312,7 +324,7 @@ function archive.ReadQuest(id, savedTitle)
     local quest = db.Quest
     local listed = quest.Exists(id)
     local title = listed and quest.name(id) or (C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id))
-    local page = {title = title or savedTitle or ("Quest #" .. id), meta = archive.Summary(id), blocks = {},
+    local page = {title = title or savedTitle or ("Quest #" .. id), meta = archive.Summary(id), blocks = {}, points = {},
         url = "https://www.wowhead.com/forever/quest=" .. id}
     local progress = archive.QuestProgress and archive.QuestProgress(id)
     if progress then
@@ -337,8 +349,8 @@ function archive.ReadQuest(id, savedTitle)
     end
     page.level = 2
     objectives(page, id, area)
-    addBlock(page, "Pick up", contacts(quest.startedBy(id), area))
-    addBlock(page, "Turn in", contacts(quest.finishedBy(id), area))
+    addBlock(page, "Pick up", contacts(quest.startedBy(id), area, page.points, "Pick up"))
+    addBlock(page, "Turn in", contacts(quest.finishedBy(id), area, page.points, "Turn in"))
 
     page.level = 1
     local rewards = db.Support.Get("QuestXP")
@@ -368,7 +380,7 @@ function archive.ReadEntry(kind, id, savedTitle)
             blocks = {{heading = "Field guide", body = "QuestieDB has no field entry for this ID."}}}
     end
     local title = entityName(db[kind], id, kind)
-    local page = {title = title, meta = archive.Summary(id, kind), blocks = {},
+    local page = {title = title, meta = archive.Summary(id, kind), blocks = {}, points = {},
         url = "https://www.wowhead.com/forever/" .. lower(kind) .. "=" .. id}
     local related = archive.ActiveLinks(kind, id)
     if #related > 0 then
@@ -386,7 +398,9 @@ function archive.ReadEntry(kind, id, savedTitle)
             page.sourceHint = table.concat(hints, " · ")
             page.level = 2
         end
-        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true) or "No sources recorded.")
+        local points = {}
+        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true, points) or "No sources recorded.")
+        block.points = points
         if sources.count > previewSize then block.sources = sources end
         page.level = 2
         local starts = db.Item.startQuest(id)
@@ -394,7 +408,7 @@ function archive.ReadEntry(kind, id, savedTitle)
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
         addBlock(page, "Role", db.Npc.subName(id))
-        local place = placeOf(db.Npc, id)
+        local place = placeOf(db.Npc, id, nil, page.points, title)
         local block = addBlock(page, "Where to find them", place or "Location unrecorded.", place and archive.ShareDirections(title, place))
         block.copyLabel = title
         page.level = 2

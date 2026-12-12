@@ -1,4 +1,4 @@
-Pocket Archivist 0.7.0
+Pocket Archivist 0.8.0
 An in-game field guide for WoW Forever
 
 Install or update
@@ -19,6 +19,7 @@ Open the book
 /pa item Deviate Hide    Item sources and connections to your active quests.
 /pa npc Deviate Viper    Creature locations and quests involving that NPC.
 /pa hover                Look up the item or NPC under your mouse.
+/pa clearpins            Remove all Pocket Archivist world-map pins.
 /pa center               Recenter the book.
 
 The Quests, Items and NPCs tabs each accept a partial name or an ID. An
@@ -36,6 +37,21 @@ Clear directions includes available coordinates, field notes and full lists.
 New installs start at A helpful reference. Upgrades keep Clear directions.
 I'm stuck and More detail reveal the next available information on this
 entry. Back restores that view. Personal notes and Wowhead stay available.
+
+World map
+
+A gentle reminder leaves the map alone. At A helpful reference, Map opens
+a listed zone without placing a pin. With Clear directions, select Map
+and Pin for one location or Pin all for the locations in this entry's
+current source preview or page. Use Next to review a longer list.
+The first selected zone opens. Other pins appear on their own zone maps.
+Close the map to return to your place. A gold-edged book marks each spot.
+
+Shift-click a book pin to remove it, or choose Remove in the Map list.
+Clear pins and /pa clearpins affect only Pocket Archivist. Pinning another
+entry replaces these markers. Reloading or logging out clears them.
+The Map button appears only when suitable map data is available.
+Coordinates are samples from QuestieDB, not live creature positions.
 
 Welcome and release notes
 
