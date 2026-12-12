@@ -1,6 +1,8 @@
 local _, archive = ...
 local book
 local ROWS, WIDTH, HEIGHT = 8, 784, 500
+local SOURCE_PAGE_SIZE = 24
+local BOOK_ICON = "Interface\\Icons\\INV_Misc_Book_09"
 local INK = {0.16, 0.10, 0.06}
 local SEPIA = {0.33, 0.21, 0.12}
 local GOLD = {1.00, 0.81, 0.44}
@@ -97,11 +99,97 @@ local function detailBlock(n)
     return block
 end
 
+local function layoutEntry()
+    local used = math.ceil(book.title:GetStringHeight()) + 6
+    book.meta:ClearAllPoints()
+    book.meta:SetPoint("TOPLEFT", 0, -used)
+    used = used + math.ceil(book.meta:GetStringHeight()) + 19
+    local width = book.sheet:GetWidth()
+    for _, b in ipairs(book.blocks) do
+        if not b:IsShown() then break end
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", 0, -used)
+        b:SetWidth(width)
+        local headingWidth = width - (b.copy:IsShown() and 58 or 0)
+        if b.more and b.more:IsShown() then headingWidth = headingWidth - b.more:GetWidth() - 5 end
+        b.heading:SetWidth(headingWidth)
+        b.heading:SetPoint("TOPLEFT")
+        local bodyTop = math.max(b.copy:IsShown() and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
+        if b.pager and b.pager:IsShown() then
+            b.pager:SetPoint("TOPLEFT", 0, -bodyTop)
+            bodyTop = bodyTop + b.pager:GetHeight() + 4
+        end
+        b.body:ClearAllPoints()
+        b.body:SetPoint("TOPLEFT", 0, -bodyTop)
+        b.body:SetWidth(width)
+        local height = bodyTop + math.ceil(b.body:GetStringHeight())
+        b:SetHeight(height)
+        used = used + height + 14
+    end
+    book.sheet:SetHeight(math.max(1, used))
+end
+
+local function displaySources(b, number)
+    local section = b.section
+    local sources = section.sources
+    b.sourcePage = number
+    if number == 0 then
+        b.more:SetText(("Show %d sources"):format(sources.count))
+        b.body:SetText(section.body)
+        b.shareText = section.share
+    else
+        b.more:SetText("Show fewer")
+        local first = (number - 1) * SOURCE_PAGE_SIZE + 1
+        local last = math.min(number * SOURCE_PAGE_SIZE, sources.count)
+        local text = archive.SourceText(sources, first, last)
+        b.body:SetText(text)
+        b.shareText = archive.ShareDirections(section.heading, text)
+        if sources.count > SOURCE_PAGE_SIZE then
+            b.pager.range:SetText(("%d–%d of %d"):format(first, last, sources.count))
+            b.pager.prev:SetEnabled(first > 1)
+            b.pager.next:SetEnabled(last < sources.count)
+        end
+    end
+    if b.pager then b.pager:SetShown(number > 0 and sources.count > SOURCE_PAGE_SIZE) end
+end
+
+local function changeSourcePage(b, number)
+    book.copy:Hide()
+    displaySources(b, number)
+    layoutEntry()
+end
+
+local function addSourceControls(b, count)
+    if not b.more then
+        b.more = button(b, "", 117)
+        b.more:SetPoint("RIGHT", b.copy, "LEFT", -5, 0)
+        b.more:SetScript("OnClick", function()
+            changeSourcePage(b, b.sourcePage == 0 and 1 or 0)
+        end)
+    end
+    if count <= SOURCE_PAGE_SIZE or b.pager then return end
+
+    local pager = CreateFrame("Frame", nil, b)
+    pager:SetSize(212, 22)
+    pager.prev = button(pager, "Prev", 48)
+    pager.prev:SetPoint("LEFT")
+    pager.prev:SetScript("OnClick", function() changeSourcePage(b, b.sourcePage - 1) end)
+    pager.next = button(pager, "Next", 48)
+    pager.next:SetPoint("RIGHT")
+    pager.next:SetScript("OnClick", function() changeSourcePage(b, b.sourcePage + 1) end)
+    pager.range = font(pager, "GameFontHighlightSmall", SEPIA)
+    pager.range:SetPoint("CENTER")
+    b.pager = pager
+end
+
 local function selectQuest(id)
     book.copy:Hide()
     book.selected = id
     for _, row in ipairs(book.rows) do row.mark:SetShown(id ~= nil and row.questID == id) end
-    for _, block in ipairs(book.blocks) do block:Hide() end
+    for _, b in ipairs(book.blocks) do
+        b:Hide()
+        b.section = nil
+    end
     book.scroll:SetVerticalScroll(0)
     book.link:SetEnabled(id ~= nil)
     if not id then
@@ -115,33 +203,25 @@ local function selectQuest(id)
     local page = archive.ReadQuest(id)
     book.url = page.url
     book.title:SetText(page.title)
-    local used = math.ceil(book.title:GetStringHeight()) + 6
-    book.meta:ClearAllPoints()
-    book.meta:SetPoint("TOPLEFT", 0, -used)
     book.meta:SetText(page.meta)
-    used = used + math.ceil(book.meta:GetStringHeight()) + 19
     for i, section in ipairs(page.blocks) do
         local b = detailBlock(i)
-        local width = book.sheet:GetWidth()
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", 0, -used)
-        b:SetWidth(width)
         b:Show()
-        b.heading:SetWidth(width - (section.share and 58 or 0))
-        b.heading:SetPoint("TOPLEFT")
+        b.section = section
         b.heading:SetText(section.heading)
         b.copy:SetShown(section.share ~= nil)
-        b.shareText = section.share
-        local labelHeight = math.max(section.share and 20 or 0, math.ceil(b.heading:GetStringHeight()))
-        b.body:ClearAllPoints()
-        b.body:SetPoint("TOPLEFT", 0, -labelHeight - 3)
-        b.body:SetWidth(width)
-        b.body:SetText(section.body)
-        local height = labelHeight + 3 + math.ceil(b.body:GetStringHeight())
-        b:SetHeight(height)
-        used = used + height + 14
+        if section.sources then
+            addSourceControls(b, section.sources.count)
+            b.more:Show()
+            displaySources(b, 0)
+        else
+            if b.more then b.more:Hide() end
+            if b.pager then b.pager:Hide() end
+            b.body:SetText(section.body)
+            b.shareText = section.share
+        end
     end
-    book.sheet:SetHeight(math.max(1, used))
+    layoutEntry()
 end
 
 local function showPage(number)
@@ -183,7 +263,7 @@ local function search(wait)
             self:SetScript("OnUpdate", nil)
             self.matches = result
             if #result == 0 then
-                self.status:SetText("No matching quests.")
+                self.status:SetText(query:match("^#?%d+$") and "Quest ID missing from QuestieDB." or "No matching quests.")
             else
                 self.status:SetText(("%d %s"):format(#result, #result == 1 and "quest" or "quests"))
             end
@@ -212,7 +292,7 @@ local function createBook()
     local icon = f:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", 16, -10)
     icon:SetSize(26, 26)
-    icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+    icon:SetTexture(BOOK_ICON)
     local name = font(f, "GameFontNormalLarge", GOLD)
     name:SetPoint("LEFT", icon, "RIGHT", 9, 0)
     name:SetText("Pocket Archivist")
@@ -295,9 +375,7 @@ local function createBook()
     return f
 end
 
-SLASH_POCKETARCHIVIST1 = "/pa"
-SLASH_POCKETARCHIVIST2 = "/pocketarchivist"
-SlashCmdList.POCKETARCHIVIST = function(message)
+local function openBook(message)
     if not archive.Connect() then
         print("Pocket Archivist needs an updated QuestieDB for WoW Forever. Install the Forever release and restart WoW.")
         return
@@ -309,6 +387,7 @@ SlashCmdList.POCKETARCHIVIST = function(message)
     end
     local window = book or createBook()
     window:Show()
+    window:Raise()
     window.copy:Hide()
     if query ~= "" then
         window.search:SetText(query)
@@ -317,4 +396,37 @@ SlashCmdList.POCKETARCHIVIST = function(message)
         window.search:SetFocus()
         window.search:HighlightText()
     end
+end
+
+SLASH_POCKETARCHIVIST1 = "/pa"
+SLASH_POCKETARCHIVIST2 = "/pocketarchivist"
+SlashCmdList.POCKETARCHIVIST = openBook
+
+local function installQuestLogButton()
+    local quests = QuestMapFrame and QuestMapFrame.QuestsFrame
+    local details = quests and quests.DetailsFrame
+    local header = details and details.BackFrame
+    if not (header and header.BackButton) then return false end
+
+    local shortcut = CreateFrame("Button", "PocketArchivistQuestLogButton", header, "SquareIconButtonTemplate")
+    shortcut:SetSize(26, 26)
+    shortcut:SetPoint("LEFT", header.BackButton, "RIGHT", 5, 0)
+    shortcut:SetIcon(BOOK_ICON)
+    shortcut.Icon:SetSize(18, 18)
+    shortcut:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Open in Pocket Archivist")
+        GameTooltip:Show()
+    end)
+    shortcut:SetScript("OnLeave", GameTooltip_Hide)
+    shortcut:SetScript("OnClick", function()
+        -- The details page owns this ID even when the tracker or map focuses another quest.
+        local id = details.questID
+        if id and id > 0 then openBook(tostring(id)) end
+    end)
+    return true
+end
+
+if not installQuestLogButton() then
+    EventUtil.ContinueOnAddOnLoaded("Blizzard_UIPanels_Game", installQuestLogButton)
 end

@@ -136,7 +136,9 @@ local fieldNotes = {
 
 local function addBlock(page, heading, body, share)
     if body and body ~= "" then
-        page.blocks[#page.blocks + 1] = {heading = heading, body = body, share = share}
+        local section = {heading = heading, body = body, share = share}
+        page.blocks[#page.blocks + 1] = section
+        return section
     end
 end
 
@@ -154,35 +156,58 @@ local function contacts(refs, area)
     return table.concat(lines, "\n")
 end
 
-local function sourcesForItem(id, name, area)
-    local lines = {}
-    local function append(ids, entity, verb)
-        if not ids then return end
-        for i = 1, math.min(#ids, 2) do
-            local sourceID = ids[i]
-            local sourceName = entity.name(sourceID)
-            if sourceName then
-                local place = entity.spawns and placeOf(entity, sourceID, area)
-                if sourceName == name and place then
-                    lines[#lines + 1] = place
-                else
-                    lines[#lines + 1] = at(verb .. " " .. sourceName, place)
-                end
-            end
+local previewSize = 2
+local sourceKinds = {
+    {field = "objectDrops", entity = "Object", verb = "Look for"},
+    {field = "npcDrops", entity = "Npc", verb = "Drops from"},
+    {field = "vendors", entity = "Npc", verb = "Sold by"},
+    {field = "itemDrops", entity = "Item", verb = "Found in"},
+    {field = "questRewards", entity = "Quest", verb = "Reward from"},
+}
+
+local function sourcesForItem(id, name, area, note)
+    local sources = {name = name, area = area, note = note, count = 0}
+    for _, kind in ipairs(sourceKinds) do
+        local ids = db.Item[kind.field](id)
+        if ids and #ids > 0 then
+            sources[#sources + 1] = {kind = kind, ids = ids}
+            sources.count = sources.count + #ids
         end
     end
-    append(db.Item.objectDrops(id), db.Object, "Look for")
-    append(db.Item.npcDrops(id), db.Npc, "Drops from")
-    append(db.Item.vendors(id), db.Npc, "Sold by")
-    append(db.Item.itemDrops(id), db.Item, "Found in")
-    if #lines == 0 then append(db.Item.questRewards(id), db.Quest, "Reward from") end
+    return sources
+end
+
+-- Read names and spawn positions only for the requested slice of QuestieDB's lists.
+function archive.SourceText(sources, first, last)
+    local lines = {}
+    if sources.note then lines[1] = sources.note end
+    local offset = 0
+    for _, group in ipairs(sources) do
+        local kind = group.kind
+        local entity = db[kind.entity]
+        for i = math.max(1, first - offset), math.min(#group.ids, last - offset) do
+            local id = group.ids[i]
+            local name = entityName(entity, id, kind.entity)
+            local place = entity.spawns and placeOf(entity, id, sources.area)
+            if name == sources.name and place then
+                lines[#lines + 1] = place
+            else
+                lines[#lines + 1] = at(kind.verb .. " " .. name, place)
+            end
+        end
+        offset = offset + #group.ids
+        if offset >= last then break end
+    end
     return table.concat(lines, "\n")
 end
 
-local function targetBlock(page, label, detail, note)
-    if note then detail = note .. (detail ~= "" and "\n" .. detail or "") end
+function archive.ShareDirections(label, detail)
+    return label .. " — " .. detail:gsub("\n", "  ")
+end
+
+local function targetBlock(page, label, detail)
     if detail == "" then detail = "Location unrecorded." end
-    addBlock(page, label, detail, label .. " — " .. detail:gsub("\n", "  "))
+    return addBlock(page, label, detail, archive.ShareDirections(label, detail))
 end
 
 local function targetLabel(name, custom, count)
@@ -200,13 +225,16 @@ local function objectives(page, id, area)
         for _, row in ipairs(groups[group] or {}) do
             local target = row[1]
             local name = entityName(entity, target, kind)
-            local detail
+            local label = targetLabel(name, row[2], row[3])
+            local note = notes and notes[target]
             if kind == "Item" then
-                detail = sourcesForItem(target, name, area)
+                local sources = sourcesForItem(target, name, area, note)
+                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize))
+                if sources.count > previewSize then section.sources = sources end
             else
-                detail = placeOf(entity, target, area) or ""
+                local place = placeOf(entity, target, area)
+                targetBlock(page, label, note and at(note, place) or place or "")
             end
-            targetBlock(page, targetLabel(name, row[2], row[3]), detail, notes and notes[target])
         end
     end
 
