@@ -164,12 +164,18 @@ local function addBlock(page, heading, body, share)
     end
 end
 
+-- Only named, supported records get links. Keep directions plain for the copy dialog.
+local function link(kind, id, name)
+    if kind == "Object" or not id or id <= 0 or not db[kind].Exists(id) then return name end
+    return ("|cff174e60|Hpa:%s:%d|h%s|h|r"):format(kind, id, name)
+end
+
 local function contacts(refs, area)
     local lines = {}
     for group, kind in ipairs({"Npc", "Object", "Item"}) do
         local entity = db[kind]
         for _, id in ipairs(refs and refs[group] or {}) do
-            local name = entityName(entity, id, kind)
+            local name = link(kind, id, entityName(entity, id, kind))
             local place = kind ~= "Item" and placeOf(entity, id, area)
             if kind == "Item" then name = "Use " .. name end
             lines[#lines + 1] = at(name, place)
@@ -200,7 +206,7 @@ local function sourcesForItem(id, name, area, note)
 end
 
 -- Read names and spawn positions only for the requested slice of QuestieDB's lists.
-function archive.SourceText(sources, first, last, omitNote)
+function archive.SourceText(sources, first, last, omitNote, linked)
     local lines = {}
     if sources.note and not omitNote then lines[1] = sources.note end
     local offset = 0
@@ -214,6 +220,7 @@ function archive.SourceText(sources, first, last, omitNote)
             if name == sources.name and place then
                 lines[#lines + 1] = place
             else
+                if linked then name = link(kind.entity, id, name) end
                 lines[#lines + 1] = at(kind.verb .. " " .. name, place)
             end
         end
@@ -224,6 +231,7 @@ function archive.SourceText(sources, first, last, omitNote)
 end
 
 function archive.ShareDirections(label, detail)
+    detail = detail:gsub("|cff174e60|Hpa:%a+:%d+|h(.-)|h|r", "%1")
     return label .. " — " .. detail:gsub("\n", "  ")
 end
 
@@ -250,11 +258,13 @@ local function objectives(page, id, area)
             local note = notes and notes[target]
             if kind == "Item" then
                 local sources = sourcesForItem(target, name, area, note)
-                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize))
+                local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true))
+                section.linkedHeading = link(kind, target, label)
                 if sources.count > previewSize then section.sources = sources end
             else
                 local place = placeOf(entity, target, area)
-                targetBlock(page, label, note and at(note, place) or place or "")
+                local section = targetBlock(page, label, note and at(note, place) or place or "")
+                section.linkedHeading = link(kind, target, label)
             end
         end
     end
@@ -269,16 +279,18 @@ local function objectives(page, id, area)
         local lines = {}
         for i, target in ipairs(row[1] or {}) do
             if i > 3 then break end
-            lines[#lines + 1] = at(entityName(db.Npc, target, "NPC"), placeOf(db.Npc, target, area))
+            lines[#lines + 1] = at(link("Npc", target, entityName(db.Npc, target, "NPC")), placeOf(db.Npc, target, area))
         end
         local name = row[2] and entityName(db.Npc, row[2], "NPC") or "Quest target"
-        targetBlock(page, targetLabel(name, row[3], row[4]), table.concat(lines, "\n"))
+        local label = targetLabel(name, row[3], row[4])
+        local section = targetBlock(page, label, table.concat(lines, "\n"))
+        section.linkedHeading = link("Npc", row[2], label)
     end
     for _, row in ipairs(groups[6] or {}) do
         local spell = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(row[1])
         local text = tidy(row[2])
         if text == "" then text = spell or ("Spell #" .. row[1]) end
-        if row[3] and row[3] > 0 then text = text .. "\nUse " .. entityName(db.Item, row[3], "item") end
+        if row[3] and row[3] > 0 then text = text .. "\nUse " .. link("Item", row[3], entityName(db.Item, row[3], "item")) end
         addBlock(page, "Spell objective", text)
     end
     local trigger = db.Quest.triggerEnd(id)
@@ -336,7 +348,7 @@ end
 local function questList(page, heading, ids)
     local names = {}
     for _, id in ipairs(ids or {}) do
-        if id > 0 then names[#names + 1] = entityName(db.Quest, id, "Quest") end
+        if id > 0 then names[#names + 1] = link("Quest", id, entityName(db.Quest, id, "Quest")) end
     end
     addBlock(page, heading, table.concat(names, "\n"))
 end
@@ -354,12 +366,12 @@ function archive.ReadEntry(kind, id, savedTitle)
     local related = archive.ActiveLinks(kind, id)
     if #related > 0 then
         local names = {}
-        for i, quest in ipairs(related) do names[i] = quest.title end
+        for i, quest in ipairs(related) do names[i] = link("Quest", quest.id, quest.title) end
         addBlock(page, "In your quest log", table.concat(names, "\n"))
     end
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
-        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize) or "No sources recorded.")
+        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true) or "No sources recorded.")
         if sources.count > previewSize then block.sources = sources end
         local starts = db.Item.startQuest(id)
         if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end

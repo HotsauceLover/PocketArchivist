@@ -1,4 +1,4 @@
-Pocket Archivist 0.5.1
+Pocket Archivist 0.6.0
 An in-game field guide for WoW Forever
 
 Install or update
@@ -39,6 +39,10 @@ edition. Routine fixes appear in chat. Automatic pages wait until loading
 and combat have ended and the book is free. To use chat announcements alone,
 uncheck Show update pages automatically under Help > Release notes. Help's
 Return to the Archive button takes you back to the entry you were reading.
+
+Click a teal name in an entry to follow a quest, item, or NPC. Back retraces
+up to 32 links and restores your place, including expanded source lists.
+Starting a new search or closing the book clears this trail.
 
 Your notebook
 
