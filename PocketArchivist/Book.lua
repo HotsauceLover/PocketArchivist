@@ -1,5 +1,6 @@
 local _, archive = ...
 local book
+local labels = {Quest = "Quests", Item = "Items", Npc = "NPCs"}
 local ROWS, WIDTH, HEIGHT = 8, 784, 500
 local SOURCE_PAGE_SIZE = 24
 local BOOK_ICON = "Interface\\Icons\\INV_Misc_Book_09"
@@ -47,8 +48,17 @@ local function panel(frame)
     frame:SetBackdropBorderColor(0.80, 0.67, 0.47)
 end
 
-local function copyText(title, value)
+local function copyText(title, value, sourceBlock)
     local dialog = book.copy
+    dialog.sourceBlock, dialog.sourceIndex = sourceBlock, 0
+    dialog.listText = value
+    dialog.picker:SetShown(sourceBlock ~= nil)
+    dialog:SetHeight(sourceBlock and 138 or 112)
+    if sourceBlock then
+        dialog.picker.label:SetText("Displayed directions")
+        dialog.picker.prev:Disable()
+        dialog.picker.next:Enable()
+    end
     dialog.label:SetText(title)
     dialog:Show()
     dialog.edit:SetText(value)
@@ -73,6 +83,35 @@ local function createCopyDialog(parent)
     edit:SetScript("OnEscapePressed", function() dialog:Hide() end)
     edit:SetScript("OnEnterPressed", function() dialog:Hide() end)
     dialog.edit = edit
+    local picker = CreateFrame("Frame", nil, dialog)
+    picker:SetSize(365, 22)
+    picker:SetPoint("TOPLEFT", 20, -65)
+    picker.prev, picker.next = button(picker, "Prev", 48), button(picker, "Next", 48)
+    picker.prev:SetPoint("LEFT")
+    picker.next:SetPoint("RIGHT")
+    picker.label = font(picker, "GameFontHighlightSmall", GOLD)
+    picker.label:SetPoint("CENTER")
+    local function pick(index)
+        local block = dialog.sourceBlock
+        local sources = block.section.sources
+        local first = block.sourcePage > 0 and (block.sourcePage - 1) * SOURCE_PAGE_SIZE + 1 or 1
+        local last = math.min(sources.count, first + (block.sourcePage > 0 and SOURCE_PAGE_SIZE or 2) - 1)
+        local number = first + index - 1
+        dialog.sourceIndex = index
+        local value = dialog.listText
+        if index > 0 then
+            value = archive.ShareDirections(sources.name, archive.SourceText(sources, number, number, true))
+        end
+        picker.label:SetText(index == 0 and "Displayed directions" or ("Source %d of %d"):format(number, sources.count))
+        picker.prev:SetEnabled(index > 0)
+        picker.next:SetEnabled(number < last)
+        edit:SetText(value)
+        edit:SetFocus()
+        edit:HighlightText()
+    end
+    picker.prev:SetScript("OnClick", function() pick(dialog.sourceIndex - 1) end)
+    picker.next:SetScript("OnClick", function() pick(dialog.sourceIndex + 1) end)
+    dialog.picker = picker
     local help = font(dialog, "GameFontHighlightSmall", {0.92, 0.86, 0.73})
     help:SetPoint("BOTTOMLEFT", 18, 22)
     help:SetText(IsMacClient and IsMacClient() and "Press Command+C to copy." or "Press Ctrl+C to copy.")
@@ -94,7 +133,9 @@ local function detailBlock(n)
     block.body:SetSpacing(2)
     block.copy = button(block, "Copy", 48)
     block.copy:SetPoint("TOPRIGHT", 0, 2)
-    block.copy:SetScript("OnClick", function() copyText("Copy directions", block.shareText) end)
+    block.copy:SetScript("OnClick", function()
+        copyText("Copy directions", block.shareText, block.section.sources and block)
+    end)
     book.blocks[n] = block
     return block
 end
@@ -182,26 +223,45 @@ local function addSourceControls(b, count)
     b.pager = pager
 end
 
-local function selectQuest(id)
-    book.copy:Hide()
+local function liveState(kind, id)
+    if kind == "Quest" then
+        return archive.QuestProgress(id) or (C_QuestLog.IsQuestFlaggedCompleted(id) and "Completed") or ""
+    end
+    local names = {}
+    for i, quest in ipairs(archive.ActiveLinks(kind, id)) do names[i] = quest.title end
+    return table.concat(names, "\n")
+end
+
+local function selectEntry(id, preserve)
+    local expanded, scroll = {}, 0
+    local copying = preserve and book.copy:IsShown() and book.copy.sourceBlock
+    local copyingID = copying and copying.section and copying.section.sources and copying.section.sources.id
+    if preserve and book.selected == id then
+        scroll = book.scroll:GetVerticalScroll()
+        for _, b in ipairs(book.blocks) do
+            local sources = b.section and b.section.sources
+            if sources then expanded[sources.id] = b.sourcePage end
+        end
+    else
+        book.copy:Hide()
+    end
     book.selected = id
     for _, row in ipairs(book.rows) do row.mark:SetShown(id ~= nil and row.questID == id) end
     for _, b in ipairs(book.blocks) do
         b:Hide()
         b.section = nil
     end
-    book.scroll:SetVerticalScroll(0)
     book.link:SetEnabled(id ~= nil)
     if not id then
         book.title:SetText("")
         book.meta:SetText("")
         book.sheet:SetHeight(1)
-        book.url = nil
+        book.scroll:SetVerticalScroll(0)
+        book.url, book.state = nil, nil
         return
     end
-
-    local page = archive.ReadQuest(id)
-    book.url = page.url
+    local page = archive.ReadEntry(book.kind, id)
+    book.url, book.state = page.url, liveState(book.kind, id)
     book.title:SetText(page.title)
     book.meta:SetText(page.meta)
     for i, section in ipairs(page.blocks) do
@@ -213,7 +273,8 @@ local function selectQuest(id)
         if section.sources then
             addSourceControls(b, section.sources.count)
             b.more:Show()
-            displaySources(b, 0)
+            displaySources(b, expanded[section.sources.id] or 0)
+            if copyingID == section.sources.id then book.copy.sourceBlock = b end
         else
             if b.more then b.more:Hide() end
             if b.pager then b.pager:Hide() end
@@ -222,62 +283,119 @@ local function selectQuest(id)
         end
     end
     layoutEntry()
+    book.scroll:SetVerticalScroll(scroll)
 end
 
-local function showPage(number)
+local function showPage(number, preferred, preserve)
     local matches = book.matches
     local pages = math.ceil(#matches / ROWS)
     book.page = math.max(1, math.min(number, pages))
     local offset = (book.page - 1) * ROWS
+    local selected = matches[offset + 1] and matches[offset + 1].id
     for i, row in ipairs(book.rows) do
         local match = matches[offset + i]
         row.questID = match and match.id
         row:SetShown(match ~= nil)
         if match then
             row.title:SetText(match.title)
-            row.sub:SetText(archive.Summary(match.id))
+            row.sub:SetText(archive.Summary(match.id, book.kind))
+            if match.id == preferred then selected = preferred end
         end
     end
     book.prev:SetEnabled(book.page > 1)
     book.next:SetEnabled(book.page < pages)
     book.count:SetText(pages > 0 and ("%d / %d"):format(book.page, pages) or "")
-    selectQuest(matches[offset + 1] and matches[offset + 1].id)
+    selectEntry(selected, preserve)
+end
+
+local function showJournal(preserve)
+    local selected = preserve and book.selected
+    local page = book.page
+    book.matches = archive.ActiveQuests()
+    for i, entry in ipairs(book.matches) do
+        if entry.id == selected then page = math.ceil(i / ROWS) break end
+    end
+    book.status:SetText(("Your quests (%d)"):format(#book.matches))
+    showPage(page, selected, preserve)
+end
+
+function archive.QueueBookRefresh()
+    if not book or not book:IsShown() or book.refreshPending then return end
+    book.refreshPending = true
+    C_Timer.After(0.12, function()
+        book.refreshPending = false
+        if not book:IsShown() then return end
+        if book.kind == "Quest" and book.query == "" and archive.ActiveQuests() ~= book.matches then
+            showJournal(true)
+        elseif book.selected and book.state ~= liveState(book.kind, book.selected) then
+            selectEntry(book.selected, true)
+        end
+    end)
 end
 
 local function search(wait)
+    local kind = book.kind
     local query = archive.Trim(book.search:GetText())
+    if book.query == query and book.queryKind == kind then return end
+    book.query, book.queryKind = query, kind
     book:SetScript("OnUpdate", nil)
     book.matches = {}
     showPage(1)
     if query == "" then
-        book.status:SetText("Enter a quest name or ID.")
+        if kind == "Quest" then showJournal(false)
+        else book.status:SetText(kind == "Item" and "Enter an item name or ID." or "Enter an NPC name or ID.") end
         return
     end
     book.status:SetText("Searching…")
-    local step = archive.NewSearch(query)
+    local step = archive.NewSearch(query, kind)
     book:SetScript("OnUpdate", function(self, elapsed)
         wait = wait - elapsed
         if wait > 0 then return end
         local result = step()
-        if result then
-            self:SetScript("OnUpdate", nil)
-            self.matches = result
-            if #result == 0 then
-                self.status:SetText(query:match("^#?%d+$") and "Quest ID missing from QuestieDB." or "No matching quests.")
-            else
-                self.status:SetText(("%d %s"):format(#result, #result == 1 and "quest" or "quests"))
+        if not result then return end
+        self:SetScript("OnUpdate", nil)
+        if kind == "Quest" and #result == 0 then
+            local numeric = tonumber(query:match("^#?(%d+)$"))
+            if numeric and C_QuestLog.IsOnQuest(numeric) then
+                result[1] = {id = numeric, title = C_QuestLog.GetTitleForQuestID(numeric) or ("Quest #" .. numeric)}
             end
-            showPage(1)
         end
+        self.matches = result
+        local singular = kind == "Npc" and "NPC" or kind:lower()
+        if #result == 0 then
+            local title = kind == "Npc" and "NPC" or kind
+            self.status:SetText(query:match("^#?%d+$") and (title .. " ID missing from QuestieDB.") or ("No matching " .. singular .. "s."))
+        else
+            self.status:SetText(("%d %s"):format(#result, singular .. (#result == 1 and "" or "s")))
+        end
+        showPage(1)
     end)
+end
+
+local function setQuery(kind, query)
+    book.kind = kind
+    for key, tab in pairs(book.tabs) do tab:SetEnabled(key ~= kind) end
+    book.search:SetText(query)
+    search(0)
 end
 
 local function createBook()
     local f = CreateFrame("Frame", "PocketArchivistBook", UIParent, "BackdropTemplate")
     book = f
     f:SetSize(WIDTH, HEIGHT)
-    f:SetPoint("CENTER")
     f:SetScale(math.min(1, (UIParent:GetWidth() - 24) / WIDTH, (UIParent:GetHeight() - 24) / HEIGHT))
+    local function restorePosition()
+        f:ClearAllPoints()
+        local pos = PocketArchivistPosition
+        if type(pos) == "table" and type(pos.x) == "number" and type(pos.y) == "number" then
+            f:SetPoint("CENTER", UIParent, "CENTER", pos.x * UIParent:GetWidth() / f:GetScale(),
+                pos.y * UIParent:GetHeight() / f:GetScale())
+        else
+            f:SetPoint("CENTER")
+        end
+    end
+    f.restorePosition = restorePosition
+    restorePosition()
     f:SetFrameStrata("HIGH")
     f:SetToplevel(true)
     f:SetClampedToScreen(true)
@@ -285,7 +403,15 @@ local function createBook()
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local x, y = self:GetCenter()
+        local cx, cy = UIParent:GetCenter()
+        if x and y and cx and cy then
+            PocketArchivistPosition = {x = (x * self:GetScale() - cx) / UIParent:GetWidth(),
+                y = (y * self:GetScale() - cy) / UIParent:GetHeight()}
+        end
+    end)
     panel(f)
     tinsert(UISpecialFrames, "PocketArchivistBook")
 
@@ -302,9 +428,18 @@ local function createBook()
 
     local index = paper(f, 12, 247, 0.95)
     local right = paper(f, 262, WIDTH - 274, 1)
-    local label = font(index, "GameFontNormalLarge", INK)
-    label:SetPoint("TOPLEFT", 15, -13)
-    label:SetText("Quest index")
+    f.kind, f.tabs = "Quest", {}
+    for i, kind in ipairs({"Quest", "Item", "Npc"}) do
+        local tab = button(index, labels[kind], 72)
+        tab:SetPoint("TOPLEFT", 12 + (i - 1) * 75, -9)
+        tab:SetEnabled(kind ~= f.kind)
+        tab:SetScript("OnClick", function()
+            setQuery(kind, f.search:GetText())
+            f.search:SetFocus()
+            f.search:HighlightText()
+        end)
+        f.tabs[kind] = tab
+    end
     local input = CreateFrame("EditBox", "PocketArchivistSearch", index, "InputBoxTemplate")
     input:SetSize(215, 26)
     input:SetPoint("TOPLEFT", 21, -37)
@@ -334,7 +469,7 @@ local function createBook()
         row.sub:SetPoint("TOPLEFT", 8, -21)
         row.sub:SetSize(215, 15)
         row.sub:SetWordWrap(false)
-        row:SetScript("OnClick", function() input:ClearFocus() selectQuest(row.questID) end)
+        row:SetScript("OnClick", function() input:ClearFocus() selectEntry(row.questID) end)
         row:Hide()
         f.rows[i] = row
     end
@@ -371,31 +506,50 @@ local function createBook()
     input:SetScript("OnTextChanged", function() search(0.12) end)
     input:SetScript("OnEscapePressed", function(self) self:ClearFocus() f:Hide() end)
     input:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    f:SetScript("OnHide", function() input:ClearFocus() f.copy:Hide() end)
+    f:SetScript("OnHide", function()
+        input:ClearFocus()
+        f.copy:Hide()
+        f:SetScript("OnUpdate", nil)
+        f.query = nil
+    end)
     return f
 end
 
-local function openBook(message)
+local function open(kind, query)
     if not archive.Connect() then
-        print("Pocket Archivist needs an updated QuestieDB for WoW Forever. Install the Forever release and restart WoW.")
-        return
-    end
-    local query = archive.Trim(message)
-    if book and book:IsShown() and query == "" then
-        book:Hide()
+        print("Pocket Archivist needs QuestieDB for WoW Forever. Install the Forever release and restart WoW.")
         return
     end
     local window = book or createBook()
     window:Show()
     window:Raise()
     window.copy:Hide()
-    if query ~= "" then
-        window.search:SetText(query)
-        window.search:ClearFocus()
-    else
-        window.search:SetFocus()
-        window.search:HighlightText()
+    setQuery(kind, query)
+    if query == "" then window.search:SetFocus() else window.search:ClearFocus() end
+end
+
+function archive.OpenEntry(kind, id)
+    open(kind, tostring(id))
+end
+
+function PocketArchivistToggle()
+    if book and book:IsShown() then book:Hide() else open("Quest", "") end
+end
+
+local commands = {quest = "Quest", item = "Item", npc = "Npc"}
+local function openBook(message)
+    local text = archive.Trim(message)
+    if text == "" then PocketArchivistToggle() return end
+    if text:lower() == "hover" then PocketArchivistInspect() return end
+    if text:lower() == "center" then
+        PocketArchivistPosition = nil
+        if book then book.restorePosition() end
+        if not book or not book:IsShown() then open("Quest", "") end
+        return
     end
+    local word, rest = text:match("^(%S+)%s*(.*)$")
+    local kind = commands[word:lower()]
+    open(kind or "Quest", kind and rest or text)
 end
 
 SLASH_POCKETARCHIVIST1 = "/pa"
@@ -422,7 +576,7 @@ local function installQuestLogButton()
     shortcut:SetScript("OnClick", function()
         -- The details page owns this ID even when the tracker or map focuses another quest.
         local id = details.questID
-        if id and id > 0 then openBook(tostring(id)) end
+        if id and id > 0 then archive.OpenEntry("Quest", id) end
     end)
     return true
 end

@@ -3,11 +3,11 @@ local db
 local lower = strlower or string.lower
 
 function archive.Connect()
-    if db then return true end
+    if db then return db end
     if GetLibQuestieDB then
         db = GetLibQuestieDB(6, addonName)
     end
-    return db ~= nil
+    return db
 end
 
 function archive.Trim(text)
@@ -22,14 +22,15 @@ end
 
 -- Each open search owns its cursor. Replacing it on a keystroke cancels the old scan.
 -- QuestieDB owns the full ID list and the name cache. Keep only actual matches here.
-function archive.NewSearch(text)
+function archive.NewSearch(text, kind)
+    local catalog = db[kind or "Quest"]
     local query = lower(archive.Trim(text))
     local numericID = tonumber(query:match("^#?(%d+)$"))
     local ids
     if numericID then
-        ids = db.Quest.Exists(numericID) and {numericID} or {}
+        ids = catalog.Exists(numericID) and {numericID} or {}
     elseif query ~= "" then
-        ids = db.Quest.GetAllIds()
+        ids = catalog.GetAllIds()
     else
         ids = {}
     end
@@ -40,7 +41,7 @@ function archive.NewSearch(text)
         local start = debugprofilestop and debugprofilestop()
         while index <= last do
             local id = ids[index]
-            local title = db.Quest.name(id)
+            local title = catalog.name(id)
             if title and title ~= "" then
                 local key = lower(title)
                 local pos = numericID and 1 or key:find(query, 1, true)
@@ -60,16 +61,30 @@ function archive.NewSearch(text)
     end
 end
 
+
 local function areaName(id)
     if not id or id <= 0 then return nil end
     return (C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(id)) or ("Area " .. id)
 end
 
-function archive.Summary(id)
-    local level = db.Quest.questLevel(id)
+function archive.Summary(id, kind)
     local parts = {}
-    if level and level > 0 then parts[#parts + 1] = "Level " .. level end
-    local area = areaName(db.Quest.zoneOrSort(id))
+    local level, area
+    if kind == "Item" then
+        level = db.Item.requiredLevel(id)
+        if level and level > 0 then parts[1] = "Requires level " .. level end
+    elseif kind == "Npc" then
+        level = db.Npc.minLevel(id)
+        local high = db.Npc.maxLevel(id)
+        if level and level > 0 then
+            parts[1] = "Level " .. level .. (high and high > level and ("–" .. high) or "")
+        end
+        area = areaName(db.Npc.zoneID(id))
+    elseif db.Quest.Exists(id) then
+        level = db.Quest.questLevel(id)
+        if level and level > 0 then parts[1] = "Level " .. level end
+        area = areaName(db.Quest.zoneOrSort(id))
+    end
     if area then parts[#parts + 1] = area end
     parts[#parts + 1] = "#" .. id
     return table.concat(parts, "  ·  ")
@@ -134,6 +149,12 @@ local fieldNotes = {
     },
 }
 
+local questNotes = {
+    [959] = "Enter the Wailing Caverns cave southwest of the Crossroads. Search the short side passages near the first fork, before the dungeon portal. Mad Magglish uses stealth, so walk into the alcoves to find him. Loot the 99-Year-Old Port from him.",
+    [1486] = "Head to Lushwater Oasis southwest of the Crossroads. Look for the skull-shaped entrance to Wailing Caverns. Deviate creatures in the entrance tunnels and inside the dungeon can drop hides. The expanded source list includes Deviate Vipers, which also count toward Deviate Eradication.",
+    [6981] = "Speak to Sputtervalve in Ratchet first. Then take the shard to Falla Sagewind near Wailing Caverns. Their map positions are listed below.",
+}
+
 local function addBlock(page, heading, body, share)
     if body and body ~= "" then
         local section = {heading = heading, body = body, share = share}
@@ -166,7 +187,7 @@ local sourceKinds = {
 }
 
 local function sourcesForItem(id, name, area, note)
-    local sources = {name = name, area = area, note = note, count = 0}
+    local sources = {id = id, name = name, area = area, note = note, count = 0}
     for _, kind in ipairs(sourceKinds) do
         local ids = db.Item[kind.field](id)
         if ids and #ids > 0 then
@@ -178,9 +199,9 @@ local function sourcesForItem(id, name, area, note)
 end
 
 -- Read names and spawn positions only for the requested slice of QuestieDB's lists.
-function archive.SourceText(sources, first, last)
+function archive.SourceText(sources, first, last, omitNote)
     local lines = {}
-    if sources.note then lines[1] = sources.note end
+    if sources.note and not omitNote then lines[1] = sources.note end
     local offset = 0
     for _, group in ipairs(sources) do
         local kind = group.kind
@@ -210,11 +231,10 @@ local function targetBlock(page, label, detail)
     return addBlock(page, label, detail, archive.ShareDirections(label, detail))
 end
 
-local function targetLabel(name, custom, count)
+local function targetLabel(name, custom, icon)
     local label = tidy(custom)
-    if label == "" then label = name end
-    if count and count > 1 then label = label .. " × " .. count end
-    return label
+    if label ~= "" then return label end
+    return icon == 5 and ("Speak to " .. name) or name
 end
 
 local function objectives(page, id, area)
@@ -274,18 +294,30 @@ end
 
 function archive.ReadQuest(id)
     local quest = db.Quest
-    local page = {title = quest.name(id), meta = archive.Summary(id), blocks = {},
+    local listed = quest.Exists(id)
+    local title = listed and quest.name(id) or (C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id))
+    local page = {title = title or ("Quest #" .. id), meta = archive.Summary(id), blocks = {},
         url = "https://www.wowhead.com/forever/quest=" .. id}
-    local area = quest.zoneOrSort(id)
-    if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) then
+    local progress = archive.QuestProgress and archive.QuestProgress(id)
+    if progress then
+        addBlock(page, "Your progress", progress)
+    elseif C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) then
         page.meta = page.meta .. "  ·  Completed"
     end
+    if not listed then
+        addBlock(page, "Quest record", "QuestieDB has no field entry for this quest yet.")
+        return page
+    end
+    local area = quest.zoneOrSort(id)
     local goal = {}
     for _, line in ipairs(quest.objectivesText(id) or {}) do
         local text = tidy(line)
         if text ~= "" then goal[#goal + 1] = text end
     end
     addBlock(page, "Objective", table.concat(goal, "\n"))
+    if questNotes[id] then
+        addBlock(page, "Field notes", questNotes[id], archive.ShareDirections(page.title, questNotes[id]))
+    end
     objectives(page, id, area)
     addBlock(page, "Pick up", contacts(quest.startedBy(id), area))
     addBlock(page, "Turn in", contacts(quest.finishedBy(id), area))
@@ -293,9 +325,45 @@ function archive.ReadQuest(id)
     local rewards = db.Support.Get("QuestXP")
     local xp = rewards and rewards.db and rewards.db[id]
     if xp and xp[2] and xp[2] > 0 then addBlock(page, "Listed reward", xp[2] .. " XP") end
-    if fieldNotes[id] then
+    if fieldNotes[id] or questNotes[id] then
         addBlock(page, "Sources", "Landmarks reported by Forever players. Quest data and map positions from QuestieDB.")
     end
     if #page.blocks == 0 then addBlock(page, "Quest record", "Further details are available through the Wowhead link when published.") end
+    return page
+end
+
+local function questList(page, heading, ids)
+    local names = {}
+    for _, id in ipairs(ids or {}) do
+        if id > 0 then names[#names + 1] = entityName(db.Quest, id, "Quest") end
+    end
+    addBlock(page, heading, table.concat(names, "\n"))
+end
+
+function archive.ReadEntry(kind, id)
+    if kind == "Quest" then return archive.ReadQuest(id) end
+    local title = entityName(db[kind], id, kind)
+    local page = {title = title, meta = archive.Summary(id, kind), blocks = {},
+        url = "https://www.wowhead.com/forever/" .. lower(kind) .. "=" .. id}
+    local related = archive.ActiveLinks(kind, id)
+    if #related > 0 then
+        local names = {}
+        for i, quest in ipairs(related) do names[i] = quest.title end
+        addBlock(page, "In your quest log", table.concat(names, "\n"))
+    end
+    if kind == "Item" then
+        local sources = sourcesForItem(id, title)
+        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize) or "No sources recorded.")
+        if sources.count > previewSize then block.sources = sources end
+        local starts = db.Item.startQuest(id)
+        if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end
+        questList(page, "Related quests", db.Item.relatedQuests(id))
+    else
+        addBlock(page, "Role", db.Npc.subName(id))
+        local place = placeOf(db.Npc, id)
+        addBlock(page, "Where to find them", place or "Location unrecorded.", place and archive.ShareDirections(title, place))
+        questList(page, "Gives quests", db.Npc.questStarts(id))
+        questList(page, "Accepts turn-ins", db.Npc.questEnds(id))
+    end
     return page
 end
