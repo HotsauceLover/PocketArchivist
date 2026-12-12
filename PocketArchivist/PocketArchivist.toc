@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Pocket Archivist
+## Notes: A pocket field guide to quests in WoW Forever. Open with /pa.
+## Version: 0.1.0
+## Category: Quests
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## Dependencies: QuestieDB
+
+Archive.lua
+Book.lua

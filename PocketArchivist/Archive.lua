@@ -1,0 +1,273 @@
+local addonName, archive = ...
+local db
+local lower = strlower or string.lower
+
+function archive.Connect()
+    if db then return true end
+    if GetLibQuestieDB then
+        db = GetLibQuestieDB(6, addonName)
+    end
+    return db ~= nil
+end
+
+function archive.Trim(text)
+    return (text or ""):match("^%s*(.-)%s*$")
+end
+
+local function rankedBefore(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    if a.key ~= b.key then return a.key < b.key end
+    return a.id < b.id
+end
+
+-- Each open search owns its cursor. Replacing it on a keystroke cancels the old scan.
+-- QuestieDB owns the full ID list and the name cache. Keep only actual matches here.
+function archive.NewSearch(text)
+    local query = lower(archive.Trim(text))
+    local numericID = tonumber(query:match("^#?(%d+)$"))
+    local ids
+    if numericID then
+        ids = db.Quest.Exists(numericID) and {numericID} or {}
+    elseif query ~= "" then
+        ids = db.Quest.GetAllIds()
+    else
+        ids = {}
+    end
+
+    local index, matches = 1, {}
+    return function()
+        local last = math.min(index + 199, #ids)
+        local start = debugprofilestop and debugprofilestop()
+        while index <= last do
+            local id = ids[index]
+            local title = db.Quest.name(id)
+            if title and title ~= "" then
+                local key = lower(title)
+                local pos = numericID and 1 or key:find(query, 1, true)
+                if pos then
+                    local rank = 3
+                    if numericID or key == query then rank = 1 elseif pos == 1 then rank = 2 end
+                    matches[#matches + 1] = {id = id, title = title, key = key, rank = rank}
+                end
+            end
+            index = index + 1
+            if start and index % 20 == 0 and debugprofilestop() - start >= 2 then break end
+        end
+        if index > #ids then
+            table.sort(matches, rankedBefore)
+            return matches
+        end
+    end
+end
+
+local function areaName(id)
+    if not id or id <= 0 then return nil end
+    return (C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(id)) or ("Area " .. id)
+end
+
+function archive.Summary(id)
+    local level = db.Quest.questLevel(id)
+    local parts = {}
+    if level and level > 0 then parts[#parts + 1] = "Level " .. level end
+    local area = areaName(db.Quest.zoneOrSort(id))
+    if area then parts[#parts + 1] = area end
+    parts[#parts + 1] = "#" .. id
+    return table.concat(parts, "  ·  ")
+end
+
+-- QuestieDB returns area IDs and zone-local percentages. A (-1, -1) spawn means
+-- the entity is known in this area, with no point to report (common for instances).
+local function location(spawns, fallbackArea, questArea)
+    local areas = {}
+    for zone in pairs(spawns or {}) do
+        if type(zone) == "number" and zone > 0 then areas[#areas + 1] = zone end
+    end
+    table.sort(areas, function(a, b)
+        if a == b then return false end
+        if a == questArea then return true end
+        if b == questArea then return false end
+        return a < b
+    end)
+    if #areas == 0 then return areaName(fallbackArea) end
+
+    local spots = {}
+    for i = 1, math.min(2, #areas) do
+        local zone = areas[i]
+        local detail = areaName(zone)
+        for _, point in ipairs(spawns[zone]) do
+            local x, y = point[1], point[2]
+            if x and y and x >= 0 and y >= 0 and x <= 100 and y <= 100 then
+                detail = ("%s (%.1f, %.1f)"):format(detail, x, y)
+                break
+            end
+        end
+        spots[#spots + 1] = detail
+    end
+    return table.concat(spots, "  /  ")
+end
+
+local function entityName(entity, id, fallback)
+    return entity.name(id) or (fallback .. " #" .. id)
+end
+
+local function placeOf(entity, id, area)
+    return location(entity.spawns(id), entity.zoneID(id), area)
+end
+
+local function at(name, place)
+    if place then return name .. " — " .. place end
+    return name
+end
+
+local function tidy(s)
+    if type(s) ~= "string" then return "" end
+    return archive.Trim((s:gsub("%$[Bb]", "\n"):gsub("\r", "")))
+end
+
+-- Original English clues keyed by quest and objective. QuestieDB supplies names,
+-- item sources and coordinates at runtime. Landmark references are in README.txt.
+local fieldNotes = {
+    [99162] = {
+        [286358] = "West of Misty Pine Refuge, find the fallen tree spanning the frozen stream. Look underneath it for the mountaineer.",
+        [286359] = "Southeast of Misty Pine Refuge, take the trail toward Vagash’s cave. Look for the mountaineer at the cart along the climb.",
+        [286360] = "Head south from Misty Pine Refuge into the Tundrid Hills. Look for the cart in the open valley and the mountaineer beside it.",
+    },
+}
+
+local function addBlock(page, heading, body, share)
+    if body and body ~= "" then
+        page.blocks[#page.blocks + 1] = {heading = heading, body = body, share = share}
+    end
+end
+
+local function contacts(refs, area)
+    local lines = {}
+    for group, kind in ipairs({"Npc", "Object", "Item"}) do
+        local entity = db[kind]
+        for _, id in ipairs(refs and refs[group] or {}) do
+            local name = entityName(entity, id, kind)
+            local place = kind ~= "Item" and placeOf(entity, id, area)
+            if kind == "Item" then name = "Use " .. name end
+            lines[#lines + 1] = at(name, place)
+        end
+    end
+    return table.concat(lines, "\n")
+end
+
+local function sourcesForItem(id, name, area)
+    local lines = {}
+    local function append(ids, entity, verb)
+        if not ids then return end
+        for i = 1, math.min(#ids, 2) do
+            local sourceID = ids[i]
+            local sourceName = entity.name(sourceID)
+            if sourceName then
+                local place = entity.spawns and placeOf(entity, sourceID, area)
+                if sourceName == name and place then
+                    lines[#lines + 1] = place
+                else
+                    lines[#lines + 1] = at(verb .. " " .. sourceName, place)
+                end
+            end
+        end
+    end
+    append(db.Item.objectDrops(id), db.Object, "Look for")
+    append(db.Item.npcDrops(id), db.Npc, "Drops from")
+    append(db.Item.vendors(id), db.Npc, "Sold by")
+    append(db.Item.itemDrops(id), db.Item, "Found in")
+    if #lines == 0 then append(db.Item.questRewards(id), db.Quest, "Reward from") end
+    return table.concat(lines, "\n")
+end
+
+local function targetBlock(page, label, detail, note)
+    if note then detail = note .. (detail ~= "" and "\n" .. detail or "") end
+    if detail == "" then detail = "Location unrecorded." end
+    addBlock(page, label, detail, label .. " — " .. detail:gsub("\n", "  "))
+end
+
+local function targetLabel(name, custom, count)
+    local label = tidy(custom)
+    if label == "" then label = name end
+    if count and count > 1 then label = label .. " × " .. count end
+    return label
+end
+
+local function objectives(page, id, area)
+    local groups = db.Quest.objectives(id) or {}
+    local notes = fieldNotes[id]
+    for group, kind in ipairs({"Npc", "Object", "Item"}) do
+        local entity = db[kind]
+        for _, row in ipairs(groups[group] or {}) do
+            local target = row[1]
+            local name = entityName(entity, target, kind)
+            local detail
+            if kind == "Item" then
+                detail = sourcesForItem(target, name, area)
+            else
+                detail = placeOf(entity, target, area) or ""
+            end
+            targetBlock(page, targetLabel(name, row[2], row[3]), detail, notes and notes[target])
+        end
+    end
+
+    local rep = groups[4]
+    if rep and rep[1] then
+        local info = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(rep[1])
+        local faction = info and info.name or ("Faction #" .. rep[1])
+        addBlock(page, "Reputation", faction .. (rep[2] and (" · " .. rep[2] .. " required") or ""))
+    end
+    for _, row in ipairs(groups[5] or {}) do
+        local lines = {}
+        for i, target in ipairs(row[1] or {}) do
+            if i > 3 then break end
+            lines[#lines + 1] = at(entityName(db.Npc, target, "NPC"), placeOf(db.Npc, target, area))
+        end
+        local name = row[2] and entityName(db.Npc, row[2], "NPC") or "Quest target"
+        targetBlock(page, targetLabel(name, row[3], row[4]), table.concat(lines, "\n"))
+    end
+    for _, row in ipairs(groups[6] or {}) do
+        local spell = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(row[1])
+        local text = tidy(row[2])
+        if text == "" then text = spell or ("Spell #" .. row[1]) end
+        if row[3] and row[3] > 0 then text = text .. "\nUse " .. entityName(db.Item, row[3], "item") end
+        addBlock(page, "Spell objective", text)
+    end
+    local trigger = db.Quest.triggerEnd(id)
+    if trigger then
+        local text = tidy(trigger[1])
+        local place = location(trigger[2], nil, area)
+        addBlock(page, "Quest event", text ~= "" and at(text, place) or place)
+    end
+    for _, extra in ipairs(db.Quest.extraObjectives(id) or {}) do
+        local text = tidy(extra[3])
+        if text ~= "" then addBlock(page, "Quest clue", at(text, location(extra[1], nil, area))) end
+    end
+end
+
+function archive.ReadQuest(id)
+    local quest = db.Quest
+    local page = {title = quest.name(id), meta = archive.Summary(id), blocks = {},
+        url = "https://www.wowhead.com/forever/quest=" .. id}
+    local area = quest.zoneOrSort(id)
+    if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) then
+        page.meta = page.meta .. "  ·  Completed"
+    end
+    local goal = {}
+    for _, line in ipairs(quest.objectivesText(id) or {}) do
+        local text = tidy(line)
+        if text ~= "" then goal[#goal + 1] = text end
+    end
+    addBlock(page, "Objective", table.concat(goal, "\n"))
+    objectives(page, id, area)
+    addBlock(page, "Pick up", contacts(quest.startedBy(id), area))
+    addBlock(page, "Turn in", contacts(quest.finishedBy(id), area))
+
+    local rewards = db.Support.Get("QuestXP")
+    local xp = rewards and rewards.db and rewards.db[id]
+    if xp and xp[2] and xp[2] > 0 then addBlock(page, "Listed reward", xp[2] .. " XP") end
+    if fieldNotes[id] then
+        addBlock(page, "Sources", "Landmarks reported by Forever players. Quest data and map positions from QuestieDB.")
+    end
+    if #page.blocks == 0 then addBlock(page, "Quest record", "Further details are available through the Wowhead link when published.") end
+    return page
+end
