@@ -4,18 +4,19 @@ archive.Guide = guide
 
 -- Keep releases in publication order. Only editions with a page open the book automatically.
 guide.releases = {
-    {version = "0.1.0", text = "Search for quests by name or ID, even after turn-in. Read objectives, find quest givers and copy directions or a Wowhead link."},
-    {version = "0.2.0", text = "Open a quest from the book icon in the quest log. Expand item sources and page through longer lists."},
-    {version = "0.3.0", page = true, text = "Look up quests, items, and people. Quest pages include live objectives and selected landmark directions."},
-    {version = "0.4.0", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
-    {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
-    {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
-    {version = "0.6.0", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
-    {version = "0.7.0", page = true, text = "Choose how much each entry shows at first. Use I'm stuck or More detail to reveal more on that page. Change your starting choice anytime in Help."},
-    {version = "0.8.0", page = true, text = "Use Map to open an area or place map pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
-    {version = "0.8.1", text = "Look for gold diamonds with teal centers on the map. Scroll through every release in Help to find a word from the Archivist."},
-    {version = "0.8.2", text = "Teal pins now appear above explored terrain and fog so the map no longer covers them."},
-    {version = "0.8.3", page = true, text = "In Clear directions, pin or unpin a source directly in the book. A number on the button shows how many recorded locations it marks. Choose Map then View pins to see your selections."},
+    {version = "0.1.0", name = "The First Page", text = "Search for quests by name or ID, even after turn-in. Read objectives, find quest givers and copy directions or a Wowhead link."},
+    {version = "0.2.0", name = "Ink Meets Parchment", text = "Open a quest from the book icon in the quest log. Expand item sources and page through longer lists."},
+    {version = "0.3.0", name = "The Archive Opens", page = true, text = "Look up quests, items, and people. Quest pages include live objectives and selected landmark directions."},
+    {version = "0.4.0", name = "A Scholar's Curiosity", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
+    {version = "0.5.0", name = "Between the Lines", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
+    {version = "0.5.1", name = "A Blot of Ink", text = "The welcome and returning greeting now include your character's first name and surname."},
+    {version = "0.6.0", name = "A Familiar Face", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
+    {version = "0.7.0", name = "A Guiding Hand", page = true, text = "Choose how much each entry shows at first. Use I'm stuck or More detail to reveal more on that page. Change your starting choice anytime in Help."},
+    {version = "0.8.0", name = "The Cartographer's Quill", page = true, text = "Use Map to open an area or place map pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
+    {version = "0.8.1", name = "A Touch of Teal", text = "Look for gold diamonds with teal centers on the map. Scroll through every release in Help to find a word from the Archivist."},
+    {version = "0.8.2", name = "Through the Fog", text = "Teal pins now appear above explored terrain and fog so the map no longer covers them."},
+    {version = "0.8.3", name = "A Point of Interest", page = true, text = "In Clear directions, pin or unpin a source directly in the book. A number on the button shows how many recorded locations it marks. Choose Map then View pins to see your selections."},
+    {version = "0.9.0", name = "Beyond the Quest Log", page = true, text = "Check item sources by type. In Clear directions, choose Show area beside a source to shade nearby records in teal. Open Map → View map to see them or pick individual pins. Clear removes your archive markings."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -105,7 +106,7 @@ function guide.ReleaseText(onlyNew)
     local entries = {}
     for i = #guide.releases, first, -1 do
         local release = guide.releases[i]
-        entries[#entries + 1] = release.version .. "\n" .. release.text
+        entries[#entries + 1] = release.version .. (release.name and " — " .. release.name or "") .. "\n" .. release.text
     end
     return table.concat(entries, "\n\n")
 end

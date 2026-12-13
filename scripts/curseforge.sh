@@ -31,7 +31,7 @@ version=$(jq -er --arg patch "$patch" \
       if length == 1 then first else error("No unique CurseForge Forever version for " + $patch) end' "$temp/versions.json")
 release_type=release
 case "$tag" in *-alpha.*) release_type=alpha ;; *-beta.*) release_type=beta ;; esac
-jq -n --arg title "Pocket Archivist ${tag#v}" --arg type "$release_type" \
+jq -n --arg title "$(sed -n '1s/^# Pocket Archivist /v/p' CHANGELOG.md)" --arg type "$release_type" \
     --argjson version "$version" --rawfile notes CHANGELOG.md \
     '{displayName:$title, releaseType:$type, gameVersions:[$version],
       changelogType:"markdown", changelog:$notes,

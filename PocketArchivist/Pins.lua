@@ -3,6 +3,7 @@ local pins = {}
 archive.Pins = pins
 local maps, provider, owner, lastKey
 local active = {}
+local areaTemplate = "PocketArchivistAreaTemplate"
 local template = "PocketArchivistMapPinTemplate"
 
 -- QuestieDB ships numeric pairs as a Lua source string. Read only the data,
@@ -30,6 +31,15 @@ local function mapID(zone)
     end
 end
 
+function pins.PlayerArea(spawns)
+    if not (spawns and C_Map and C_Map.GetBestMapForUnit) then return end
+    local current = C_Map.GetBestMapForUnit("player")
+    if not current then return end
+    for zone in pairs(spawns) do
+        if type(zone) == "number" and mapID(zone) == current then return zone end
+    end
+end
+
 -- Prefer widely separated samples when a zone has many recorded spawns.
 -- Every marker is a real database point, including the example printed in the book.
 local function samples(p)
@@ -52,6 +62,57 @@ local function samples(p)
     return result
 end
 
+-- Use actual sampled positions as anchors. Never bridge gaps between distant
+-- populations. Each patch needs three different records within a small radius.
+-- The eight-anchor limit bounds this work to eight passes over the source.
+local function addHabitat(group, p, id, area, spots)
+    if not p.habitat or not p.spawns or #spots < 3 then return end
+    local patches = {}
+    for _, center in ipairs(spots) do
+        local x, y = center[1], center[2]
+        local covered = false
+        for _, patch in ipairs(patches) do
+            if ((x - patch.x)*1.5)^2 + (y - patch.y)^2 <= patch.radius^2 then
+                covered = true
+                break
+            end
+        end
+        if not covered then
+            local second, third, sx, sy = math.huge, math.huge
+            for _, point in ipairs(p.spawns) do
+                local a, b = point[1], point[2]
+                if a and b and a >= 0 and b >= 0 and a <= 100 and b <= 100 then
+                    local d = ((x-a)*1.5)^2 + (y-b)^2
+                    if d > 0 and (a ~= sx or b ~= sy) then
+                        if d < second then
+                            third, second, sx, sy = second, d, a, b
+                        elseif d < third then
+                            third = d
+                        end
+                    end
+                end
+            end
+            if third <= 4^2 then
+                local key = ("area:%s:%d:%.5f:%.5f"):format(p.habitat, id, x, y)
+                local row = {key=key, map=id, area=area, x=x, y=y, label=p.label,
+                    radius=math.max(1.6, math.sqrt(third) + .7)}
+                patches[#patches+1] = row
+                group[#group+1] = row
+                group.hasArea = true
+            end
+        end
+    end
+    return patches
+end
+
+local function inside(patches, x, y)
+    if not patches then return false end
+    for _, patch in ipairs(patches) do
+        if ((x - patch.x)*1.5)^2 + (y - patch.y)^2 <= patch.radius^2 then return true end
+    end
+    return false
+end
+
 function pins.Choices(book)
     local rows, seen = {}, {}
     local exact = book.level == 3
@@ -69,6 +130,8 @@ function pins.Choices(book)
                 local group = lines and lines[line]
                 if lines and not group then group = {} lines[line] = group end
                 local spots = samples(p)
+                -- Map keeps exact points even if the inline action shades a cluster.
+                local patches = group and addHabitat(group, p, id, area, spots)
                 for _, xy in ipairs(spots) do
                     local key = ("%d:%.5f:%.5f"):format(id, xy[1], xy[2])
                     local row = seen[key]
@@ -79,7 +142,7 @@ function pins.Choices(book)
                     elseif not row.label:find(p.label, 1, true) then
                         row.label = row.label .. " / " .. p.label
                     end
-                    if group and not group[key] then
+                    if group and not group[key] and not inside(patches, xy[1], xy[2]) then
                         group[key] = true
                         group[#group + 1] = row
                     end
@@ -160,6 +223,35 @@ function pin:OnMouseClickAction(button)
     end
 end
 
+-- The canvas scales the patch with the terrain. Leave all mouse input to
+-- native objectives and the clickable diamonds above it.
+PocketArchivistAreaMixin = CreateFromMixins(MapCanvasPinMixin or {})
+local patch = PocketArchivistAreaMixin
+function patch:CheckMouseButtonPassthrough() end
+function patch:OnLoad()
+    self:UseFrameLevelType("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
+    self:SetIgnoreGlobalPinScale(true)
+    self:EnableMouse(false)
+    local fill = self:CreateTexture(nil, "BACKGROUND")
+    fill:SetAllPoints()
+    fill:SetColorTexture(0, .79, .74, .32)
+    local mask = self:CreateMaskTexture()
+    mask:SetAllPoints()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    fill:AddMaskTexture(mask)
+end
+function patch:OnCanvasSizeChanged()
+    if not self.row then return end
+    local canvas = self:GetMap():GetCanvas()
+    local size = self.row.radius / 50
+    self:SetSize(canvas:GetWidth() * size / 1.5, canvas:GetHeight() * size)
+    self:SetPosition(self.row.x / 100, self.row.y / 100)
+end
+function patch:OnAcquired(row)
+    self.row = row
+    self:OnCanvasSizeChanged()
+end
+
 local function attach(map)
     if provider then return true end
     if not (MapCanvasDataProviderMixin and pin.SetPosition and map.AddDataProvider
@@ -167,6 +259,7 @@ local function attach(map)
     provider = CreateFromMixins(MapCanvasDataProviderMixin)
     function provider:RemoveAllData()
         self:GetMap():RemoveAllPinsByTemplate(template)
+        self:GetMap():RemoveAllPinsByTemplate(areaTemplate)
     end
     function provider:RefreshAllData()
         self:RemoveAllData()
@@ -174,7 +267,7 @@ local function attach(map)
         if not canvas:IsShown() then return end
         local id = canvas:GetMapID()
         for _, row in pairs(active) do
-            if row.map == id then canvas:AcquirePin(template, row) end
+            if row.map == id then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
     end
     map:AddDataProvider(provider)

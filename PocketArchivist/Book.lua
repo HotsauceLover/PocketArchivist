@@ -154,6 +154,10 @@ end
 local function labelPin(control)
     local rows = control.rows
     local count = #rows
+    if rows.hasArea then
+        control:SetText(archive.Pins.AllPinned(book, rows) and "Hide area" or "Show area")
+        return
+    end
     local action = archive.Pins.AllPinned(book, rows) and "Unpin" or "Pin"
     control:SetText(count > 1 and (action .. " " .. count) or action)
 end
@@ -162,7 +166,7 @@ local function pinControl(block, index, rows)
     block.controls = block.controls or {}
     local control = block.controls[index]
     if not control then
-        control = button(block, "", 78)
+        control = button(block, "", 94)
         control:SetScript("OnClick", function(self)
             book.search:ClearFocus()
             book.copy:Hide()
@@ -171,7 +175,10 @@ local function pinControl(block, index, rows)
         control:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.rows[1].label, 1, .82, .35, 1, true)
-            if #self.rows > 1 then
+            if self.rows.hasArea then
+                GameTooltip:AddLine("Teal shading estimates clusters of recorded locations.", 1, 1, 1)
+                GameTooltip:AddLine("Separate pins mark outliers. Live availability varies.", 1, 1, 1)
+            elseif #self.rows > 1 then
                 GameTooltip:AddLine("Recorded locations · Up to 8 per area", 1, 1, 1)
             end
             GameTooltip:AddLine("Use Map to view individual locations.", .7, .85, 1)
@@ -212,7 +219,7 @@ local function layoutBody(b, width, top)
         region:SetPoint("TOPLEFT", 0, -top)
         region:SetSpacing(2)
         local rows = b.pinLines[i]
-        region:SetWidth(width - (rows and 86 or 0))
+        region:SetWidth(width - (rows and 102 or 0))
         region:SetText(line)
         region:Show()
         if rows then pinControl(b, i, rows):SetPoint("TOPRIGHT", 0, -top) end
@@ -238,7 +245,7 @@ local function layoutEntry()
         local single = b.pinLines[1] and not (b.body:GetText() or ""):find("\n", 1, true)
         if single then
             pinControl(b, 1, b.pinLines[1]):SetPoint("TOPRIGHT", headingWidth - width, 2)
-            headingWidth = headingWidth - 83
+            headingWidth = headingWidth - 99
         end
         b.heading:SetWidth(headingWidth)
         b.heading:SetPoint("TOPLEFT")
@@ -305,7 +312,7 @@ local function createMapDialog(parent)
     dialog.all = button(box, "", 124)
     dialog.all:SetPoint("BOTTOMRIGHT", -20, 20)
     dialog.all:SetScript("OnClick", function() pins.Open(parent, dialog.choices) end)
-    dialog.view = button(box, "View pins", 98)
+    dialog.view = button(box, "View map", 98)
     dialog.view:SetPoint("RIGHT", dialog.all, "LEFT", -5, 0)
     dialog.view:SetScript("OnClick", function()
         local first = pins.FirstActive(parent)
@@ -316,7 +323,7 @@ local function createMapDialog(parent)
         self.entry = parent.kind .. ":" .. parent.selected
         local exact = parent.level == 3
         title:SetText(parent.entryTitle)
-        hint:SetText(exact and "Pins stay until removed, replaced by another entry or reloaded." or "Open a zone without placing a pin.")
+        hint:SetText(exact and "Select a point below or view your current markings." or "Open a zone without placing a pin.")
         local n = #self.choices
         local pages = math.ceil(n / 5)
         self.prev:SetShown(pages > 1)
@@ -919,7 +926,7 @@ local function createGuidePage(parent)
         self.notesTab:SetShown(not automatic)
         self.welcomeTab:SetEnabled(not welcome)
         self.notesTab:SetEnabled(welcome)
-        title:SetText(welcome and guide.Greeting() or (automatic and "New pages in the archive" or "Release notes"))
+        title:SetText(welcome and guide.Greeting() or (automatic and guide.releases[#guide.releases].name or "Release notes"))
         body:SetText(welcome and guide.passage or guide.ReleaseText(automatic))
         local showClosing = not welcome and not automatic
         within:SetShown(welcome or showClosing)
@@ -1113,7 +1120,7 @@ local function createBook()
         f.mapDialog.choices = f.mapChoices
         f.mapDialog:Display(1)
     end)
-    f.clearPins = button(f.pages, "Clear pins", 94)
+    f.clearPins = button(f.pages, "Clear", 76)
     f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)
     f.clearPins:SetScript("OnClick", archive.Pins.Clear)
     archive.Pins.Changed = function()

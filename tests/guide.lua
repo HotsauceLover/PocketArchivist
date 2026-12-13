@@ -148,9 +148,15 @@ print("Starting preferences, reveal steps, copy text and sparse entries passed")
 local history = boot({seenVersion = "0.8.0"}).guide
 local full = history.ReleaseText(false)
 local position = 0
-for _, version in ipairs({"0.8.2", "0.8.1", "0.8.0", "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.0", "0.3.0", "0.2.0", "0.1.0"}) do
-    position = assert(full:find(version .. "\n", position + 1, true), version)
+for _, version in ipairs({"0.9.0", "0.8.3", "0.8.2", "0.8.1", "0.8.0", "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.0", "0.3.0", "0.2.0", "0.1.0"}) do
+    position = assert(full:find(version .. " — ", position + 1, true), version)
 end
 assert(not history.ReleaseText(true):find("0.8.0", 1, true))
 assert(history.closingTitle == "A Word from the Archivist")
 assert(history.closing:match("The adventure is still yours%.$"))
+
+local changelog = assert(io.open("CHANGELOG.md")):read("*a")
+for _, edition in ipairs(history.releases) do
+    assert(edition.name and #edition.name > 0)
+    assert(changelog:find("Pocket Archivist " .. edition.version .. " — " .. edition.name, 1, true))
+end

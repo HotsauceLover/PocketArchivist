@@ -1,4 +1,4 @@
-Pocket Archivist 0.8.3
+Pocket Archivist 0.9.0 — Beyond the Quest Log
 An in-game field guide for WoW Forever
 
 Install or update
@@ -40,12 +40,16 @@ entry. Back restores that view. Personal notes and Wowhead stay available.
 
 World map
 
-In Clear directions, use Pin or Unpin beside a source, NPC or objective
-without leaving the page. Pin 8 marks eight recorded spots. For creatures
-with many spawns the book samples up to eight distinct points in each of
-the two listed areas. These are possible locations, not live sightings.
-Map > View pins opens a zone with your selections. Map also lets you
-choose a single location. Pin all is available for up to 32 locations.
+In Clear directions, use Show area beside a creature or world object to
+shade clusters of three or more nearby records in teal. Hide area removes
+that selection. Isolated points use diamonds. These estimates show possible
+locations only. Each source samples up to eight points per listed zone.
+Item sources favor your current zone when available, then show an alternative.
+Source counts refer to database entries, not drop rates or live spawns.
+
+Map > View map opens your selections. Use Map to choose an exact sample
+instead of shading. Clear removes all archive marks. Native markers and
+map settings remain under your control.
 
 A gentle reminder leaves the map alone. At A helpful reference, Map opens
 a listed zone without placing a pin. With Clear directions, select Map
@@ -55,7 +59,7 @@ The first selected zone opens. Other pins appear on their own zone maps.
 Close the map to return to your place. Look for a gold diamond with a teal center.
 
 Shift-click a teal pin to remove it, or choose Remove in the Map list.
-Clear pins and /pa clearpins affect only Pocket Archivist. Pinning another
+Clear and /pa clearpins affect only Pocket Archivist. Pinning another
 entry replaces these markers. Reloading or logging out clears them.
 The Map button appears only when suitable map data is available.
 Coordinates are samples from QuestieDB, not live creature positions.

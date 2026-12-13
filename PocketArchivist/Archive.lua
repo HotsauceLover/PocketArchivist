@@ -135,16 +135,21 @@ local function entityName(entity, id, fallback)
     return entity.name(id) or (fallback .. " #" .. id)
 end
 
-local function placeOf(entity, id, area, points, label, line)
+local function placeOf(entity, id, area, points, label, line, source)
     local first = points and #points + 1
     local spawns = entity.spawns(id)
+    if source and not area and archive.Pins then area = archive.Pins.PlayerArea(spawns) end
     local text = location(spawns, entity.zoneID(id), area, points, label)
     if points then
         for i = first, #points do
             local point = points[i]
             point.line = line or 1
-            -- Retain the list by reference. Only resolve extra NPC spots at full detail.
-            if entity == db.Npc and point.x then point.spawns = spawns[point.zone] end
+            if point.x and (entity == db.Npc or entity == db.Object) then
+                point.spawns = spawns[point.zone]
+                if source == "npcDrops" or source == "objectDrops" or source == "objective" then
+                    point.habitat = source .. ":" .. id
+                end
+            end
         end
     end
     return text
@@ -237,7 +242,7 @@ function archive.SourceText(sources, first, last, omitNote, linked, points)
         for i = math.max(1, first - offset), math.min(#group.ids, last - offset) do
             local id = group.ids[i]
             local name = entityName(entity, id, kind.entity)
-            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name), #lines + 1)
+            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name), #lines + 1, kind.field)
             if name == sources.name and place then
                 lines[#lines + 1] = place
             else
@@ -289,7 +294,7 @@ local function objectives(page, id, area)
                 if sources.count > previewSize then section.sources = sources end
             else
                 local points = {}
-                local place = placeOf(entity, target, area, points, label)
+                local place = placeOf(entity, target, area, points, label, 1, "objective")
                 local section = targetBlock(page, label, note and at(note, place) or place or "", note)
                 section.points = points
                 section.linkedHeading = link(kind, target, label)
@@ -409,11 +414,19 @@ function archive.ReadEntry(kind, id, savedTitle)
     end
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
+        -- Keep vendor lists accessible even when hundreds of creatures drop an item.
+        local order = {objectDrops=1, vendors=2, questRewards=3, itemDrops=4, npcDrops=5}
+        table.sort(sources, function(a,b) return order[a.kind.field] < order[b.kind.field] end)
         if sources.count > 0 then
             local methods = {objectDrops = "World objects", npcDrops = "Creature drops", vendors = "Vendors",
                 itemDrops = "Inside another item", questRewards = "Quest rewards"}
-            local hints = {}
-            for _, group in ipairs(sources) do hints[#hints + 1] = methods[group.kind.field] end
+            local hints, counts = {}, {}
+            for _, group in ipairs(sources) do
+                local method = methods[group.kind.field]
+                hints[#hints + 1] = method
+                counts[#counts + 1] = method .. " (" .. #group.ids .. ")"
+            end
+            addBlock(page, "Recorded sources", table.concat(counts, " · ")).level = 2
             page.sourceHint = table.concat(hints, " · ")
             page.level = 2
         end

@@ -49,3 +49,18 @@ assert(rows[1].x == 12 and rows[2].x == 85 and rows[2].compact and not rows[9].c
 book.level = 2
 assert(#pins.Choices(book) == 1 and not next(block.pinLines))
 print("Grouped spawn samples, line assignment and guidance passed")
+
+book.level = 3
+local source = block.points[1]
+source.habitat = "npcDrops:100"
+source.spawns = {{12,30},{12,30},{13,30},{13,30},{85,91},{-1,-1}}
+assert(#pins.Choices(book) == 4 and not block.pinLines[2].hasArea)
+table.insert(source.spawns, {12,31})
+assert(#pins.Choices(book) == 5)
+local group = block.pinLines[2]
+assert(group.hasArea and #group == 2 and group[1].radius and group[2].x == 85)
+C_Map.GetBestMapForUnit = function() return 1432 end
+assert(pins.PlayerArea({[1]={}, [3]={}}) == 3)
+book.level = 2
+assert(#pins.Choices(book) == 1 and not next(block.pinLines))
+print("Cluster threshold, individual outliers, exact samples and current zone passed")

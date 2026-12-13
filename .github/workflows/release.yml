@@ -77,7 +77,7 @@ jobs:
           else
             flags=()
             if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$tag" "$zip" --verify-tag --title "Pocket Archivist ${tag#v}" \
+            gh release create "$tag" "$zip" --verify-tag --title "$(sed -n '1s/^# Pocket Archivist /v/p' CHANGELOG.md)" \
               --notes-file CHANGELOG.md "${flags[@]}"
           fi
       - name: Upload the same ZIP to CurseForge

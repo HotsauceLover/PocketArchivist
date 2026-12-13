@@ -3,4 +3,6 @@
            enableMouse="true" mixin="PocketArchivistMapPinMixin">
         <Size x="30" y="30"/>
     </Frame>
+    <Frame name="PocketArchivistAreaTemplate" virtual="true" hidden="true"
+           enableMouse="false" mixin="PocketArchivistAreaMixin"/>
 </Ui>
