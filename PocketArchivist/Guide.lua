@@ -4,14 +4,29 @@ archive.Guide = guide
 
 -- Keep releases in publication order. Only editions with a page open the book automatically.
 guide.releases = {
+    {version = "0.1.0", text = "Search for quests by name or ID, even after turn-in. Read objectives, find quest givers and copy directions or a Wowhead link."},
+    {version = "0.2.0", text = "Open a quest from the book icon in the quest log. Expand item sources and page through longer lists."},
     {version = "0.3.0", page = true, text = "Look up quests, items, and people. Quest pages include live objectives and selected landmark directions."},
     {version = "0.4.0", page = true, text = "Reopen recent lookups in the Notebook. Bookmarks and personal notes are shared across your characters."},
     {version = "0.5.0", page = true, text = "Revisit the introduction and release notes through Help. Choose whether future update pages open automatically."},
     {version = "0.5.1", text = "The welcome and returning greeting now include your character's first name and surname."},
     {version = "0.6.0", page = true, text = "Click teal names to follow quests, items, and people. Back returns you to your place, including expanded sources."},
     {version = "0.7.0", page = true, text = "Choose how much each entry shows at first. Use I'm stuck or More detail to reveal more on that page. Change your starting choice anytime in Help."},
-    {version = "0.8.0", page = true, text = "Use Map to open an area or place book pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
+    {version = "0.8.0", page = true, text = "Use Map to open an area or place map pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
+    {version = "0.8.1", text = "Look for gold diamonds with teal centers on the map. Scroll through every release in Help to find a word from the Archivist."},
 }
+
+guide.closingTitle = "A Word from the Archivist"
+guide.closing = [[There is a certain magic in losing one's way. A forgotten trail may lead to an unexpected discovery or a tale worth recounting over a pint at the nearest inn.
+
+Yet even the most seasoned adventurer may forget a name, mistake a crossroads, or stand before three remarkably similar caves, each fitting the description of a particularly unhelpful dwarf.
+
+It was with such occasions in mind that these pages were bound.
+
+Whether you seek a gentle reminder, a familiar landmark, or a more certain path, read as little or as much as you wish.
+
+The archive is here when you need it.
+The adventure is still yours.]]
 
 guide.passage = [[Every journey leaves something forgotten.
 

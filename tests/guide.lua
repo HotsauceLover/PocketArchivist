@@ -143,3 +143,14 @@ page = {blocks = {{body = "Field (10.1, 11.0)", copyLabel = "Scout"}}}
 assert(archive.ApplyGuidance(page, 1) == 3 and page.blocks[1].body == "Field")
 assert(not archive.ApplyGuidance({blocks = {{body = "Location unrecorded."}}}, 1))
 print("Starting preferences, reveal steps, copy text and sparse entries passed")
+
+-- Preserve the founding editions and every subsequent release in order.
+local history = boot({seenVersion = "0.8.0"}).guide
+local full = history.ReleaseText(false)
+local position = 0
+for _, version in ipairs({"0.8.1", "0.8.0", "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.0", "0.3.0", "0.2.0", "0.1.0"}) do
+    position = assert(full:find(version .. "\n", position + 1, true), version)
+end
+assert(not history.ReleaseText(true):find("0.8.0", 1, true))
+assert(history.closingTitle == "A Word from the Archivist")
+assert(history.closing:match("The adventure is still yours%.$"))

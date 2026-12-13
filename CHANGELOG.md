@@ -1,4 +1,9 @@
-# Pocket Archivist 0.8.0
+# Pocket Archivist 0.8.1
+
+- Gold diamonds with teal centers distinguish archive pins from personal waypoints.
+- Help now includes the complete release history through the first edition and a closing note from the Archivist.
+
+## Pocket Archivist 0.8.0
 
 - Open a zone from A helpful reference or place world-map pins with Clear directions.
 - Choose a single location or all listed locations on the current source page. Shared locations use one pin.

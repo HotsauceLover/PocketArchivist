@@ -1,4 +1,4 @@
-Pocket Archivist 0.8.0
+Pocket Archivist 0.8.1
 An in-game field guide for WoW Forever
 
 Install or update
@@ -45,9 +45,9 @@ a listed zone without placing a pin. With Clear directions, select Map
 and Pin for one location or Pin all for the locations in this entry's
 current source preview or page. Use Next to review a longer list.
 The first selected zone opens. Other pins appear on their own zone maps.
-Close the map to return to your place. A gold-edged book marks each spot.
+Close the map to return to your place. Look for a gold diamond with a teal center.
 
-Shift-click a book pin to remove it, or choose Remove in the Map list.
+Shift-click a teal pin to remove it, or choose Remove in the Map list.
 Clear pins and /pa clearpins affect only Pocket Archivist. Pinning another
 entry replaces these markers. Reloading or logging out clears them.
 The Map button appears only when suitable map data is available.
@@ -59,6 +59,9 @@ The book opens to a welcome page on your first login after installation or
 an upgrade from an older edition without the welcome. Open the Archive takes
 you to your quests. Clicking the X or pressing Escape dismisses the welcome
 for all your characters. Open Help in the book to read it again.
+
+Read every edition from the newest back to 0.1.0 in Help > Release notes
+or type /pa updates. A Word from the Archivist follows the first edition.
 
 After a significant update, one page covers the changes since your last
 edition. Routine fixes appear in chat. Automatic pages wait until loading

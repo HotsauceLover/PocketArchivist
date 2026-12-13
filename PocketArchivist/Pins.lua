@@ -84,14 +84,20 @@ local pin = PocketArchivistMapPinMixin
 function pin:CheckMouseButtonPassthrough() end
 function pin:OnLoad()
     self:SetScalingLimits(1, 1, 1)
-    local edge = self:CreateTexture(nil, "BACKGROUND")
-    edge:SetAllPoints()
-    edge:SetColorTexture(1, .78, .28, 1)
-    local icon = self:CreateTexture(nil, "ARTWORK")
-    icon:SetPoint("TOPLEFT", 2, -2)
-    icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
-    icon:SetTexCoord(.08, .92, .08, .92)
+    -- Draw the client's waypoint frame independently of the player's waypoint.
+    local frame = self:CreateTexture(nil, "BACKGROUND")
+    frame:SetAllPoints()
+    frame:SetAtlas("Waypoint-MapPin-Untracked")
+    local gem = self:CreateTexture(nil, "ARTWORK")
+    gem:SetPoint("CENTER")
+    gem:SetSize(12, 12)
+    gem:SetColorTexture(1, 1, 1, 1)
+    gem:SetGradient("VERTICAL", CreateColor(0, .60, .58), CreateColor(.32, 1, .92))
+    -- Move each corner to the midpoint of the next edge.
+    gem:SetVertexOffset(UPPER_LEFT_VERTEX, 6, 0)
+    gem:SetVertexOffset(UPPER_RIGHT_VERTEX, 0, -6)
+    gem:SetVertexOffset(LOWER_RIGHT_VERTEX, -6, 0)
+    gem:SetVertexOffset(LOWER_LEFT_VERTEX, 0, 6)
 end
 function pin:OnAcquired(row)
     self.row = row
