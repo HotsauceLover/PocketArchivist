@@ -1,4 +1,4 @@
-Pocket Archivist 0.8.2
+Pocket Archivist 0.8.3
 An in-game field guide for WoW Forever
 
 Install or update
@@ -40,9 +40,16 @@ entry. Back restores that view. Personal notes and Wowhead stay available.
 
 World map
 
+In Clear directions, use Pin or Unpin beside a source, NPC or objective
+without leaving the page. Pin 8 marks eight recorded spots. For creatures
+with many spawns the book samples up to eight distinct points in each of
+the two listed areas. These are possible locations, not live sightings.
+Map > View pins opens a zone with your selections. Map also lets you
+choose a single location. Pin all is available for up to 32 locations.
+
 A gentle reminder leaves the map alone. At A helpful reference, Map opens
 a listed zone without placing a pin. With Clear directions, select Map
-and Pin for one location or Pin all for the locations in this entry's
+and Pin for one location or Pin all for smaller lists in this entry's
 current source preview or page. Use Next to review a longer list.
 The first selected zone opens. Other pins appear on their own zone maps.
 Close the map to return to your place. Look for a gold diamond with a teal center.

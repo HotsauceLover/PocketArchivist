@@ -1,4 +1,10 @@
-# Pocket Archivist 0.8.2
+# Pocket Archivist 0.8.3
+
+- Pin or unpin an NPC, creature or item source directly in Clear directions.
+- See up to eight recorded creature locations per listed area. Use Map to choose individual points or view selected pins.
+- Pin all is available for lists of up to 32 locations.
+
+## Pocket Archivist 0.8.2
 
 - Draw teal pins on the same layer as personal waypoints so explored terrain and fog cannot cover them.
 

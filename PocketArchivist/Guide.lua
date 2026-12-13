@@ -15,6 +15,7 @@ guide.releases = {
     {version = "0.8.0", page = true, text = "Use Map to open an area or place map pins with Clear directions. Shift-click a pin to remove it. Clear pins removes all your archive markers."},
     {version = "0.8.1", text = "Look for gold diamonds with teal centers on the map. Scroll through every release in Help to find a word from the Archivist."},
     {version = "0.8.2", text = "Teal pins now appear above explored terrain and fog so the map no longer covers them."},
+    {version = "0.8.3", page = true, text = "In Clear directions, pin or unpin a source directly in the book. A number on the button shows how many recorded locations it marks. Choose Map then View pins to see your selections."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

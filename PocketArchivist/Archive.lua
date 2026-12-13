@@ -135,8 +135,19 @@ local function entityName(entity, id, fallback)
     return entity.name(id) or (fallback .. " #" .. id)
 end
 
-local function placeOf(entity, id, area, points, label)
-    return location(entity.spawns(id), entity.zoneID(id), area, points, label)
+local function placeOf(entity, id, area, points, label, line)
+    local first = points and #points + 1
+    local spawns = entity.spawns(id)
+    local text = location(spawns, entity.zoneID(id), area, points, label)
+    if points then
+        for i = first, #points do
+            local point = points[i]
+            point.line = line or 1
+            -- Retain the list by reference. Only resolve extra NPC spots at full detail.
+            if entity == db.Npc and point.x then point.spawns = spawns[point.zone] end
+        end
+    end
+    return text
 end
 
 local function at(name, place)
@@ -186,7 +197,7 @@ local function contacts(refs, area, points, role)
         for _, id in ipairs(refs and refs[group] or {}) do
             local plain = entityName(entity, id, kind)
             local name = link(kind, id, plain)
-            local place = kind ~= "Item" and placeOf(entity, id, area, points, role .. " · " .. plain)
+            local place = kind ~= "Item" and placeOf(entity, id, area, points, role .. " · " .. plain, #lines + 1)
             if kind == "Item" then name = "Use " .. name end
             lines[#lines + 1] = at(name, place)
         end
@@ -226,7 +237,7 @@ function archive.SourceText(sources, first, last, omitNote, linked, points)
         for i = math.max(1, first - offset), math.min(#group.ids, last - offset) do
             local id = group.ids[i]
             local name = entityName(entity, id, kind.entity)
-            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name))
+            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name), #lines + 1)
             if name == sources.name and place then
                 lines[#lines + 1] = place
             else
@@ -277,8 +288,10 @@ local function objectives(page, id, area)
                 section.linkedHeading = link(kind, target, label)
                 if sources.count > previewSize then section.sources = sources end
             else
-                local place = placeOf(entity, target, area, page.points, label)
+                local points = {}
+                local place = placeOf(entity, target, area, points, label)
                 local section = targetBlock(page, label, note and at(note, place) or place or "", note)
+                section.points = points
                 section.linkedHeading = link(kind, target, label)
             end
         end
@@ -291,14 +304,15 @@ local function objectives(page, id, area)
         addBlock(page, "Reputation", faction .. (rep[2] and (" · " .. rep[2] .. " required") or ""))
     end
     for _, row in ipairs(groups[5] or {}) do
-        local lines = {}
+        local lines, points = {}, {}
         for i, target in ipairs(row[1] or {}) do
             if i > 3 then break end
-            lines[#lines + 1] = at(link("Npc", target, entityName(db.Npc, target, "NPC")), placeOf(db.Npc, target, area, page.points, entityName(db.Npc, target, "NPC")))
+            lines[#lines + 1] = at(link("Npc", target, entityName(db.Npc, target, "NPC")), placeOf(db.Npc, target, area, points, entityName(db.Npc, target, "NPC"), i))
         end
         local name = row[2] and entityName(db.Npc, row[2], "NPC") or "Quest target"
         local label = targetLabel(name, row[3], row[4])
         local section = targetBlock(page, label, table.concat(lines, "\n"))
+        section.points = points
         section.linkedHeading = link("Npc", row[2], label)
     end
     for _, row in ipairs(groups[6] or {}) do
@@ -349,8 +363,13 @@ function archive.ReadQuest(id, savedTitle)
     end
     page.level = 2
     objectives(page, id, area)
-    addBlock(page, "Pick up", contacts(quest.startedBy(id), area, page.points, "Pick up"))
-    addBlock(page, "Turn in", contacts(quest.finishedBy(id), area, page.points, "Turn in"))
+    local function contactBlock(role, refs)
+        local points = {}
+        local block = addBlock(page, role, contacts(refs, area, points, role))
+        if block then block.points = points end
+    end
+    contactBlock("Pick up", quest.startedBy(id))
+    contactBlock("Turn in", quest.finishedBy(id))
 
     page.level = 1
     local rewards = db.Support.Get("QuestXP")
@@ -408,8 +427,10 @@ function archive.ReadEntry(kind, id, savedTitle)
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
         addBlock(page, "Role", db.Npc.subName(id))
-        local place = placeOf(db.Npc, id, nil, page.points, title)
+        local points = {}
+        local place = placeOf(db.Npc, id, nil, points, title)
         local block = addBlock(page, "Where to find them", place or "Location unrecorded.", place and archive.ShareDirections(title, place))
+        block.points = points
         block.copyLabel = title
         page.level = 2
         questList(page, "Gives quests", db.Npc.questStarts(id))

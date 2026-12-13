@@ -33,3 +33,19 @@ assert(#rows == 2 and rows[1].map == 1432)
 book.blocks[1].section = nil
 assert(#pins.Choices(book) == 1)
 print("Zone resolution, guidance, source visibility and duplicate pins passed")
+
+-- A concentration of nearby points must not crowd out a distant habitat.
+local spawns = {{-1,-1}, {12,30}, {12,30}}
+for i=1,20 do spawns[#spawns+1] = {12+i/100,30} end
+spawns[#spawns+1] = {85,91}
+local block = {section = {}, points = {
+    {zone = 1, label = "Mob", x = 12, y = 30, spawns = spawns, line = 2},
+    {zone = 1, label = "Merchant", x = 14, y = 35, line = 3},
+}}
+book.blocks, book.points = {block}, {}
+rows = pins.Choices(book)
+assert(#rows == 9 and #block.pinLines[2] == 8 and #block.pinLines[3] == 1)
+assert(rows[1].x == 12 and rows[2].x == 85 and rows[2].compact and not rows[9].compact)
+book.level = 2
+assert(#pins.Choices(book) == 1 and not next(block.pinLines))
+print("Grouped spawn samples, line assignment and guidance passed")

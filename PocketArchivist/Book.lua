@@ -151,6 +151,76 @@ local function detailBlock(n)
     return block
 end
 
+local function labelPin(control)
+    local rows = control.rows
+    local count = #rows
+    local action = archive.Pins.AllPinned(book, rows) and "Unpin" or "Pin"
+    control:SetText(count > 1 and (action .. " " .. count) or action)
+end
+
+local function pinControl(block, index, rows)
+    block.controls = block.controls or {}
+    local control = block.controls[index]
+    if not control then
+        control = button(block, "", 78)
+        control:SetScript("OnClick", function(self)
+            book.search:ClearFocus()
+            book.copy:Hide()
+            archive.Pins.Toggle(book, self.rows)
+        end)
+        control:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(self.rows[1].label, 1, .82, .35, 1, true)
+            if #self.rows > 1 then
+                GameTooltip:AddLine("Recorded locations · Up to 8 per area", 1, 1, 1)
+            end
+            GameTooltip:AddLine("Use Map to view individual locations.", .7, .85, 1)
+            GameTooltip:Show()
+        end)
+        control:SetScript("OnLeave", function(self)
+            if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        end)
+        block.controls[index] = control
+    end
+    control.rows = rows
+    labelPin(control)
+    control:ClearAllPoints()
+    control:Show()
+    return control
+end
+
+-- Give each source its own wrapping text region so a long name cannot
+-- misalign the controls on subsequent lines. Keep the full body for copying.
+local function layoutBody(b, width, top)
+    local text = b.body:GetText() or ""
+    local split = next(b.pinLines) and text:find("\n", 1, true)
+    b.body:SetShown(not split)
+    for _, region in pairs(b.lines or {}) do region:Hide() end
+    if not split then
+        b.body:ClearAllPoints()
+        b.body:SetPoint("TOPLEFT", 0, -top)
+        b.body:SetWidth(width)
+        return top + math.ceil(b.body:GetStringHeight())
+    end
+    b.lines = b.lines or {}
+    local i = 0
+    for line in (text .. "\n"):gmatch("(.-)\n") do
+        i = i + 1
+        local region = b.lines[i] or font(b, "GameFontHighlight", INK)
+        b.lines[i] = region
+        region:ClearAllPoints()
+        region:SetPoint("TOPLEFT", 0, -top)
+        region:SetSpacing(2)
+        local rows = b.pinLines[i]
+        region:SetWidth(width - (rows and 86 or 0))
+        region:SetText(line)
+        region:Show()
+        if rows then pinControl(b, i, rows):SetPoint("TOPRIGHT", 0, -top) end
+        top = top + math.max(rows and 22 or 14, math.ceil(region:GetStringHeight())) + 4
+    end
+    return top
+end
+
 local function layoutEntry()
     local used = math.ceil(book.title:GetStringHeight()) + 6
     book.meta:ClearAllPoints()
@@ -164,17 +234,20 @@ local function layoutEntry()
         b:SetWidth(width)
         local headingWidth = width - (b.copy:IsShown() and 58 or 0)
         if b.more and b.more:IsShown() then headingWidth = headingWidth - b.more:GetWidth() - 5 end
+        for _, control in pairs(b.controls or {}) do control:Hide() end
+        local single = b.pinLines[1] and not (b.body:GetText() or ""):find("\n", 1, true)
+        if single then
+            pinControl(b, 1, b.pinLines[1]):SetPoint("TOPRIGHT", headingWidth - width, 2)
+            headingWidth = headingWidth - 83
+        end
         b.heading:SetWidth(headingWidth)
         b.heading:SetPoint("TOPLEFT")
-        local bodyTop = math.max(b.copy:IsShown() and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
+        local bodyTop = math.max((single or b.copy:IsShown()) and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
         if b.pager and b.pager:IsShown() then
             b.pager:SetPoint("TOPLEFT", 0, -bodyTop)
             bodyTop = bodyTop + b.pager:GetHeight() + 4
         end
-        b.body:ClearAllPoints()
-        b.body:SetPoint("TOPLEFT", 0, -bodyTop)
-        b.body:SetWidth(width)
-        local height = bodyTop + math.ceil(b.body:GetStringHeight())
+        local height = layoutBody(b, width, bodyTop)
         b:SetHeight(height)
         used = used + height + 14
     end
@@ -232,6 +305,12 @@ local function createMapDialog(parent)
     dialog.all = button(box, "", 124)
     dialog.all:SetPoint("BOTTOMRIGHT", -20, 20)
     dialog.all:SetScript("OnClick", function() pins.Open(parent, dialog.choices) end)
+    dialog.view = button(box, "View pins", 98)
+    dialog.view:SetPoint("RIGHT", dialog.all, "LEFT", -5, 0)
+    dialog.view:SetScript("OnClick", function()
+        local first = pins.FirstActive(parent)
+        if first then pins.Open(parent, {first}) end
+    end)
     function dialog:Display(number)
         self.number = number
         self.entry = parent.kind .. ":" .. parent.selected
@@ -245,7 +324,9 @@ local function createMapDialog(parent)
         self.prev:SetEnabled(number > 1)
         self.next:SetEnabled(number < pages)
         count:SetText(pages > 1 and (number .. " / " .. pages) or "")
-        self.all:SetShown(exact and n > 1)
+        self.view:SetShown(exact and pins.FirstActive(parent) ~= nil)
+        self.all:SetShown(exact and n > 1 and n <= 32)
+        if exact and n > 32 then hint:SetText("Choose individual locations or pin a source directly in the book.") end
         self.all:SetText(("Pin all (%d)"):format(n))
         for i, row in ipairs(self.rows) do
             local data = self.choices[(number - 1) * 5 + i]
@@ -1035,7 +1116,16 @@ local function createBook()
     f.clearPins = button(f.pages, "Clear pins", 94)
     f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)
     f.clearPins:SetScript("OnClick", archive.Pins.Clear)
-    archive.Pins.Changed = function() f.clearPins:SetShown(archive.Pins.Any()) end
+    archive.Pins.Changed = function()
+        f.clearPins:SetShown(archive.Pins.Any())
+        for _, block in ipairs(f.blocks) do
+            if block.section then
+                for _, control in pairs(block.controls or {}) do
+                    if control:IsShown() then labelPin(control) end
+                end
+            end
+        end
+    end
     archive.Pins.Changed()
     f.copy = createCopyDialog(f)
     showPage(1)

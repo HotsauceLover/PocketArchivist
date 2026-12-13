@@ -1,7 +1,7 @@
 local _, archive = ...
 local pins = {}
 archive.Pins = pins
-local maps, provider, owner
+local maps, provider, owner, lastKey
 local active = {}
 local template = "PocketArchivistMapPinTemplate"
 
@@ -30,30 +30,66 @@ local function mapID(zone)
     end
 end
 
--- Resolve only the source page on screen, with one marker per distinct spot.
+-- Prefer widely separated samples when a zone has many recorded spawns.
+-- Every marker is a real database point, including the example printed in the book.
+local function samples(p)
+    local result = {{p.x, p.y}}
+    if not p.spawns then return result end
+    local distances = {}
+    while #result < 8 do
+        local last, farthest, best = result[#result], nil, 0
+        for i, xy in ipairs(p.spawns) do
+            local x, y = xy[1], xy[2]
+            if x and y and x >= 0 and x <= 100 and y >= 0 and y <= 100 then
+                local d = ((x - last[1]) * 1.5)^2 + (y - last[2])^2
+                distances[i] = math.min(distances[i] or d, d)
+                if distances[i] > best then best, farthest = distances[i], xy end
+            end
+        end
+        if not farthest then break end
+        result[#result + 1] = farthest
+    end
+    return result
+end
+
 function pins.Choices(book)
     local rows, seen = {}, {}
-    if book.level == 1 or not book.selected then return rows end
-    local function collect(points)
+    local exact = book.level == 3
+    local function collect(points, lines)
+        if book.level == 1 or not book.selected then return end
         for _, p in ipairs(points or {}) do
             local id, area = mapID(p.zone)
-            local exact = book.level == 3
-            if id and (not exact or (p.x and p.y and p.x >= 0 and p.x <= 100 and p.y >= 0 and p.y <= 100)) then
-                local key = exact and ("%d:%.5f:%.5f"):format(id, p.x, p.y) or tostring(id)
-                local row = seen[key]
-                if not row then
-                    row = {map = id, area = area, key = key, label = exact and p.label or area}
-                    if exact then row.x, row.y = p.x, p.y end
-                    rows[#rows + 1] = row
-                    seen[key] = row
-                elseif exact and not row.label:find(p.label, 1, true) then
-                    row.label = row.label .. " / " .. p.label
+            if id and not exact then
+                if not seen[id] then
+                    rows[#rows + 1] = {map = id, area = area, key = tostring(id), label = area}
+                    seen[id] = true
+                end
+            elseif id and p.x and p.y and p.x >= 0 and p.x <= 100 and p.y >= 0 and p.y <= 100 then
+                local line = p.line or 1
+                local group = lines and lines[line]
+                if lines and not group then group = {} lines[line] = group end
+                local spots = samples(p)
+                for _, xy in ipairs(spots) do
+                    local key = ("%d:%.5f:%.5f"):format(id, xy[1], xy[2])
+                    local row = seen[key]
+                    if not row then
+                        row = {map = id, area = area, key = key, label = p.label, compact = #spots > 1, x = xy[1], y = xy[2]}
+                        rows[#rows + 1] = row
+                        seen[key] = row
+                    elseif not row.label:find(p.label, 1, true) then
+                        row.label = row.label .. " / " .. p.label
+                    end
+                    if group and not group[key] then
+                        group[key] = true
+                        group[#group + 1] = row
+                    end
                 end
             end
         end
     end
     for _, b in ipairs(book.blocks) do
-        if b.section then collect(b.points) end
+        b.pinLines = {}
+        if b.section then collect(b.points, b.pinLines) end
     end
     collect(book.points)
     return rows
@@ -85,7 +121,6 @@ function pin:CheckMouseButtonPassthrough() end
 function pin:OnLoad()
     -- The default pin layer sits beneath both explored terrain and fog.
     self:UseFrameLevelType("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
-    self:SetScalingLimits(1, 1, 1)
     -- Draw the client's waypoint frame independently of the player's waypoint.
     local frame = self:CreateTexture(nil, "BACKGROUND")
     frame:SetAllPoints()
@@ -103,6 +138,9 @@ function pin:OnLoad()
 end
 function pin:OnAcquired(row)
     self.row = row
+    -- Pooled pins must restore full size when reused for a single location.
+    if row.compact then self:SetScalingLimits(1, .42, .72)
+    else self:SetScalingLimits(1, 1, 1) end
     self:SetPosition(row.x / 100, row.y / 100)
 end
 function pin:OnMouseEnter()
@@ -143,6 +181,45 @@ local function attach(map)
     return true
 end
 
+local function entryKey(book)
+    return book.kind .. ":" .. book.selected
+end
+
+function pins.AllPinned(book, rows)
+    for _, row in ipairs(rows) do
+        if not pins.Has(entryKey(book), row) then return false end
+    end
+    return #rows > 0
+end
+
+local function place(book, rows)
+    if not WorldMapFrame or not attach(WorldMapFrame) then
+        archive.Chat("Map pins are unavailable on this client.")
+        return
+    end
+    local entry = entryKey(book)
+    if owner ~= entry then active, owner = {}, entry end
+    lastKey = rows[1].key
+    for _, row in ipairs(rows) do active[row.key] = row end
+    refresh()
+end
+
+function pins.Toggle(book, rows)
+    if pins.AllPinned(book, rows) then
+        for _, row in ipairs(rows) do active[row.key] = nil end
+        refresh()
+    else
+        place(book, rows)
+    end
+end
+
+function pins.FirstActive(book)
+    if owner == entryKey(book) then
+        if active[lastKey] then return active[lastKey] end
+        for _, row in pairs(active) do return row end
+    end
+end
+
 function pins.Open(book, rows)
     if InCombatLockdown() then archive.Chat("Open the map after combat.") return end
     local first = rows[1]
@@ -153,13 +230,7 @@ function pins.Open(book, rows)
         archive.Chat("This map is unavailable.")
         return
     end
-    if first.x then
-        if not attach(map) then archive.Chat("Map pins are unavailable on this client.") return end
-        local entry = book.kind .. ":" .. book.selected
-        if owner ~= entry then active, owner = {}, entry end
-        for _, row in ipairs(rows) do active[row.key] = row end
-        refresh()
-    end
+    if first.x then place(book, rows) end
     if not book.mapHooked then
         map:HookScript("OnHide", function()
             if book.viewingMap then

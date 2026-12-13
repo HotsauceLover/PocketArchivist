@@ -24,6 +24,8 @@ The introduction opens once per account, including when upgrading from 0.4.0. Ch
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
+In **Clear directions**, use **Pin** beside an NPC or source to mark it without leaving the book. A number shows how many locations will be marked, up to eight per listed area. **Map → View pins** opens your marked locations. **Pin all** is available for lists of up to 32 locations.
+
 Archive pins are gold diamonds with teal centers. **Map** opens a zone at A helpful reference. With Clear directions, choose **Pin** or **Pin all** to mark listed locations on the world map. Shift-click an archive pin to remove it. **Clear pins** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
 
 Scroll to the end of **Help → Release notes** for the earliest editions and *A Word from the Archivist*.
