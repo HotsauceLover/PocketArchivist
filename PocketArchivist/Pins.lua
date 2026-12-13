@@ -83,6 +83,8 @@ local pin = PocketArchivistMapPinMixin
 -- calls SetPassThroughButtons, which is protected on this client.
 function pin:CheckMouseButtonPassthrough() end
 function pin:OnLoad()
+    -- The default pin layer sits beneath both explored terrain and fog.
+    self:UseFrameLevelType("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
     self:SetScalingLimits(1, 1, 1)
     -- Draw the client's waypoint frame independently of the player's waypoint.
     local frame = self:CreateTexture(nil, "BACKGROUND")

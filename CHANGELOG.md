@@ -1,4 +1,8 @@
-# Pocket Archivist 0.8.1
+# Pocket Archivist 0.8.2
+
+- Draw teal pins on the same layer as personal waypoints so explored terrain and fog cannot cover them.
+
+## Pocket Archivist 0.8.1
 
 - Gold diamonds with teal centers distinguish archive pins from personal waypoints.
 - Help now includes the complete release history through the first edition and a closing note from the Archivist.
