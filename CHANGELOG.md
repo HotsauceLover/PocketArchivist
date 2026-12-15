@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.6 — The Beaten Path
+# Pocket Archivist 0.9.7 — A Common Thread
+
+For Linen, Wool, Silk, Mageweave and Runecloth, open Farming and choose a zone under Creatures. Choose Suggested Areas and View map where enough creature locations are recorded. Hide Areas keeps your pins. When direct creature drops are missing, Farming uses Classic Wowhead reports supplied by QuestieDB alongside Forever spawn records. Drops may differ in Forever.
+
+## Pocket Archivist 0.9.6 — The Beaten Path
 
 Open Farming on an ore or herb, select a zone under All Sources or Gathering, then choose Suggested Path and View map. Pocket Archivist draws one amethyst path at a time using nearby groups of QuestieDB gathering sites. Sparse or isolated records may have no path. Terrain, cave access and live spawns are unknown. Hide Path keeps your pins. Clear map removes both.
 

@@ -10,6 +10,7 @@ end}
 C_Map = {GetMapInfo = function(id)
     if id ~= 999 then return {name = "Map " .. id} end
 end}
+assert(loadfile("PocketArchivist/Cloth.lua"))("PocketArchivist", archive)
 assert(loadfile("PocketArchivist/Paths.lua"))("PocketArchivist", archive)
 assert(loadfile("PocketArchivist/Pins.lua"))("PocketArchivist", archive)
 local pins = archive.Pins

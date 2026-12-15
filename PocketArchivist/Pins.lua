@@ -164,7 +164,9 @@ function pins.FarmIndex(sources)
     local db = archive.Connect()
     local item = sources.id
     sources = archive.Paths.Sources(sources, db)
-    local index = {zones = {}}
+    local expanded, cloth, classic = archive.Cloth.Sources(sources,db)
+    sources = expanded
+    local index = {zones = {}, cloth=cloth, classic=classic}
     local byMap, group, cursor, names = {}, 1, 1, {}
     function index:Scan(limit, firstOnly)
         while sources[group] and limit > 0 do
@@ -175,8 +177,9 @@ function pins.FarmIndex(sources)
             else
                 cursor, limit = cursor + 1, limit - 1
                 local entity = db[kind.entity]
-                local name
-                for zone, coords in pairs(entity.spawns(id) or {}) do
+                local name = sources[group].classic and entity.name(id)
+                local spawns = (not sources[group].classic or name) and entity.spawns(id)
+                for zone, coords in pairs(spawns or {}) do
                     if type(zone) == "number" and zone > 0 then
                         if names[zone] == nil then
                             local map, area = mapID(zone)
@@ -199,7 +202,7 @@ function pins.FarmIndex(sources)
                                         node=kind.entity == "Object" and archive.Paths.IsNode(item,id),
                                         category=kind.entity == "Object" and 2 or 3,
                                         sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
-                                        label=name, detail=kind.entity == "Object" and "World object" or "Creature drop",
+                                        label=name, detail=sources[group].classic and "Classic drop report · Forever location" or kind.entity == "Object" and "World object" or "Creature drop",
                                         habitat=kind.field .. ":" .. id}
                                     break
                                 end
@@ -438,7 +441,11 @@ local function attach(map)
         local canvas = self:GetMap()
         if not canvas:IsShown() then return end
         local id = canvas:GetMapID()
-        if route and route.map == id then canvas:AcquirePin(routeTemplate, route.points) end
+        if route and route.map == id then
+            if route.areas then
+                for _,area in ipairs(route.areas) do canvas:AcquirePin(areaTemplate,area) end
+            else canvas:AcquirePin(routeTemplate,route.points) end
+        end
         for key, row in pairs(farmMarkers(id)) do
             if not active[key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
@@ -466,10 +473,10 @@ function pins.TogglePath(book, zone)
             archive.Chat("Map paths are unavailable on this client.")
             return
         end
-        if not zone.path then return end
+        if not zone.path and not zone.areas then return end
         local entry = entryKey(book)
         if owner ~= entry then reset(entry) end
-        route = {map=zone.map, points=zone.path}
+        route = {map=zone.map, points=zone.path, areas=zone.areas}
     end
     refresh()
 end

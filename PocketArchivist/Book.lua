@@ -481,6 +481,15 @@ local function createMapDialog(parent)
     dialog.path:SetPoint("TOPLEFT", 371, -72)
     dialog.path:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if dialog.farm and dialog.farm.cloth then
+            GameTooltip:SetText("Suggested Areas", 1, .82, .35)
+            GameTooltip:AddLine("Shaded areas show groups of creature locations recorded in QuestieDB for Forever.",1,1,1,true)
+            if dialog.farm.classic then
+                GameTooltip:AddLine("QuestieDB lists these drops from Classic Wowhead reports. Drops may differ in Forever.",.82,.72,1,true)
+            end
+            GameTooltip:Show()
+            return
+        end
         GameTooltip:SetText("Suggested Path", 1, .82, .35)
         GameTooltip:AddLine("Pocket Archivist draws a path from recorded gathering locations in QuestieDB.", 1, 1, 1, true)
         GameTooltip:AddLine("Terrain and available resources may vary. One path at a time.", .82, .72, 1, true)
@@ -532,6 +541,10 @@ local function createMapDialog(parent)
             index:Scan(40)
             if index.done then
                 self:SetScript("OnUpdate", nil)
+                if index.cloth and not index.filter then
+                    local zones = pins.FarmChoices(index,3)
+                    if #zones>0 then self.filter=3 end
+                end
                 self:Filter(self.filter)
             end
         end
@@ -557,12 +570,16 @@ local function createMapDialog(parent)
             control:SetEnabled(farming and self.farm.done and self.filter ~= i)
         end
         local zone = farming and self.zone
-        if zone and zone.path == nil then
+        local cloth = farming and self.farm.cloth
+        if zone and cloth then
+            if zone.areas == nil then zone.areas = archive.Cloth.Areas(zone) or false end
+        elseif zone and zone.path == nil then
             zone.path = archive.Paths.Build(zone) or false
         end
         local drawn = zone and pins.HasPath(parent, zone)
-        self.path:SetShown(drawn or (zone and zone.path and true) or false)
-        self.path:SetText(drawn and "Hide Path" or "Suggested Path")
+        self.path:SetShown(drawn or (zone and (zone.path or zone.areas) and true) or false)
+        self.path:SetText(cloth and (drawn and "Hide Areas" or "Suggested Areas")
+            or (drawn and "Hide Path" or "Suggested Path"))
         self.showFarm:SetShown(farming)
         self.showFarm:SetEnabled(farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil))
         self.bulk:SetShown(farming)
@@ -579,6 +596,9 @@ local function createMapDialog(parent)
             title:SetText("Farming · " .. parent.entryTitle)
             hint:SetText(self.zone and (self.zone.label .. " · Pin All includes every filtered page in this zone.")
                 or (self.farm.done and "Choose a zone. Pin All Zones uses the selected filter." or "Looking up farming locations…"))
+        end
+        if farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
+            hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
         end
         if farming and self.farm.done and #self.choices == 0 then
             hint:SetText(self.zone and (self.zone.label .. " · No matches here. Try All zones.")

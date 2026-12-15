@@ -23,6 +23,7 @@ guide.releases = {
     {version = "0.9.4", name = "Fields of Plenty", page = true, text = "A pressed leaf marks the page. In the margin, a gatherer has drawn a little map.\n\nChoose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same."},
     {version = "0.9.5", name = "An Atlas Unfurled", page = true, text = "The Archivist unfolds a map. A second sheet slips out, then a third.\n\nIn Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings."},
     {version = "0.9.6", name = "The Beaten Path", page = true, text = "Many have walked these roads before. The journey remains your own.\n\nOpen Farming on an ore or herb, choose a zone, then select Suggested Path and View map. An amethyst line connects groups of recorded gathering sites where enough are known. Hide Path leaves your pins in place."},
+    {version = "0.9.7", name = "A Common Thread", page = true, text = "A scrap of linen marks a well-worn page.\n\nLook up cloth, open Farming and choose a zone. Select Suggested Areas and View map to see where creatures gather. Hide Areas keeps your pins. Classic drop reports are marked because drops may differ in Forever."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
