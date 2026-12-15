@@ -414,6 +414,7 @@ function archive.ReadEntry(kind, id, savedTitle)
     end
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
+        page.farmSources = sources
         -- Keep vendor lists accessible even when hundreds of creatures drop an item.
         local order = {objectDrops=1, vendors=2, questRewards=3, itemDrops=4, npcDrops=5}
         table.sort(sources, function(a,b) return order[a.kind.field] < order[b.kind.field] end)

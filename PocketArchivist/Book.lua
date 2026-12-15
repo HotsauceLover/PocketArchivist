@@ -417,7 +417,15 @@ local function createMapDialog(parent)
         row.area = font(box, "GameFontHighlightSmall", GOLD)
         row.area:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
         row:SetScript("OnClick", function()
-            if pins.Has(dialog.entry, row.data) then
+            if dialog.farm then
+                if dialog.zone then
+                    pins.Open(parent, pins.FarmRows(row.data))
+                else
+                    dialog.zonePage, dialog.zone = dialog.number, row.data
+                    dialog.choices = row.data.sources
+                    dialog:Display(1)
+                end
+            elseif pins.Has(dialog.entry, row.data) then
                 pins.Remove(row.data)
                 dialog:Display(dialog.number)
             else
@@ -443,12 +451,52 @@ local function createMapDialog(parent)
         local first = pins.FirstActive(parent)
         if first then pins.Open(parent, {first}) end
     end)
+    dialog.clear = button(box, "Clear map", 112)
+    dialog.clear:SetPoint("BOTTOMRIGHT", -20, 20)
+    dialog.clear:SetScript("OnClick", function()
+        pins.Clear()
+        dialog.clear:Disable()
+    end)
+    dialog.zones = button(box, "All zones", 98)
+    dialog.zones:SetPoint("RIGHT", dialog.clear, "LEFT", -5, 0)
+    dialog.zones:SetScript("OnClick", function()
+        dialog.zone = nil
+        dialog.choices = dialog.farm:Sort()
+        dialog:Display(dialog.zonePage)
+    end)
+    function dialog:Farm(index)
+        self.farm, self.zone, self.choices = index, nil, {}
+        self:Display(1)
+        local function scan()
+            index:Scan(40)
+            if index.done then
+                self:SetScript("OnUpdate", nil)
+                self.choices = index:Sort()
+                self:Display(1)
+            end
+        end
+        self:SetScript("OnUpdate", scan)
+        scan()
+    end
+    dialog:SetScript("OnHide", function(self)
+        self:SetScript("OnUpdate", nil)
+        self.farm, self.zone, self.choices = nil, nil, {}
+        for _, row in ipairs(self.rows) do row.data = nil end
+    end)
     function dialog:Display(number)
         self.number = number
         self.entry = parent.kind .. ":" .. parent.selected
-        local exact = parent.level == 3
+        local exact = not self.farm and parent.level == 3
         title:SetText(parent.entryTitle)
         hint:SetText(exact and "Select a point below or view your current markings." or "Open a zone without placing a pin.")
+        self.clear:SetShown(self.farm ~= nil)
+        self.clear:SetEnabled(pins.Any())
+        self.zones:SetShown(self.zone ~= nil)
+        if self.farm then
+            title:SetText("Farming · " .. parent.entryTitle)
+            hint:SetText(self.zone and (self.zone.label .. " · Choose a source to mark on the map.")
+                or (self.farm.done and "Choose a zone. Locations are estimates from recorded spawns." or "Looking up farming locations…"))
+        end
         local n = #self.choices
         local pages = math.ceil(n / 5)
         self.prev:SetShown(pages > 1)
@@ -465,11 +513,15 @@ local function createMapDialog(parent)
             row.data = data
             row:SetShown(data ~= nil)
             row.name:SetShown(data ~= nil)
-            row.area:SetShown(data ~= nil and exact)
+            row.area:SetShown(data ~= nil and (exact or self.farm ~= nil))
             if data then
                 row.name:SetText(data.label)
                 row:SetText(exact and (pins.Has(self.entry, data) and "Remove" or "Pin") or "Open")
-                if exact then row.area:SetText(("%s (%.1f, %.1f)"):format(data.area, data.x, data.y)) end
+                if self.farm then
+                    row:SetText(self.zone and "Show map" or "Sources")
+                    row.area:SetText(data.detail or ((data.current and "Current zone · " or "") ..
+                        #data.sources .. (#data.sources == 1 and " source" or " sources")))
+                elseif exact then row.area:SetText(("%s (%.1f, %.1f)"):format(data.area, data.x, data.y)) end
             end
         end
         self:Show()
@@ -595,6 +647,9 @@ local function selectEntry(id, preserve, title, restore)
     else
         book.copy:Hide()
     end
+    book.pages:SetScript("OnUpdate", nil)
+    book.farmIndex = nil
+    book.farming:Hide()
     book.mapButton:Hide()
     if book.mapDialog then book.mapDialog:Hide() end
     book.selected = id
@@ -618,6 +673,19 @@ local function selectEntry(id, preserve, title, restore)
         return
     end
     local page = archive.ReadEntry(book.kind, id, title or (preserve and book.entryTitle))
+    if page.farmSources and OpenWorldMap then
+        local index = archive.Pins.FarmIndex(page.farmSources)
+        book.farmIndex = index
+        local function probe()
+            index:Scan(24, true)
+            if #index.zones > 0 or index.done then
+                book.pages:SetScript("OnUpdate", nil)
+                book.farming:SetShown(#index.zones > 0)
+            end
+        end
+        book.pages:SetScript("OnUpdate", probe)
+        probe()
+    end
     book.nextLevel = archive.ApplyGuidance(page, level)
     if book.nextLevel then
         book.reveal:SetText(level == 1 and "I'm stuck" or "More detail")
@@ -1419,6 +1487,16 @@ local function createBook()
         f.copy:Hide()
         f.shareDialog = f.shareDialog or createShareDialog(f)
         f.shareDialog:Open()
+    end)
+    f.farming = button(f.pages, "Farming", 100)
+    f.farming:SetHeight(26)
+    f.farming:SetPoint("RIGHT", f.shareButton, "LEFT", -5, 0)
+    f.farming:SetScript("OnClick", function()
+        if not f.farmIndex then return end
+        input:ClearFocus()
+        f.copy:Hide()
+        f.mapDialog = f.mapDialog or createMapDialog(f)
+        f.mapDialog:Farm(f.farmIndex)
     end)
     f.copy = createCopyDialog(f)
     showPage(1)

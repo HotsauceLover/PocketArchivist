@@ -158,6 +158,77 @@ function pins.Choices(book)
     return rows
 end
 
+-- Index one item's sources in batches. Stop after the first usable source
+-- until the player explicitly asks for the complete zone list.
+function pins.FarmIndex(sources)
+    local db = archive.Connect()
+    local index = {zones = {}}
+    local byMap, group, cursor, names = {}, 1, 1, {}
+    function index:Scan(limit, firstOnly)
+        while sources[group] and limit > 0 do
+            local kind = sources[group].kind
+            local id = sources[group].ids[cursor]
+            if not id or (kind.field ~= "objectDrops" and kind.field ~= "npcDrops") then
+                group, cursor = group + 1, 1
+            else
+                cursor, limit = cursor + 1, limit - 1
+                local entity = db[kind.entity]
+                local name
+                for zone, coords in pairs(entity.spawns(id) or {}) do
+                    if type(zone) == "number" and zone > 0 then
+                        if names[zone] == nil then
+                            local map, area = mapID(zone)
+                            names[zone] = map and {map=map, area=area} or false
+                        end
+                        local info = names[zone]
+                        if info then
+                            for _, xy in ipairs(coords) do
+                                local x, y = xy[1], xy[2]
+                                if x and y and x >= 0 and y >= 0 and x <= 100 and y <= 100 then
+                                    local entry = byMap[info.map]
+                                    if not entry then
+                                        entry = {map=info.map, label=info.area, sources={}}
+                                        byMap[info.map] = entry
+                                        self.zones[#self.zones+1] = entry
+                                    end
+                                    name = name or entity.name(id) or (kind.entity .. " #" .. id)
+                                    local list = entry.sources
+                                    list[#list+1] = {zone=zone, x=x, y=y, spawns=coords,
+                                        label=name, detail=kind.entity == "Object" and "World object" or "Creature drop",
+                                        habitat=kind.field .. ":" .. id}
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+                if firstOnly and #self.zones > 0 then break end
+            end
+        end
+        self.done = not sources[group]
+    end
+    function index:Sort()
+        local current = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+        for _, zone in ipairs(self.zones) do
+            zone.current = zone.map == current
+        end
+        table.sort(self.zones, function(a,b)
+            if a.current ~= b.current then return a.current end
+            if a.label ~= b.label then return a.label < b.label end
+            return a.map < b.map
+        end)
+        return self.zones
+    end
+    return index
+end
+
+-- Reuse the inline marker sampler without changing the open book's guidance.
+function pins.FarmRows(source)
+    local block = {section=true, points={source}}
+    pins.Choices({level=3, selected=true, blocks={block}})
+    return block.pinLines[1] or {}
+end
+
 function pins.Any() return next(active) ~= nil end
 function pins.Has(entry, row) return entry == owner and active[row.key] ~= nil end
 

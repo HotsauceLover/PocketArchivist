@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.3 — Between Two Banners
+# Pocket Archivist 0.9.4 — Fields of Plenty
+
+Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same. Farming appears for mapped world objects and creature drops at all three guidance levels.
+
+## Pocket Archivist 0.9.3 — Between Two Banners
 
 - Amethyst diamonds with gold borders, lavender tooltip accents and translucent violet search areas appear under both banners.
 - Preview both colors in Help → Appearance. Original teal restores the previous palette across all characters.

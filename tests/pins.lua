@@ -89,3 +89,38 @@ pins.SetColor("amethyst")
 paint()
 assert(fill[3]==.92 and settings.voice=="off" and settings.level==2)
 print("Amethyst default, teal restoration and pooled marker colors passed")
+
+-- Farming ignores non-farmable methods and visits more than the two preview zones.
+local reads = 0
+local farmDB = {
+    Object = {name=function() return "Herb" end, spawns=function()
+        reads = reads + 1
+        return {[1]={{1,5}}, [2]={{5,7}}, [3]={{-1,-1},{24,30},{25,30},{26,30}}, [718]={{10,10}}}
+    end},
+    Npc = {name=function() return "Creature" end, spawns=function()
+        reads = reads + 1
+        return {[3]={{20,25}}}
+    end}
+}
+archive.Connect = function() return farmDB end
+local vendor = {kind={field="vendors",entity="Npc"},ids={1}}
+local empty = pins.FarmIndex({vendor})
+empty:Scan(10)
+assert(empty.done and #empty.zones==0 and reads==0)
+local index = pins.FarmIndex({vendor,
+    {kind={field="objectDrops",entity="Object"},ids={2}},
+    {kind={field="npcDrops",entity="Npc"},ids={3}}})
+index:Scan(24,true)
+assert(reads==1 and not index.done)
+index:Scan(40)
+local choices = index:Sort()
+assert(index.done and reads==2 and #choices==2 and choices[1].current)
+local sources = choices[1].sources
+assert(#sources==2 and sources[1].label=="Herb" and sources[2].label=="Creature")
+local areas = pins.FarmRows(sources[1])
+assert(areas.hasArea and areas[1].map==1432 and areas[1].x==24)
+local single = pins.FarmRows(sources[2])
+assert(#single==1 and not single.hasArea and single[1].x==20)
+C_Map.GetBestMapForUnit = function() return nil end
+assert(index:Sort()[1].map==1426 and not choices[2].current)
+print("Farming eligibility, incremental search, zone order, patches and isolated sources passed")
