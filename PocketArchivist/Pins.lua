@@ -162,6 +162,8 @@ end
 -- until the player explicitly asks for the complete zone list.
 function pins.FarmIndex(sources)
     local db = archive.Connect()
+    local item = sources.id
+    sources = archive.Paths.Sources(sources, db)
     local index = {zones = {}}
     local byMap, group, cursor, names = {}, 1, 1, {}
     function index:Scan(limit, firstOnly)
@@ -194,6 +196,7 @@ function pins.FarmIndex(sources)
                                     name = name or entity.name(id) or (kind.entity .. " #" .. id)
                                     local list = entry.sources
                                     list[#list+1] = {zone=zone, map=info.map,
+                                        node=kind.entity == "Object" and archive.Paths.IsNode(item,id),
                                         category=kind.entity == "Object" and 2 or 3,
                                         sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
                                         label=name, detail=kind.entity == "Object" and "World object" or "Creature drop",
@@ -233,9 +236,12 @@ end
 
 -- The selection is session-only. Keep references to QuestieDB records and
 -- build markers for just the displayed zone, even with all zones selected.
+local route
+local routeTemplate = "PocketArchivistPathTemplate"
 local selected, hidden, rendered = {}, {}, {}
 local renderedMap, lastMap
 local function reset(entry)
+    if owner ~= entry or not entry then route = nil end
     active, owner, lastKey, lastMap = {}, entry, nil, nil
     selected, hidden, rendered, renderedMap = {}, {}, {}, nil
 end
@@ -275,7 +281,7 @@ local function farmMarkers(id)
     return rendered
 end
 
-function pins.Any() return next(active) ~= nil or next(selected) ~= nil end
+function pins.Any() return route ~= nil or next(active) ~= nil or next(selected) ~= nil end
 function pins.Has(entry, row) return entry == owner and active[row.key] ~= nil end
 
 local function refresh()
@@ -425,12 +431,14 @@ local function attach(map)
     function provider:RemoveAllData()
         self:GetMap():RemoveAllPinsByTemplate(template)
         self:GetMap():RemoveAllPinsByTemplate(areaTemplate)
+        self:GetMap():RemoveAllPinsByTemplate(routeTemplate)
     end
     function provider:RefreshAllData()
         self:RemoveAllData()
         local canvas = self:GetMap()
         if not canvas:IsShown() then return end
         local id = canvas:GetMapID()
+        if route and route.map == id then canvas:AcquirePin(routeTemplate, route.points) end
         for key, row in pairs(farmMarkers(id)) do
             if not active[key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
@@ -444,6 +452,26 @@ end
 
 local function entryKey(book)
     return book.kind .. ":" .. book.selected
+end
+
+function pins.HasPath(book, zone)
+    return route and owner == entryKey(book) and route.map == zone.map
+end
+
+function pins.TogglePath(book, zone)
+    if pins.HasPath(book, zone) then
+        route = nil
+    else
+        if not WorldMapFrame or not attach(WorldMapFrame) then
+            archive.Chat("Map paths are unavailable on this client.")
+            return
+        end
+        if not zone.path then return end
+        local entry = entryKey(book)
+        if owner ~= entry then reset(entry) end
+        route = {map=zone.map, points=zone.path}
+    end
+    refresh()
 end
 
 function pins.FarmPinned(book, sources)
@@ -513,6 +541,7 @@ end
 
 function pins.FirstActive(book)
     if owner == entryKey(book) then
+        if route then return route end
         if active[lastKey] then return active[lastKey] end
         if lastMap and selected[lastMap] then return {map=lastMap} end
         for _, row in pairs(active) do return row end

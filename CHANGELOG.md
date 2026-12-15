@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.5 — An Atlas Unfurled
+# Pocket Archivist 0.9.6 — The Beaten Path
+
+Open Farming on an ore or herb, select a zone under All Sources or Gathering, then choose Suggested Path and View map. Pocket Archivist draws one amethyst path at a time using nearby groups of QuestieDB gathering sites. Sparse or isolated records may have no path. Terrain, cave access and live spawns are unknown. Hide Path keeps your pins. Clear map removes both.
+
+## Pocket Archivist 0.9.5 — An Atlas Unfurled
 
 In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings. Markers are generated only for the map being viewed.
 

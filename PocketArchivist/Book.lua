@@ -477,6 +477,20 @@ local function createMapDialog(parent)
         control:SetScript("OnClick", function() dialog:Filter(i) end)
         dialog.filters[i] = control
     end
+    dialog.path = button(box, "Suggested Path", 148)
+    dialog.path:SetPoint("TOPLEFT", 371, -72)
+    dialog.path:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Suggested Path", 1, .82, .35)
+        GameTooltip:AddLine("Pocket Archivist draws a path from recorded gathering locations in QuestieDB.", 1, 1, 1, true)
+        GameTooltip:AddLine("Terrain and available resources may vary. One path at a time.", .82, .72, 1, true)
+        GameTooltip:Show()
+    end)
+    dialog.path:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    dialog.path:SetScript("OnClick", function()
+        pins.TogglePath(parent, dialog.zone)
+        dialog:Display(dialog.number)
+    end)
     dialog.showFarm = button(box, "View map", 105)
     dialog.showFarm:SetPoint("TOPRIGHT", -20, -72)
     dialog.showFarm:SetScript("OnClick", function()
@@ -537,11 +551,18 @@ local function createMapDialog(parent)
         title:SetText(parent.entryTitle)
         hint:SetText(exact and "Select a point below or view your current markings." or "Open a zone without placing a pin.")
         local farming = self.farm ~= nil
-        box:SetSize(farming and 600 or 500, farming and 394 or 352)
+        box:SetSize(farming and 660 or 500, farming and 394 or 352)
         for i, control in ipairs(self.filters) do
             control:SetShown(farming)
             control:SetEnabled(farming and self.farm.done and self.filter ~= i)
         end
+        local zone = farming and self.zone
+        if zone and zone.path == nil then
+            zone.path = archive.Paths.Build(zone) or false
+        end
+        local drawn = zone and pins.HasPath(parent, zone)
+        self.path:SetShown(drawn or (zone and zone.path and true) or false)
+        self.path:SetText(drawn and "Hide Path" or "Suggested Path")
         self.showFarm:SetShown(farming)
         self.showFarm:SetEnabled(farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil))
         self.bulk:SetShown(farming)

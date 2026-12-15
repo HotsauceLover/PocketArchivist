@@ -64,3 +64,7 @@ These principles guide [how we review new features](CONTRIBUTING.md).
 ## License
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under the GNU General Public License, version 3 (GPL-3.0-only). [Full license](LICENSE)
+
+## Suggested Path
+
+Open Farming on an ore or herb, select a zone under All Sources or Gathering, then choose Suggested Path and View map. Pocket Archivist draws one amethyst path at a time using nearby groups of QuestieDB gathering sites. Sparse or isolated records may have no path. Terrain, cave access and live spawns are unknown. Hide Path keeps your pins. Clear map removes both.

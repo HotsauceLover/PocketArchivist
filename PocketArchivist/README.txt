@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.5 — An Atlas Unfurled
+Pocket Archivist 0.9.6 — The Beaten Path
 An in-game field guide for WoW Forever
 
 Install or update
@@ -156,3 +156,5 @@ License
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under version 3
 of the GNU General Public License. The full text is in the accompanying LICENSE file.
+
+Open Farming on an ore or herb, select a zone under All Sources or Gathering, then choose Suggested Path and View map. Pocket Archivist draws one amethyst path at a time using nearby groups of QuestieDB gathering sites. Sparse or isolated records may have no path. Terrain, cave access and live spawns are unknown. Hide Path keeps your pins. Clear map removes both.
