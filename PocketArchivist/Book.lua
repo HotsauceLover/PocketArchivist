@@ -1165,6 +1165,9 @@ local function createGuidePage(parent)
     page.notesTab = button(page, "Release notes", 112)
     page.notesTab:SetPoint("LEFT", page.welcomeTab, "RIGHT", 5, 0)
     page.notesTab:SetScript("OnClick", function() archive.ShowGuide("updates") end)
+    page.sourcesTab = button(page, "Sources", 88)
+    page.sourcesTab:SetPoint("LEFT", page.notesTab, "RIGHT", 5, 0)
+    page.sourcesTab:SetScript("OnClick", function() archive.ShowGuide("sources") end)
 
     local scroll = CreateFrame("ScrollFrame", "PocketArchivistGuideScroll", page, "UIPanelScrollFrameTemplate")
     scroll.scrollBarHideable = true
@@ -1178,6 +1181,19 @@ local function createGuidePage(parent)
     body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -14)
     body:SetWidth(sheet:GetWidth())
     body:SetSpacing(3)
+    page.sourceLinks = {}
+    local function sourceLink(label, url, width)
+        local link = button(sheet, label, width)
+        local previous = page.sourceLinks[#page.sourceLinks]
+        if previous then link:SetPoint("LEFT", previous, "RIGHT", 6, 0)
+        else link:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -14) end
+        link:SetScript("OnClick", function() copyText(label .. " · Copy website address", url) end)
+        page.sourceLinks[#page.sourceLinks+1] = link
+    end
+    sourceLink("QuestieDB", "https://www.curseforge.com/wow/addons/questiedb", 106)
+    sourceLink("QuestieDB GitHub", "https://github.com/Questie/QuestieDB", 148)
+    sourceLink("Report data issue", "https://github.com/Questie/QuestieDB/issues", 144)
+    sourceLink("Wowhead", "https://www.wowhead.com/forever/", 100)
     local within = font(sheet, "GameFontNormal", SEPIA)
     within:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -18)
     local instructions = font(sheet, "GameFontHighlight", INK)
@@ -1370,10 +1386,19 @@ local function createGuidePage(parent)
         self.welcomeTab:SetShown(not automatic)
         self.notesTab:SetShown(not automatic)
         self.welcomeTab:SetEnabled(not welcome)
-        self.notesTab:SetEnabled(welcome)
+        local sources = view == "sources"
+        self.sourcesTab:SetShown(not automatic)
+        self.sourcesTab:SetEnabled(not sources)
+        self.notesTab:SetEnabled(view ~= "updates")
+        for _, link in ipairs(self.sourceLinks) do link:SetShown(sources) end
         local intro = welcome and banners.Passage(side, alternate)
         local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
-        if welcome then
+        if sources then
+            headingText = "Sources & acknowledgments"
+            intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
+                .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. When QuestieDB lacks direct cloth drops, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever locations. Drops may differ."
+                .. "\n\nPocket Archivist draws paths and areas from recorded locations. Terrain and live spawns can vary.\n\nChoose a website below to copy its address."
+        elseif welcome then
             headingText = alternate and ("Beneath the banners of the " .. alternate) or guide.Greeting()
             if alternate then intro = intro .. "\n\n" .. banners.Closing(side) end
         else
@@ -1385,12 +1410,13 @@ local function createGuidePage(parent)
         title:SetText(headingText)
         body:SetText(intro)
         self.body, self.title = body, title
-        local showClosing = not welcome and not automatic
+        local showClosing = view == "updates" and not automatic
         within:SetShown(welcome or showClosing)
         instructions:SetShown(welcome or showClosing)
         within:SetText(welcome and "Within these pages" or guide.closingTitle)
         instructions:SetText(welcome and guide.instructions or banners.Closing(side))
         local height = title:GetStringHeight() + 14 + body:GetStringHeight()
+        if sources then height = height + 46 end
         if welcome or showClosing then height = height + 23 + within:GetStringHeight() + instructions:GetStringHeight() end
         sheet:SetHeight(math.ceil(height) + 4)
         scroll:ClearAllPoints()
@@ -1398,7 +1424,7 @@ local function createGuidePage(parent)
         scroll:SetPoint("BOTTOMRIGHT", -62, 150)
         scroll:SetVerticalScroll(0)
         hint:SetShown(first)
-        auto:SetShown(not welcome)
+        auto:SetShown(view == "updates")
         auto:SetChecked(guide.AutoUpdates())
         self.accept:SetText(first and "Open the Archive" or "Return to the Archive")
     end

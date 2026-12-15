@@ -1,5 +1,7 @@
-Pocket Archivist 0.9.7 — A Common Thread
+Pocket Archivist 0.9.8 — In the Margins
 An in-game field guide for WoW Forever
+
+Visit Help → Sources for credits, data limitations and copyable website links.
 
 Install or update
 

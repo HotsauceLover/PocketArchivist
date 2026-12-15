@@ -2,6 +2,8 @@
 
 An in-game parchment field guide for WoW Forever. Search a quest, item or NPC for a landmark, drop source or turn-in. The book reads the installed QuestieDB database and your character's quest log. Handwritten directions cover selected quests.
 
+**Help → Sources** explains how Pocket Archivist uses QuestieDB and Wowhead. Copy a website address there to visit the projects or report a data issue.
+
 ## Install
 
 Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on ZIP and extract its PocketArchivist folder into `World of Warcraft/_forever_/Interface/AddOns/`. For an update, replace the existing PocketArchivist files and restart the game. [Latest release](https://github.com/HotsauceLover/PocketArchivist/releases/latest) · [QuestieDB on CurseForge](https://www.curseforge.com/wow/addons/questiedb)

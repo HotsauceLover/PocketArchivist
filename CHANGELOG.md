@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.7 — A Common Thread
+# Pocket Archivist 0.9.8 — In the Margins
+
+Help → Sources credits QuestieDB and Wowhead, explains the limits of farming suggestions and offers copyable links. This update adds a chat notice without a new splash page.
+
+## Pocket Archivist 0.9.7 — A Common Thread
 
 For Linen, Wool, Silk, Mageweave and Runecloth, open Farming and choose a zone under Creatures. Choose Suggested Areas and View map where enough creature locations are recorded. Hide Areas keeps your pins. When direct creature drops are missing, Farming uses Classic Wowhead reports supplied by QuestieDB alongside Forever spawn records. Drops may differ in Forever.
 
