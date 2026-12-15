@@ -3,6 +3,7 @@ local book
 local labels = {Quest = "Quests", Item = "Items", Npc = "NPCs"}
 local ROWS, WIDTH, HEIGHT = 8, 784, 500
 local SOURCE_PAGE_SIZE = 24
+archive.SourcePageSize = SOURCE_PAGE_SIZE
 local BOOK_ICON = "Interface\\Icons\\INV_Misc_Book_09"
 local INK = {0.16, 0.10, 0.06}
 local SEPIA = {0.33, 0.21, 0.12}
@@ -119,6 +120,130 @@ local function createCopyDialog(parent)
     done:SetPoint("BOTTOMRIGHT", -14, 14)
     done:SetScript("OnClick", function() dialog:Hide() end)
     dialog:SetScript("OnHide", function() edit:ClearFocus() end)
+    dialog:Hide()
+    return dialog
+end
+
+local function createShareDialog(parent)
+    local dialog = CreateFrame("Frame", nil, parent)
+    dialog:SetAllPoints()
+    dialog:SetFrameLevel(parent:GetFrameLevel() + 40)
+    dialog:EnableMouse(true)
+    local box = CreateFrame("Frame", nil, dialog, "BackdropTemplate")
+    box:SetSize(530, 372)
+    box:SetPoint("CENTER")
+    panel(box)
+    local function text(style, x, y, width)
+        local label = font(box, style, GOLD)
+        label:SetPoint("TOPLEFT", x, -y)
+        label:SetWidth(width)
+        return label
+    end
+    local function action(label, x, y, width, fn)
+        local b = button(box, label, width)
+        b:SetPoint("TOPLEFT", x, -y)
+        b:SetScript("OnClick", fn)
+        return b
+    end
+    local title = text("GameFontNormalLarge", 20, 18, 490)
+    title:SetMaxLines(1)
+    local label = text("GameFontNormal", 90, 56, 350)
+    label:SetJustifyH("CENTER")
+    label:SetMaxLines(1)
+    local preview = text("GameFontHighlight", 24, 89, 482)
+    preview:SetTextColor(1, 1, 1)
+    preview:SetMaxLines(6)
+    local function selectPart(index)
+        dialog.index = index
+        local choice = dialog.choices[index]
+        dialog.value = choice and choice.text or dialog.note
+        label:SetText(choice and (index .. "/" .. #dialog.choices .. "   " .. choice.label) or "My note · private")
+        preview:SetText(dialog.value:gsub("|", "||"))
+        dialog.prev:SetEnabled(index > 1)
+        dialog.next:SetEnabled(index < #dialog.choices)
+        dialog.noteButton:SetText(choice and "My note" or "Back")
+        dialog.status:SetText("Review and edit in chat. Only you can send it.")
+    end
+    dialog.prev = action("Prev", 20, 50, 62, function() selectPart(dialog.index - 1) end)
+    dialog.next = action("Next", 448, 50, 62, function() selectPart(dialog.index + 1) end)
+    dialog.noteButton = action("My note", 20, 185, 94, function()
+        if dialog.index == 0 then selectPart(dialog.previous) else
+            dialog.previous = dialog.index
+            selectPart(0)
+        end
+    end)
+    dialog.copy = action("Copy", 120, 185, 70, function()
+        local value = dialog.value
+        dialog:Hide()
+        copyText("Copy selected text", value)
+    end)
+    local recipient = CreateFrame("EditBox", nil, box, "InputBoxTemplate")
+    recipient:SetSize(280, 24)
+    recipient:SetPoint("TOPLEFT", 169, -259)
+    recipient:SetAutoFocus(false)
+    recipient:SetScript("OnEscapePressed", function() dialog:Hide() end)
+    recipient:SetScript("OnEnterPressed", function() recipient:ClearFocus() end)
+    dialog.recipient = recipient
+    local target = text("GameFontHighlight", 24, 265, 140)
+    target:SetText("Full player name")
+    local channel = text("GameFontHighlight", 24, 265, 480)
+    channel:SetMaxLines(1)
+    dialog.status = text("GameFontHighlightSmall", 24, 298, 482)
+    local function destination(kind, name)
+        dialog.kind, dialog.channel = kind, name
+        recipient:ClearFocus()
+        recipient:SetShown(kind == "WHISPER")
+        target:SetShown(kind == "WHISPER")
+        channel:SetShown(kind ~= "WHISPER")
+        channel:SetText("To   " .. (name or ""))
+        for k, b in pairs(dialog.buttons) do b:SetEnabled(k ~= kind or k == "CHANNEL") end
+        dialog.status:SetText("Review and edit in chat. Only you can send it.")
+    end
+    dialog.buttons = {}
+    for i, item in ipairs({{"WHISPER","Whisper"},{"SAY","Say"},{"PARTY","Party"},{"RAID","Raid"},{"GUILD","Guild"},{"CHANNEL","Channel"}}) do
+        local kind, name = unpack(item)
+        dialog.buttons[kind] = action(name, 20+(i-1)*82, 222, 80, function()
+            if kind == "CHANNEL" then
+                local channels = GetChannelList and {GetChannelList()} or {}
+                local list = {}
+                for j=1,#channels,3 do
+                    if not channels[j+2] then list[#list+1] = channels[j+1] end
+                end
+                if #list == 0 then dialog.status:SetText("No joined channels available.") return end
+                local first = 1
+                for j=1,#list do
+                    if list[j] == dialog.channel and list[j+1] then first = j+1 break end
+                end
+                destination(kind, list[first])
+                dialog.status:SetText("Click Channel to cycle through joined channels.")
+            else
+                destination(kind, name)
+                if kind == "WHISPER" then recipient:SetFocus() end
+            end
+        end)
+    end
+    dialog.cancel = action("Cancel", 20, 329, 90, function() dialog:Hide() end)
+    dialog.draft = action("Open in chat", 370, 329, 140, function()
+        local to = dialog.kind == "WHISPER" and recipient:GetText() or dialog.channel
+        local errorText = archive.Share.Draft(dialog.value, dialog.kind, to)
+        if errorText then dialog.status:SetText(errorText) else dialog:Hide() end
+    end)
+    dialog:SetScript("OnHide", function()
+        recipient:ClearFocus()
+        recipient:SetText("")
+        preview:SetText("")
+        dialog.choices, dialog.note, dialog.value = nil, nil, nil
+    end)
+    function dialog:Open()
+        self.choices = archive.Share.Choices(parent)
+        local saved = archive.SavedPage(parent.kind, parent.selected)
+        self.note = saved and saved.note
+        self.noteButton:SetShown(self.note ~= nil)
+        title:SetText("Share · " .. parent.entryTitle)
+        self:Show()
+        selectPart(1)
+        destination("WHISPER", "Whisper")
+    end
     dialog:Hide()
     return dialog
 end
@@ -482,6 +607,7 @@ local function selectEntry(id, preserve, title, restore)
     book.link:SetEnabled(id ~= nil)
     book.bookmark:SetShown(id ~= nil)
     book.noteButton:SetShown(id ~= nil)
+    book.shareButton:SetShown(id ~= nil)
     if not id then
         book.title:SetText("")
         book.meta:SetText("")
@@ -1134,6 +1260,15 @@ local function createBook()
         end
     end
     archive.Pins.Changed()
+    f.shareButton = button(f.pages, "Share", 76)
+    f.shareButton:SetPoint("RIGHT", f.clearPins, "LEFT", -5, 0)
+    f.shareButton:SetScript("OnClick", function()
+        if not f.selected then return end
+        f.search:ClearFocus()
+        f.copy:Hide()
+        f.shareDialog = f.shareDialog or createShareDialog(f)
+        f.shareDialog:Open()
+    end)
     f.copy = createCopyDialog(f)
     showPage(1)
 
@@ -1147,6 +1282,7 @@ local function createBook()
     f:SetScript("OnHide", function()
         if f.viewingMap or f:IsShown() then return end -- Hiding the game's UI is not a dismissal.
         if f.mapDialog then f.mapDialog:Hide() end
+        if f.shareDialog then f.shareDialog:Hide() end
         leaveGuide()
         input:ClearFocus()
         f.copy:Hide()
@@ -1168,6 +1304,7 @@ local function open(kind, query)
     local window = book or createBook()
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
+    if window.shareDialog then window.shareDialog:Hide() end
     leaveGuide()
     window:Show()
     window:Raise()
@@ -1193,6 +1330,7 @@ function archive.ShowGuide(view, automatic)
     local window = book or createBook()
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
+    if window.shareDialog then window.shareDialog:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")
         return false

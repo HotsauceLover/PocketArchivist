@@ -17,6 +17,7 @@ guide.releases = {
     {version = "0.8.2", name = "Through the Fog", text = "Teal pins now appear above explored terrain and fog so the map no longer covers them."},
     {version = "0.8.3", name = "A Point of Interest", page = true, text = "In Clear directions, pin or unpin a source directly in the book. A number on the button shows how many recorded locations it marks. Choose Map then View pins to see your selections."},
     {version = "0.9.0", name = "Beyond the Quest Log", page = true, text = "Check item sources by type. In Clear directions, choose Show area beside a source to shade nearby records in teal. Open Map → View map to see them or pick individual pins. Clear removes your archive markings."},
+    {version = "0.9.1", name = "A Page Between Friends", page = true, text = "A question beside the road might lead to an evening’s adventure. May these pages help you find your way, and perhaps, on occasion, help another find theirs.\n\nUse Share on an entry to choose a detail or your own note. Pick a destination, then Open in chat. Add a few words of your own before pressing Enter."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

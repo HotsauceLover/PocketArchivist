@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.0 — Beyond the Quest Log
+Pocket Archivist 0.9.1 — A Page Between Friends
 An in-game field guide for WoW Forever
 
 Install or update
@@ -37,6 +37,18 @@ Clear directions includes available coordinates, field notes and full lists.
 New installs start at A helpful reference. Upgrades keep Clear directions.
 I'm stuck and More detail reveal the next available information on this
 entry. Back restores that view. Personal notes and Wowhead stay available.
+
+A Page Between Friends
+
+Choose Share at the top of an entry. Prev and Next browse individual
+details, including directions beyond your current guidance level. For long
+source lists, expand the sources and browse to the page you want first.
+My note selects only the current entry’s personal note. Whisper starts
+with a blank recipient. Enter the full player name or choose another
+destination. Click Channel repeatedly to cycle through joined channels.
+Open in chat prepares a draft. Check the destination, edit the message,
+then press Enter to send or Escape to cancel. Copy also works for longer
+passages. No addon is needed to receive the message.
 
 World map
 

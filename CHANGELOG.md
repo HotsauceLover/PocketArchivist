@@ -1,4 +1,10 @@
-# Pocket Archivist 0.9.0 — Beyond the Quest Log
+# Pocket Archivist 0.9.1 — A Page Between Friends
+
+- Share a detail from a quest, item or NPC at any guidance level. Choose My note to include only that note.
+- Prepare an editable whisper, Say, party, raid, guild or joined-channel message. The player sends it in ordinary chat.
+- Keep existing drafts intact and offer Copy for longer passages.
+
+## Pocket Archivist 0.9.0 — Beyond the Quest Log
 
 - Show approximate farming and gathering areas for groups of nearby source locations. Isolated records retain individual pins.
 - Choose individual coordinates from Map or use View map to see selected markings. Clear affects only the archive.

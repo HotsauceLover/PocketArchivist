@@ -38,6 +38,10 @@ Starting a new search or closing the book clears this trail.
 
 **Notebook** reopens the last eight entries you looked up on this character. Use **Bookmark** to keep a page or **Add note** to write a short reminder on a quest, item, or NPC. Bookmarks and notes are available to your other characters. The **Notes** tab also lists entries you wrote on without bookmarking them.
 
+## A Page Between Friends
+
+Choose Share at the top of an entry. Prev and Next browse individual details, including directions beyond your current guidance level. For long source lists, expand the sources and browse to the page you want first. My note selects only the current entry’s personal note. Whisper starts with a blank recipient. Enter the full player name or choose another destination. Click Channel repeatedly to cycle through joined channels. Open in chat prepares a draft. Check the destination, edit the message, then press Enter to send or Escape to cancel. Copy also works for longer passages. No addon is needed to receive the message.
+
 ## What guides the Archive
 
 A question in General Chat can be the start of an evening’s adventure. Even when the answer is a click away, there’s still a reason to ask a passing stranger.

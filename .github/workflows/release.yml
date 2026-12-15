@@ -25,6 +25,7 @@ jobs:
           lua5.1 tests/notebook.lua
           lua5.1 tests/guide.lua
           lua5.1 tests/pins.lua
+          lua5.1 tests/share.lua
       - name: Test the release workflow offline
         run: bash tests/release.sh
       - name: Package the add-on
