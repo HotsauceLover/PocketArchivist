@@ -1,4 +1,10 @@
-# Pocket Archivist 0.9.1 — A Page Between Friends
+# Pocket Archivist 0.9.2 — Banners of the Archive
+
+- Welcome players under each faction’s banner with racial flavor and optional native voice greetings.
+- Preview the other faction in Help. Guidance, bookmarks and notes remain intact.
+- Control book sounds and optional farewells under Help > Sound. Opening the map and returning stay quiet in the archive.
+
+## Pocket Archivist 0.9.1 — A Page Between Friends
 
 - Share a detail from a quest, item or NPC at any guidance level. Choose My note to include only that note.
 - Prepare an editable whisper, Say, party, raid, guild or joined-channel message. The player sends it in ordinary chat.

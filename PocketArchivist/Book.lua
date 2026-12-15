@@ -512,6 +512,7 @@ local function displaySources(b, number)
 end
 
 local function changeSourcePage(b, number)
+    archive.Banners.Turn()
     book.copy:Hide()
     displaySources(b, number)
     updateMap()
@@ -894,6 +895,7 @@ local function createNotebook(parent)
         tab:SetPoint("TOPLEFT", left, -9)
         left = left + width + 3
         tab:SetScript("OnClick", function()
+            if index.view ~= view then archive.Banners.Turn() end
             index.view, index.number = view, 1
             index:Refresh()
         end)
@@ -904,7 +906,7 @@ local function createNotebook(parent)
         row:SetScript("OnClick", function() archive.OpenEntry(row.entry.kind, row.entry.id) end)
         index.rows[i] = row
     end
-    indexPager(index, index, function(delta) show(index.number + delta) end)
+    indexPager(index, index, function(delta) archive.Banners.Turn() show(index.number + delta) end)
     return index
 end
 
@@ -1042,7 +1044,89 @@ local function createGuidePage(parent)
     page.accept = button(page, "", 160)
     page.accept:SetPoint("BOTTOMRIGHT", -42, 19)
 
-    function page:Display(view, automatic)
+    local banners = archive.Banners
+    local stripe = page:CreateTexture(nil, "ARTWORK")
+    stripe:SetPoint("TOPLEFT", 12, -8)
+    stripe:SetPoint("BOTTOMLEFT", 12, 8)
+    stripe:SetWidth(5)
+    local crest = page:CreateTexture(nil, "ARTWORK")
+    crest:SetSize(30, 30)
+    crest:SetPoint("TOPRIGHT", -22, -8)
+    crest:SetTexCoord(.08, .92, .08, .92)
+    local sound = button(page, "Sound", 84)
+    sound:SetPoint("TOPRIGHT", -64, -12)
+    local preview = button(page, "", 148)
+    preview:SetPoint("RIGHT", sound, "LEFT", -6, 0)
+    local panelBox = CreateFrame("Frame", nil, page, "BackdropTemplate")
+    panelBox:SetFrameLevel(page:GetFrameLevel()+40)
+    panelBox:SetSize(380, 264)
+    panelBox:SetPoint("CENTER")
+    panelBox:EnableMouse(true)
+    panel(panelBox)
+    panelBox:Hide()
+    local heading = font(panelBox, "GameFontNormalLarge", GOLD)
+    heading:SetPoint("TOPLEFT", 22, -19)
+    heading:SetText("Sounds of the Archive")
+    local options = {}
+    local function refresh()
+        local s = guide.Settings()
+        options.book:SetChecked(s.bookSounds ~= false)
+        for _, key in ipairs({"first", "always", "off"}) do
+            options[key]:SetChecked((s.voice or "first") == key)
+        end
+        options.farewell:SetChecked(s.farewell == true)
+        options.farewell:SetEnabled(s.voice ~= "off")
+        options.farewell:SetAlpha(s.voice == "off" and .45 or 1)
+    end
+    local function option(key, label, y)
+        local c = CreateFrame("CheckButton", nil, panelBox, "UICheckButtonTemplate")
+        c:SetSize(26,26)
+        c:SetPoint("TOPLEFT", 20, -y)
+        c.Text:SetText(label)
+        c:SetHitRectInsets(0, -math.ceil(c.Text:GetStringWidth()), 0, 0)
+        c:SetScript("OnClick", function(self)
+            local s = guide.Settings()
+            if key == "book" then s.bookSounds = self:GetChecked() and true or false
+            elseif key == "farewell" then s.farewell = self:GetChecked() and true or false
+            else s.voice = key end
+            refresh()
+        end)
+        options[key] = c
+    end
+    option("book", "Book opening, closing and page turns", 49)
+    local voice = font(panelBox, "GameFontNormal", GOLD)
+    voice:SetPoint("TOPLEFT", 23, -87)
+    voice:SetText("Archivist’s voice")
+    option("first", "First greeting under each banner", 106)
+    option("always", "Greet me on every visit", 132)
+    option("off", "Silent", 158)
+    option("farewell", "Say farewell when I close the book", 187)
+    local done = button(panelBox, "Done", 76)
+    done:SetPoint("BOTTOMRIGHT", -18, 15)
+    done:SetScript("OnClick", function() panelBox:Hide() end)
+    sound:SetScript("OnClick", function()
+        refresh()
+        panelBox:SetShown(not panelBox:IsShown())
+    end)
+    page:SetScript("OnHide", function() panelBox:Hide() end)
+    page.sound, page.audio, page.done, page.preview = sound, options, done, preview
+    preview:SetScript("OnClick", function()
+        banners.Turn()
+        local other = banners.Faction() == "Alliance" and "Horde" or "Alliance"
+        page:Display("welcome", false, not page.previewing and other or nil)
+    end)
+
+    function page:Display(view, automatic, alternate)
+        panelBox:Hide()
+        self.previewing = alternate
+        local side = alternate or banners.Faction()
+        local ink = banners.Ink(side) or INK
+        title:SetTextColor(unpack(ink))
+        stripe:SetColorTexture(ink[1], ink[2], ink[3], .9)
+        crest:SetShown(side ~= nil)
+        if side then crest:SetTexture("Interface\\Icons\\PVPCurrency-Honor-" .. side) end
+        preview:SetShown(not automatic and view == "welcome" and side ~= nil)
+        preview:SetText(alternate and "My introduction" or (side == "Alliance" and "Horde introduction" or "Alliance introduction"))
         self.view = view
         showChoice()
         local welcome = view == "welcome"
@@ -1052,18 +1136,30 @@ local function createGuidePage(parent)
         self.notesTab:SetShown(not automatic)
         self.welcomeTab:SetEnabled(not welcome)
         self.notesTab:SetEnabled(welcome)
-        title:SetText(welcome and guide.Greeting() or (automatic and guide.releases[#guide.releases].name or "Release notes"))
-        body:SetText(welcome and guide.passage or guide.ReleaseText(automatic))
+        local intro = welcome and banners.Passage(side, alternate)
+        local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
+        if welcome then
+            headingText = alternate and ("Beneath the banners of the " .. alternate) or guide.Greeting()
+            if alternate then intro = intro .. "\n\n" .. banners.Closing(side) end
+        else
+            intro = guide.ReleaseText(automatic)
+            if automatic and side and not banners.Visited() then
+                intro = intro .. "\n\n" .. guide.Greeting() .. "\n\n" .. banners.Passage(side)
+            end
+        end
+        title:SetText(headingText)
+        body:SetText(intro)
+        self.body, self.title = body, title
         local showClosing = not welcome and not automatic
         within:SetShown(welcome or showClosing)
         instructions:SetShown(welcome or showClosing)
         within:SetText(welcome and "Within these pages" or guide.closingTitle)
-        instructions:SetText(welcome and guide.instructions or guide.closing)
+        instructions:SetText(welcome and guide.instructions or banners.Closing(side))
         local height = title:GetStringHeight() + 14 + body:GetStringHeight()
         if welcome or showClosing then height = height + 23 + within:GetStringHeight() + instructions:GetStringHeight() end
         sheet:SetHeight(math.ceil(height) + 4)
         scroll:ClearAllPoints()
-        scroll:SetPoint("TOPLEFT", 46, automatic and -32 or -55)
+        scroll:SetPoint("TOPLEFT", 46, -50)
         scroll:SetPoint("BOTTOMRIGHT", -62, 150)
         scroll:SetVerticalScroll(0)
         hint:SetShown(first)
@@ -1091,6 +1187,7 @@ end
 
 local function createBook()
     local f = CreateFrame("Frame", "PocketArchivistBook", UIParent, "BackdropTemplate")
+    f:Hide()
     book = f
     f:SetSize(WIDTH, HEIGHT)
     f:SetScale(math.min(1, (UIParent:GetWidth() - 24) / WIDTH, (UIParent:GetHeight() - 24) / HEIGHT))
@@ -1146,6 +1243,7 @@ local function createBook()
     f.helpButton:SetPoint("RIGHT", f.notebookButton, "LEFT", -5, 0)
     f.helpButton:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
     f.notebookButton:SetScript("OnClick", function()
+        archive.Banners.Turn()
         if f.notebook and f.notebook:IsShown() then closeNotebook() return end
         f.search:ClearFocus()
         f.copy:Hide()
@@ -1196,7 +1294,7 @@ local function createBook()
         row:Hide()
         f.rows[i] = row
     end
-    indexPager(index, f, function(delta) showPage(f.page + delta) end)
+    indexPager(index, f, function(delta) archive.Banners.Turn() showPage(f.page + delta) end)
 
     f.scroll = CreateFrame("ScrollFrame", "PocketArchivistScroll", right, "UIPanelScrollFrameTemplate")
     f.scroll:SetPoint("TOPLEFT", 21, -16)
@@ -1281,6 +1379,7 @@ local function createBook()
     end)
     f:SetScript("OnHide", function()
         if f.viewingMap or f:IsShown() then return end -- Hiding the game's UI is not a dismissal.
+        archive.Banners.Close()
         if f.mapDialog then f.mapDialog:Hide() end
         if f.shareDialog then f.shareDialog:Hide() end
         leaveGuide()
@@ -1306,11 +1405,13 @@ local function open(kind, query)
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
     leaveGuide()
+    if not window:IsShown() then archive.Banners.Open() end
     window:Show()
     window:Raise()
     window.copy:Hide()
     if window.noteEditor then window.noteEditor:Hide() end
     closeNotebook()
+    archive.Banners.Mark()
     clearTrail()
     setQuery(kind, query)
     if query == "" then
@@ -1342,11 +1443,13 @@ function archive.ShowGuide(view, automatic)
     local page = window.guidePage
     if not page:IsShown() then page.initialLevel = archive.Guide.Level() end
     if page:IsVisible() and page.view ~= view then archive.Guide.Acknowledge(page.view) end
+    if not window:IsShown() then archive.Banners.Open() end
     window:Show()
     window:Raise()
     window.search:ClearFocus()
     window.copy:Hide()
     window.pages:Hide()
+    if page:IsShown() then archive.Banners.Turn() end
     page:Display(view, automatic)
     return true
 end

@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.1 — A Page Between Friends
+Pocket Archivist 0.9.2 — Banners of the Archive
 An in-game field guide for WoW Forever
 
 Install or update
@@ -11,6 +11,12 @@ The Forever release of QuestieDB 1.1.13 was used for testing.
 https://www.curseforge.com/wow/addons/questiedb
 
 Open the book
+
+Help > Introduction lets you read the other faction’s story without
+marking a visit. Your first visit under each banner has its own greeting.
+Use Help > Sound to change book sounds, greetings and optional farewells.
+Sound choices follow your account. Quick visits skip overlapping voices.
+The map keeps its own sounds. No recordings are bundled.
 
 /pa                      Your quest log. Use it again to close the book.
 /pa help                 Reread the welcome for your current character.

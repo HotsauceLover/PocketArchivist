@@ -18,6 +18,7 @@ guide.releases = {
     {version = "0.8.3", name = "A Point of Interest", page = true, text = "In Clear directions, pin or unpin a source directly in the book. A number on the button shows how many recorded locations it marks. Choose Map then View pins to see your selections."},
     {version = "0.9.0", name = "Beyond the Quest Log", page = true, text = "Check item sources by type. In Clear directions, choose Show area beside a source to shade nearby records in teal. Open Map → View map to see them or pick individual pins. Clear removes your archive markings."},
     {version = "0.9.1", name = "A Page Between Friends", page = true, text = "A question beside the road might lead to an evening’s adventure. May these pages help you find your way, and perhaps, on occasion, help another find theirs.\n\nUse Share on an entry to choose a detail or your own note. Pick a destination, then Open in chat. Add a few words of your own before pressing Enter."},
+    {version = "0.9.2", name = "Banners of the Archive", page = true, text = "Each faction has its own introduction. Open Help to read the other banner’s story. Under Sound, choose when the Archivist speaks and whether you hear the book open, close and turn its pages."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -46,6 +47,8 @@ local function settings()
     if type(PocketArchivistGuide) ~= "table" then PocketArchivistGuide = {} end
     return PocketArchivistGuide
 end
+
+guide.Settings = settings
 
 guide.levels = {"A gentle reminder", "A helpful reference", "Clear directions"}
 guide.descriptions = {
@@ -89,6 +92,12 @@ function guide.Greeting()
             local separator = names and names.CHARACTERNAME_SURNAME_SEPARATOR or " "
             name = name .. separator .. surname
         end
+        local race = archive.Banners and archive.Banners.Race()
+        if race then
+            if not first and archive.Banners.Visited() then return "Welcome back, " .. name .. "." end
+            if race[1] == "What do you require" then return race[1] .. ", " .. name .. "?" end
+            return race[1] .. ", " .. name .. "!"
+        end
         return (first and "A book for your travels, %s." or "Welcome back, %s."):format(name)
     end
     return first and "A book for your travels." or "Welcome back."
@@ -114,6 +123,7 @@ end
 
 function guide.Acknowledge(view)
     guide.Level()
+    if archive.Banners then archive.Banners.Mark() end
     local s = settings()
     local seen = releaseIndex(s.seenVersion)
     if ((view == "welcome" and seen == 0) or (view == "updates" and seen > 0)) and seen < #guide.releases then
@@ -142,8 +152,9 @@ local function check()
     local s = settings()
     local seen = releaseIndex(s.seenVersion)
     local latest = #guide.releases
-    if seen < latest then
-        if releaseIndex(s.announcedVersion) < latest then
+    local firstSide = archive.Banners and archive.Banners.NewSide()
+    if seen < latest or firstSide then
+        if seen < latest and releaseIndex(s.announcedVersion) < latest then
             if seen == 0 then
                 archive.Chat("A few pages for the road ahead. Type |cffffdc91/pa|r to open your book.")
             else
@@ -152,10 +163,15 @@ local function check()
             s.announcedVersion = guide.releases[latest].version
         end
         local view = pendingPage(seen)
+        if firstSide and not view then
+            if seen < latest then s.seenVersion = guide.releases[latest].version end
+            view = "welcome"
+        end
         if view then
             if not archive.ShowGuide(view, true) then return end -- The open book will retry when closed.
         else
-            guide.Acknowledge("updates")
+            -- A disabled automatic page is not a visit to the archive.
+            s.seenVersion = guide.releases[latest].version
         end
     end
     finished = true
