@@ -166,6 +166,29 @@ local function refresh()
     if pins.Changed then pins.Changed() end
 end
 
+-- Keep both themes local to the archive. The player's own waypoint is untouched.
+local palettes = {
+    amethyst = {low={.36,.06,.78}, high={.91,.73,1}, shade={.57,.20,.92,.32}, hint={.86,.75,1}},
+    teal = {low={0,.60,.58}, high={.32,1,.92}, shade={0,.79,.74,.32}, hint={.7,.85,1}},
+}
+
+function pins.Color()
+    local key = archive.Guide.Settings().mapColor
+    return palettes[key] and key or "amethyst"
+end
+
+function pins.SetColor(key)
+    if not palettes[key] or key == pins.Color() then return end
+    archive.Guide.Settings().mapColor = key
+    if provider then provider:RefreshAllData() end
+end
+
+local function tint(gem, palette)
+    palette.bottom = palette.bottom or CreateColor(unpack(palette.low))
+    palette.top = palette.top or CreateColor(unpack(palette.high))
+    gem:SetGradient("VERTICAL", palette.bottom, palette.top)
+end
+
 function pins.Clear()
     active, owner = {}, nil
     refresh()
@@ -184,6 +207,10 @@ function pin:CheckMouseButtonPassthrough() end
 function pin:OnLoad()
     -- The default pin layer sits beneath both explored terrain and fog.
     self:UseFrameLevelType("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
+    self.gem = pins.Diamond(self)
+end
+
+function pins.Diamond(self)
     -- Draw the client's waypoint frame independently of the player's waypoint.
     local frame = self:CreateTexture(nil, "BACKGROUND")
     frame:SetAllPoints()
@@ -192,14 +219,30 @@ function pin:OnLoad()
     gem:SetPoint("CENTER")
     gem:SetSize(12, 12)
     gem:SetColorTexture(1, 1, 1, 1)
-    gem:SetGradient("VERTICAL", CreateColor(0, .60, .58), CreateColor(.32, 1, .92))
     -- Move each corner to the midpoint of the next edge.
     gem:SetVertexOffset(UPPER_LEFT_VERTEX, 6, 0)
     gem:SetVertexOffset(UPPER_RIGHT_VERTEX, 0, -6)
     gem:SetVertexOffset(LOWER_RIGHT_VERTEX, -6, 0)
     gem:SetVertexOffset(LOWER_LEFT_VERTEX, 0, 6)
+    return gem
 end
+
+function pins.Sample(parent, key)
+    local palette = palettes[key]
+    local background = parent:CreateTexture(nil, "BACKGROUND", nil, -2)
+    background:SetAllPoints()
+    background:SetColorTexture(.90, .75, .49, 1)
+    local shade = parent:CreateTexture(nil, "BACKGROUND", nil, -1)
+    shade:SetAllPoints()
+    shade:SetColorTexture(unpack(palette.shade))
+    local icon = CreateFrame("Frame", nil, parent)
+    icon:SetSize(30,30)
+    icon:SetPoint("CENTER")
+    tint(pins.Diamond(icon), palette)
+end
+
 function pin:OnAcquired(row)
+    tint(self.gem, palettes[pins.Color()])
     self.row = row
     -- Pooled pins must restore full size when reused for a single location.
     if row.compact then self:SetScalingLimits(1, .42, .72)
@@ -210,7 +253,7 @@ function pin:OnMouseEnter()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(self.row.label, 1, .82, .35, 1, true)
     GameTooltip:AddLine(("%s (%.1f, %.1f)"):format(self.row.area, self.row.x, self.row.y), 1, 1, 1)
-    GameTooltip:AddLine("Pocket Archivist · Shift-click to remove", .7, .85, 1)
+    GameTooltip:AddLine("Pocket Archivist · Shift-click to remove", unpack(palettes[pins.Color()].hint))
     GameTooltip:Show()
 end
 function pin:OnMouseLeave()
@@ -234,7 +277,7 @@ function patch:OnLoad()
     self:EnableMouse(false)
     local fill = self:CreateTexture(nil, "BACKGROUND")
     fill:SetAllPoints()
-    fill:SetColorTexture(0, .79, .74, .32)
+    self.fill = fill
     local mask = self:CreateMaskTexture()
     mask:SetAllPoints()
     mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
@@ -248,6 +291,7 @@ function patch:OnCanvasSizeChanged()
     self:SetPosition(self.row.x / 100, self.row.y / 100)
 end
 function patch:OnAcquired(row)
+    self.fill:SetColorTexture(unpack(palettes[pins.Color()].shade))
     self.row = row
     self:OnCanvasSizeChanged()
 end

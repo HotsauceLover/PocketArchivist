@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.2 — Banners of the Archive
+Pocket Archivist 0.9.3 — Between Two Banners
 An in-game field guide for WoW Forever
 
 Install or update
@@ -59,7 +59,7 @@ passages. No addon is needed to receive the message.
 World map
 
 In Clear directions, use Show area beside a creature or world object to
-shade clusters of three or more nearby records in teal. Hide area removes
+shade clusters of three or more nearby records in your chosen color. Hide area removes
 that selection. Isolated points use diamonds. These estimates show possible
 locations only. Each source samples up to eight points per listed zone.
 Item sources favor your current zone when available, then show an alternative.
@@ -74,9 +74,11 @@ a listed zone without placing a pin. With Clear directions, select Map
 and Pin for one location or Pin all for smaller lists in this entry's
 current source preview or page. Use Next to review a longer list.
 The first selected zone opens. Other pins appear on their own zone maps.
-Close the map to return to your place. Look for a gold diamond with a teal center.
+Close the map to return to your place. Look for a gold diamond with an amethyst center.
+Help > Appearance lets you preview both colors or return to Original teal.
+Your selection applies to pins and search areas across all characters.
 
-Shift-click a teal pin to remove it, or choose Remove in the Map list.
+Shift-click an archive pin to remove it, or choose Remove in the Map list.
 Clear and /pa clearpins affect only Pocket Archivist. Pinning another
 entry replaces these markers. Reloading or logging out clears them.
 The Map button appears only when suitable map data is available.

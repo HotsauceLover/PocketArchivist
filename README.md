@@ -24,11 +24,11 @@ The introduction opens once per account, including when upgrading from 0.4.0. Ch
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
-In **Clear directions**, choose **Show area** for clusters of nearby creature or gathering records. Teal shading estimates likely search areas. **Pin** marks isolated locations. The book samples up to eight points per listed zone. **Map → View map** opens your selections. You can still choose exact points in **Map**. **Pin all** is available for lists of up to 32 locations.
+In **Clear directions**, choose **Show area** for clusters of nearby creature or gathering records. Translucent shading estimates likely search areas. **Pin** marks isolated locations. The book samples up to eight points per listed zone. **Map → View map** opens your selections. You can still choose exact points in **Map**. **Pin all** is available for lists of up to 32 locations.
 
 Item pages summarize sources by type and favor your current zone when available. Coverage depends on QuestieDB. A recorded location does not guarantee an available node or a drop.
 
-Archive pins are gold diamonds with teal centers. **Map** opens a zone at A helpful reference. With Clear directions, choose **Pin** or **Pin all** to mark listed locations on the world map. Shift-click an archive pin to remove it. **Clear** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
+Archive pins are gold diamonds with amethyst centers. **Help → Appearance** previews both map colors. Choose **Original teal** to switch all your characters’ pins and search areas back to teal. **Map** opens a zone at A helpful reference. With Clear directions, choose **Pin** or **Pin all** to mark listed locations on the world map. Shift-click an archive pin to remove it. **Clear** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
 
 Scroll to the end of **Help → Release notes** for the earliest editions and *A Word from the Archivist*.
 

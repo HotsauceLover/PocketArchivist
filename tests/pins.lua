@@ -64,3 +64,28 @@ assert(pins.PlayerArea({[1]={}, [3]={}}) == 3)
 book.level = 2
 assert(#pins.Choices(book) == 1 and not next(block.pinLines))
 print("Cluster threshold, individual outliers, exact samples and current zone passed")
+
+-- The same pooled map objects must accept either color without being recreated.
+local settings = {level=2, voice="off"}
+archive.Guide = {Settings=function() return settings end}
+function CreateColor(...) return {...} end
+local low, high, fill
+local diamond = {gem={SetGradient=function(_,_,a,b) low,high=a,b end},
+    SetScalingLimits=function() end, SetPosition=function() end}
+local patch = {fill={SetColorTexture=function(_,...) fill={...} end}, OnCanvasSizeChanged=function() end}
+local function paint()
+    PocketArchivistMapPinMixin.OnAcquired(diamond, {x=30,y=10})
+    PocketArchivistAreaMixin.OnAcquired(patch, {})
+end
+assert(pins.Color()=="amethyst")
+paint()
+assert(low[3]>low[1] and high[3]==1 and fill[3]>fill[2] and fill[4]==.32)
+pins.SetColor("teal")
+paint()
+assert(settings.mapColor=="teal" and low[1]==0 and high[2]==1 and fill[2]==.79)
+pins.SetColor("unknown")
+assert(pins.Color()=="teal")
+pins.SetColor("amethyst")
+paint()
+assert(fill[3]==.92 and settings.voice=="off" and settings.level==2)
+print("Amethyst default, teal restoration and pooled marker colors passed")

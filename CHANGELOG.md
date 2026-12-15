@@ -1,4 +1,10 @@
-# Pocket Archivist 0.9.2 — Banners of the Archive
+# Pocket Archivist 0.9.3 — Between Two Banners
+
+- Amethyst diamonds with gold borders, lavender tooltip accents and translucent violet search areas appear under both banners.
+- Preview both colors in Help → Appearance. Original teal restores the previous palette across all characters.
+- Changing colors preserves active markings and leaves Blizzard’s waypoints and faction introductions alone.
+
+## Pocket Archivist 0.9.2 — Banners of the Archive
 
 - Welcome players under each faction’s banner with racial flavor and optional native voice greetings.
 - Preview the other faction in Help. Guidance, bookmarks and notes remain intact.

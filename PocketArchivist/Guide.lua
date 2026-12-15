@@ -19,6 +19,7 @@ guide.releases = {
     {version = "0.9.0", name = "Beyond the Quest Log", page = true, text = "Check item sources by type. In Clear directions, choose Show area beside a source to shade nearby records in teal. Open Map → View map to see them or pick individual pins. Clear removes your archive markings."},
     {version = "0.9.1", name = "A Page Between Friends", page = true, text = "A question beside the road might lead to an evening’s adventure. May these pages help you find your way, and perhaps, on occasion, help another find theirs.\n\nUse Share on an entry to choose a detail or your own note. Pick a destination, then Open in chat. Add a few words of your own before pressing Enter."},
     {version = "0.9.2", name = "Banners of the Archive", page = true, text = "Each faction has its own introduction. Open Help to read the other banner’s story. Under Sound, choose when the Archivist speaks and whether you hear the book open, close and turn its pages."},
+    {version = "0.9.3", name = "Between Two Banners", page = true, text = "Two banners fly over Azeroth, yet knowledge knows no allegiance.\nWhere crimson meets sapphire, the Archivist leaves a mark of amethyst.\n\nGold-edged pins and shaded search areas now use amethyst under both banners. Choose Original teal in Help → Appearance to bring back the earlier colors."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
