@@ -55,7 +55,10 @@ jobs:
               if existing.returncode == 0:
                   dest = work/"published"
                   dest.mkdir()
-                  run("gh","release","download",tag,"--pattern",asset.name,"--dir",str(dest))
+                  download = subprocess.run(["gh","release","download",tag,"--pattern",asset.name,"--dir",str(dest)],capture_output=True)
+                  if download.returncode != 0:
+                      run("gh","release","upload",tag,str(asset))
+                      run("gh","release","download",tag,"--pattern",asset.name,"--dir",str(dest))
                   if (dest/asset.name).read_bytes() != asset.read_bytes():
                       raise RuntimeError("Existing release asset differs: "+tag)
               else:
