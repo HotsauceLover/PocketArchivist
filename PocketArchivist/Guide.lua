@@ -21,6 +21,7 @@ guide.releases = {
     {version = "0.9.2", name = "Banners of the Archive", page = true, text = "Each faction has its own introduction. Open Help to read the other banner’s story. Under Sound, choose when the Archivist speaks and whether you hear the book open, close and turn its pages."},
     {version = "0.9.3", name = "Between Two Banners", page = true, text = "Two banners fly over Azeroth, yet knowledge knows no allegiance.\nWhere crimson meets sapphire, the Archivist leaves a mark of amethyst.\n\nGold-edged pins and shaded search areas now use amethyst under both banners. Choose Original teal in Help → Appearance to bring back the earlier colors."},
     {version = "0.9.4", name = "Fields of Plenty", page = true, text = "A pressed leaf marks the page. In the margin, a gatherer has drawn a little map.\n\nChoose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same."},
+    {version = "0.9.5", name = "An Atlas Unfurled", page = true, text = "The Archivist unfolds a map. A second sheet slips out, then a third.\n\nIn Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

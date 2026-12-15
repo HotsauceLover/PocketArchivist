@@ -26,6 +26,8 @@ Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in
 
 Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same.
 
+In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings.
+
 In **Clear directions**, choose **Show area** for clusters of nearby creature or gathering records. Translucent shading estimates likely search areas. **Pin** marks isolated locations. The book samples up to eight points per listed zone. **Map → View map** opens your selections. You can still choose exact points in **Map**. **Pin all** is available for lists of up to 32 locations.
 
 Item pages summarize sources by type and favor your current zone when available. Coverage depends on QuestieDB. A recorded location does not guarantee an available node or a drop.

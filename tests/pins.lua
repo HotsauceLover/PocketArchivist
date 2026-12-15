@@ -124,3 +124,39 @@ assert(#single==1 and not single.hasArea and single[1].x==20)
 C_Map.GetBestMapForUnit = function() return nil end
 assert(index:Sort()[1].map==1426 and not choices[2].current)
 print("Farming eligibility, incremental search, zone order, patches and isolated sources passed")
+
+local objects, gathering = pins.FarmChoices(index, 2)
+local creatures, drops = pins.FarmChoices(index, 3)
+local _, all = pins.FarmChoices(index, 1)
+assert(#objects==2 and #gathering==2 and #creatures==1 and #drops==1 and #all==3)
+local calls, visible = 0, {}
+local sample = pins.FarmRows
+pins.FarmRows = function(source) calls=calls+1 return sample(source) end
+MapCanvasDataProviderMixin = {}
+PocketArchivistMapPinMixin.SetPosition = function() end
+local provider
+WorldMapFrame = {
+    map=1426, IsShown=function() return true end,
+    GetMapID=function(self) return self.map end,
+    AddDataProvider=function(self,p)
+        provider=p
+        p.GetMap=function() return self end
+    end,
+    AcquirePin=function(self,_,row) assert(row.map==self.map) visible[row.key]=row end,
+    RemoveAllPinsByTemplate=function() visible={} end
+}
+book.kind="Item"
+pins.FarmToggle(book,all)
+assert(calls==1 and next(visible) and pins.FarmPinned(book,all))
+provider:RefreshAllData()
+assert(calls==1)
+WorldMapFrame.map=1432
+provider:RefreshAllData()
+assert(calls==3)
+pins.FarmToggle(book,drops)
+assert(pins.FarmPinned(book,gathering) and not pins.FarmPinned(book,all))
+pins.FarmToggle(book,objects[1].sources)
+assert(not pins.FarmPinned(book,gathering) and pins.FarmPinned(book,objects[2].sources))
+pins.Clear()
+assert(not pins.Any() and not next(visible))
+print("Filtered scopes, current-map-only sampling, cache and bulk removal passed")

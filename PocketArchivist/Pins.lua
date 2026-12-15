@@ -193,7 +193,9 @@ function pins.FarmIndex(sources)
                                     end
                                     name = name or entity.name(id) or (kind.entity .. " #" .. id)
                                     local list = entry.sources
-                                    list[#list+1] = {zone=zone, x=x, y=y, spawns=coords,
+                                    list[#list+1] = {zone=zone, map=info.map,
+                                        category=kind.entity == "Object" and 2 or 3,
+                                        sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
                                         label=name, detail=kind.entity == "Object" and "World object" or "Creature drop",
                                         habitat=kind.field .. ":" .. id}
                                     break
@@ -229,7 +231,51 @@ function pins.FarmRows(source)
     return block.pinLines[1] or {}
 end
 
-function pins.Any() return next(active) ~= nil end
+-- The selection is session-only. Keep references to QuestieDB records and
+-- build markers for just the displayed zone, even with all zones selected.
+local selected, hidden, rendered = {}, {}, {}
+local renderedMap, lastMap
+local function reset(entry)
+    active, owner, lastKey, lastMap = {}, entry, nil, nil
+    selected, hidden, rendered, renderedMap = {}, {}, {}, nil
+end
+
+function pins.FarmChoices(index, filter)
+    local zones, all = {}, {}
+    for _, zone in ipairs(index:Sort()) do
+        local sources = {}
+        for _, source in ipairs(zone.sources) do
+            if filter == 1 or source.category == filter then
+                sources[#sources+1] = source
+                all[#all+1] = source
+            end
+        end
+        if #sources > 0 then
+            zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current, sources=sources}
+        end
+    end
+    return zones, all
+end
+
+local function farmMarkers(id)
+    if id == renderedMap then return rendered end
+    renderedMap, rendered = id, {}
+    for _, source in pairs(selected[id] or {}) do
+        for _, row in ipairs(pins.FarmRows(source)) do
+            if not hidden[row.key] then
+                local old = rendered[row.key]
+                if not old then
+                    rendered[row.key] = row
+                elseif not old.label:find(row.label, 1, true) then
+                    old.label = old.label .. " / " .. row.label
+                end
+            end
+        end
+    end
+    return rendered
+end
+
+function pins.Any() return next(active) ~= nil or next(selected) ~= nil end
 function pins.Has(entry, row) return entry == owner and active[row.key] ~= nil end
 
 local function refresh()
@@ -261,11 +307,15 @@ local function tint(gem, palette)
 end
 
 function pins.Clear()
-    active, owner = {}, nil
+    reset(nil)
     refresh()
 end
 
 function pins.Remove(row)
+    if rendered[row.key] then
+        hidden[row.key] = row.map
+        rendered[row.key] = nil
+    end
     active[row.key] = nil
     refresh()
 end
@@ -381,6 +431,9 @@ local function attach(map)
         local canvas = self:GetMap()
         if not canvas:IsShown() then return end
         local id = canvas:GetMapID()
+        for key, row in pairs(farmMarkers(id)) do
+            if not active[key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
+        end
         for _, row in pairs(active) do
             if row.map == id then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
@@ -391,6 +444,43 @@ end
 
 local function entryKey(book)
     return book.kind .. ":" .. book.selected
+end
+
+function pins.FarmPinned(book, sources)
+    if owner ~= entryKey(book) or #sources == 0 then return false end
+    for _, s in ipairs(sources) do
+        if not (selected[s.map] and selected[s.map][s.sourceKey]) then return false end
+    end
+    return true
+end
+
+function pins.FarmToggle(book, sources, ensure)
+    if #sources == 0 then return end
+    if not WorldMapFrame or not attach(WorldMapFrame) then
+        archive.Chat("Map pins are unavailable on this client.")
+        return
+    end
+    local entry = entryKey(book)
+    if owner ~= entry then reset(entry) end
+    local remove = not ensure and pins.FarmPinned(book, sources)
+    for _, s in ipairs(sources) do
+        local group = selected[s.map] or {}
+        if remove then
+            group[s.sourceKey] = nil
+        else
+            group[s.sourceKey] = s
+        end
+        selected[s.map] = next(group) and group or nil
+    end
+    if not remove then
+        lastKey, lastMap = nil, sources[1].map
+        -- An explicit new selection restores individually dismissed pins there.
+        local touched = {}
+        for _, s in ipairs(sources) do touched[s.map] = true end
+        for key, map in pairs(hidden) do if touched[map] then hidden[key] = nil end end
+    end
+    renderedMap, rendered = nil, {}
+    refresh()
 end
 
 function pins.AllPinned(book, rows)
@@ -406,7 +496,7 @@ local function place(book, rows)
         return
     end
     local entry = entryKey(book)
-    if owner ~= entry then active, owner = {}, entry end
+    if owner ~= entry then reset(entry) end
     lastKey = rows[1].key
     for _, row in ipairs(rows) do active[row.key] = row end
     refresh()
@@ -424,11 +514,13 @@ end
 function pins.FirstActive(book)
     if owner == entryKey(book) then
         if active[lastKey] then return active[lastKey] end
+        if lastMap and selected[lastMap] then return {map=lastMap} end
         for _, row in pairs(active) do return row end
+        if next(selected) then return {map=next(selected)} end
     end
 end
 
-function pins.Open(book, rows)
+function pins.Open(book, rows, farmSource)
     if InCombatLockdown() then archive.Chat("Open the map after combat.") return end
     local first = rows[1]
     if not first or not OpenWorldMap then return end
@@ -438,7 +530,8 @@ function pins.Open(book, rows)
         archive.Chat("This map is unavailable.")
         return
     end
-    if first.x then place(book, rows) end
+    if farmSource then pins.FarmToggle(book, {farmSource}, true)
+    elseif first.x then place(book, rows) end
     if not book.mapHooked then
         map:HookScript("OnHide", function()
             if book.viewingMap then

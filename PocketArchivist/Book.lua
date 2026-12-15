@@ -416,10 +416,16 @@ local function createMapDialog(parent)
         row.name:SetMaxLines(1)
         row.area = font(box, "GameFontHighlightSmall", GOLD)
         row.area:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row.pin = button(box, "", 100)
+        row.pin:SetPoint("RIGHT", row, "LEFT", -6, 0)
+        row.pin:SetScript("OnClick", function()
+            pins.FarmToggle(parent, dialog.zone and {row.data} or row.data.sources)
+            dialog:Display(dialog.number)
+        end)
         row:SetScript("OnClick", function()
             if dialog.farm then
                 if dialog.zone then
-                    pins.Open(parent, pins.FarmRows(row.data))
+                    pins.Open(parent, {{map=row.data.map}}, row.data)
                 else
                     dialog.zonePage, dialog.zone = dialog.number, row.data
                     dialog.choices = row.data.sources
@@ -455,24 +461,64 @@ local function createMapDialog(parent)
     dialog.clear:SetPoint("BOTTOMRIGHT", -20, 20)
     dialog.clear:SetScript("OnClick", function()
         pins.Clear()
-        dialog.clear:Disable()
+        dialog:Display(dialog.number)
     end)
     dialog.zones = button(box, "All zones", 98)
     dialog.zones:SetPoint("RIGHT", dialog.clear, "LEFT", -5, 0)
     dialog.zones:SetScript("OnClick", function()
         dialog.zone = nil
-        dialog.choices = dialog.farm:Sort()
+        dialog.choices = dialog.list
         dialog:Display(dialog.zonePage)
     end)
+    dialog.filters = {}
+    for i, label in ipairs({"All Sources", "Gathering", "Creatures"}) do
+        local control = button(box, label, 112)
+        control:SetPoint("TOPLEFT", 20 + (i-1)*117, -72)
+        control:SetScript("OnClick", function() dialog:Filter(i) end)
+        dialog.filters[i] = control
+    end
+    dialog.showFarm = button(box, "View map", 105)
+    dialog.showFarm:SetPoint("TOPRIGHT", -20, -72)
+    dialog.showFarm:SetScript("OnClick", function()
+        local first = pins.FirstActive(parent)
+        if dialog.zone then first = {map=dialog.zone.map} end
+        if first then pins.Open(parent, {{map=first.map}}) end
+    end)
+    dialog.bulk = button(box, "", 148)
+    dialog.bulk:SetPoint("RIGHT", dialog.zones, "LEFT", -5, 0)
+    dialog.bulk:SetScript("OnClick", function()
+        pins.FarmToggle(parent, dialog.zone and dialog.zone.sources or dialog.filtered)
+        dialog:Display(dialog.number)
+    end)
+    function dialog:Filter(filter)
+        self.filter, self.farm.filter = filter, filter
+        self.list, self.filtered = pins.FarmChoices(self.farm, filter)
+        local previous = self.zone
+        local target = previous and previous.map
+        self.zone, self.choices = nil, self.list
+        for i, zone in ipairs(self.list) do
+            if zone.map == target then
+                self.zone, self.zonePage, self.choices = zone, math.ceil(i/5), zone.sources
+                break
+            end
+        end
+        -- A filter with no matches here must never widen Pin All to the world.
+        if previous and not self.zone then
+            self.zone = {map=target, label=previous.label, sources={}}
+            self.zonePage, self.choices = 1, self.zone.sources
+        end
+        self:Display(1)
+    end
     function dialog:Farm(index)
+        self.filter = index.filter or 1
+        self.filtered, self.list = {}, {}
         self.farm, self.zone, self.choices = index, nil, {}
         self:Display(1)
         local function scan()
             index:Scan(40)
             if index.done then
                 self:SetScript("OnUpdate", nil)
-                self.choices = index:Sort()
-                self:Display(1)
+                self:Filter(self.filter)
             end
         end
         self:SetScript("OnUpdate", scan)
@@ -481,6 +527,7 @@ local function createMapDialog(parent)
     dialog:SetScript("OnHide", function(self)
         self:SetScript("OnUpdate", nil)
         self.farm, self.zone, self.choices = nil, nil, {}
+        self.filtered, self.list = nil, nil
         for _, row in ipairs(self.rows) do row.data = nil end
     end)
     function dialog:Display(number)
@@ -489,13 +536,32 @@ local function createMapDialog(parent)
         local exact = not self.farm and parent.level == 3
         title:SetText(parent.entryTitle)
         hint:SetText(exact and "Select a point below or view your current markings." or "Open a zone without placing a pin.")
-        self.clear:SetShown(self.farm ~= nil)
+        local farming = self.farm ~= nil
+        box:SetSize(farming and 600 or 500, farming and 394 or 352)
+        for i, control in ipairs(self.filters) do
+            control:SetShown(farming)
+            control:SetEnabled(farming and self.farm.done and self.filter ~= i)
+        end
+        self.showFarm:SetShown(farming)
+        self.showFarm:SetEnabled(farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil))
+        self.bulk:SetShown(farming)
+        if farming then
+            local scope = self.zone and self.zone.sources or self.filtered
+            self.bulk:SetEnabled(#scope > 0)
+            local verb = pins.FarmPinned(parent, scope) and "Unpin All" or "Pin All"
+            self.bulk:SetText(self.zone and verb or verb .. " Zones")
+        end
+        self.clear:SetShown(farming)
         self.clear:SetEnabled(pins.Any())
         self.zones:SetShown(self.zone ~= nil)
         if self.farm then
             title:SetText("Farming · " .. parent.entryTitle)
-            hint:SetText(self.zone and (self.zone.label .. " · Choose a source to mark on the map.")
-                or (self.farm.done and "Choose a zone. Locations are estimates from recorded spawns." or "Looking up farming locations…"))
+            hint:SetText(self.zone and (self.zone.label .. " · Pin All includes every filtered page in this zone.")
+                or (self.farm.done and "Choose a zone. Pin All Zones uses the selected filter." or "Looking up farming locations…"))
+        end
+        if farming and self.farm.done and #self.choices == 0 then
+            hint:SetText(self.zone and (self.zone.label .. " · No matches here. Try All zones.")
+                or "No mapped sources match this filter. Choose another source type.")
         end
         local n = #self.choices
         local pages = math.ceil(n / 5)
@@ -511,6 +577,11 @@ local function createMapDialog(parent)
         for i, row in ipairs(self.rows) do
             local data = self.choices[(number - 1) * 5 + i]
             row.data = data
+            row:ClearAllPoints()
+            row:SetPoint("TOPRIGHT", -20, -(farming and 125 or 83) - (i-1)*43)
+            row.name:ClearAllPoints()
+            row.name:SetPoint("TOPLEFT", 20, -(farming and 120 or 78) - (i-1)*43)
+            row.pin:SetShown(farming and data ~= nil)
             row:SetShown(data ~= nil)
             row.name:SetShown(data ~= nil)
             row.area:SetShown(data ~= nil and (exact or self.farm ~= nil))
@@ -518,6 +589,8 @@ local function createMapDialog(parent)
                 row.name:SetText(data.label)
                 row:SetText(exact and (pins.Has(self.entry, data) and "Remove" or "Pin") or "Open")
                 if self.farm then
+                    local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
+                    row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText(self.zone and "Show map" or "Sources")
                     row.area:SetText(data.detail or ((data.current and "Current zone · " or "") ..
                         #data.sources .. (#data.sources == 1 and " source" or " sources")))

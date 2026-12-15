@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.4 — Fields of Plenty
+Pocket Archivist 0.9.5 — An Atlas Unfurled
 An in-game field guide for WoW Forever
 
 Install or update
@@ -59,6 +59,8 @@ passages. No addon is needed to receive the message.
 World map
 
 Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same.
+
+In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings. Selections last until you reload, log out, clear them or mark another entry. Only the displayed map generates farming markers.
 
 In Clear directions, use Show area beside a creature or world object to
 shade clusters of three or more nearby records in your chosen color. Hide area removes

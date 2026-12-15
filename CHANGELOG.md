@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.4 — Fields of Plenty
+# Pocket Archivist 0.9.5 — An Atlas Unfurled
+
+In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings. Markers are generated only for the map being viewed.
+
+## Pocket Archivist 0.9.4 — Fields of Plenty
 
 Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same. Farming appears for mapped world objects and creature drops at all three guidance levels.
 
