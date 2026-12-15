@@ -1,4 +1,8 @@
-# Pocket Archivist 0.9.8 — In the Margins
+# Pocket Archivist 0.9.9 — The Final Proof
+
+Handle unavailable or incompatible QuestieDB connections without propagating a library error. Closing the book cancels pending farming scans. Add connection tests and include cloth and path tests in CI. See AUDIT.md for offline coverage and remaining in-game checks.
+
+## Pocket Archivist 0.9.8 — In the Margins
 
 Help → Sources credits QuestieDB and Wowhead, explains the limits of farming suggestions and offers copyable links. This update adds a chat notice without a new splash page.
 

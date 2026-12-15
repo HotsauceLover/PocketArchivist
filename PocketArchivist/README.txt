@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.8 — In the Margins
+Pocket Archivist 0.9.9 — The Final Proof
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.

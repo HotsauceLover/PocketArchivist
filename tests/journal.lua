@@ -17,6 +17,11 @@ local db = {
     },
     Item = {npcDrops = function() return {5755, 5755} end, vendors = function() return {} end}
 }
+-- Supply the entity contract checked by Archive.Connect.
+for _,kind in ipairs({"Quest","Item","Npc","Object"}) do
+    db[kind]=db[kind] or {}
+    db[kind].Exists=db[kind].Exists or function() return true end
+end
 function GetLibQuestieDB() return db end
 local ids, held, ready = {1486, 1487}, 6, false
 C_QuestLog = {

@@ -1659,6 +1659,7 @@ local function createBook()
         if f.noteEditor then f.noteEditor:Hide() end
         closeNotebook()
         f:SetScript("OnUpdate", nil)
+        f.pages:SetScript("OnUpdate", nil)
         clearTrail()
         f.query = nil
         archive.Guide.CheckWhenReady()

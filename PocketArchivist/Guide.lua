@@ -25,6 +25,7 @@ guide.releases = {
     {version = "0.9.6", name = "The Beaten Path", page = true, text = "Many have walked these roads before. The journey remains your own.\n\nOpen Farming on an ore or herb, choose a zone, then select Suggested Path and View map. An amethyst line connects groups of recorded gathering sites where enough are known. Hide Path leaves your pins in place."},
     {version = "0.9.7", name = "A Common Thread", page = true, text = "A scrap of linen marks a well-worn page.\n\nLook up cloth, open Farming and choose a zone. Select Suggested Areas and View map to see where creatures gather. Hide Areas keeps your pins. Classic drop reports are marked because drops may differ in Forever."},
     {version = "0.9.8", name = "In the Margins", text = "Visit Help → Sources to meet the contributors behind the Archive, learn how farming suggestions are drawn and copy links to their projects."},
+    {version = "0.9.9", name = "The Final Proof", text = "Improved handling of unavailable QuestieDB contracts. Closing the Archive now cancels any remaining farming search."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

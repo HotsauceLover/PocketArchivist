@@ -4,8 +4,16 @@ local lower = strlower or string.lower
 
 function archive.Connect()
     if db then return db end
-    if GetLibQuestieDB then
-        db = GetLibQuestieDB(6, addonName)
+    if type(GetLibQuestieDB) == "function" then
+        local ok, candidate = pcall(GetLibQuestieDB, 6, addonName)
+        if ok and type(candidate) == "table" then
+            for _, kind in ipairs({"Quest", "Item", "Npc", "Object"}) do
+                if type(candidate[kind]) ~= "table" or type(candidate[kind].Exists) ~= "function" then
+                    return
+                end
+            end
+            db = candidate
+        end
     end
     return db
 end
