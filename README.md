@@ -38,6 +38,17 @@ Starting a new search or closing the book clears this trail.
 
 **Notebook** reopens the last eight entries you looked up on this character. Use **Bookmark** to keep a page or **Add note** to write a short reminder on a quest, item, or NPC. Bookmarks and notes are available to your other characters. The **Notes** tab also lists entries you wrote on without bookmarking them.
 
+## What guides the Archive
+
+A question in General Chat can be the start of an evening’s adventure. Even when the answer is a click away, there’s still a reason to ask a passing stranger.
+
+- **Discovery** — Leave room to find the trail yourself.
+- **Agency** — Choose how much help you want, one question at a time.
+- **Individuality** — Keep your own account of the places you’ve been and what you’ve learned.
+- **Fellowship** — Make it easy to lend another adventurer a hand, in your own words.
+
+These principles guide [how we review new features](CONTRIBUTING.md).
+
 ## License
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under the GNU General Public License, version 3 (GPL-3.0-only). [Full license](LICENSE)
