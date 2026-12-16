@@ -1,5 +1,8 @@
 # Designing for Pocket Archivist
 
+Run the [developer Test Bench](testbench/README.md) before changing the
+addon. GitHub Actions runs the same offline checks on each update.
+
 Use these four questions when proposing or reviewing a change. They apply to every volume and release.
 
 | Principle | Review question |

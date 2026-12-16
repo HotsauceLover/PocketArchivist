@@ -1,0 +1,75 @@
+-- Real Archive search/entry logic with deliberately small fake QuestieDB tables.
+local archive={}
+local function nothing() end
+local function list() return {} end
+local function number(n) return function() return n end end
+local function catalog(names)
+    local ids={}
+    for id in pairs(names) do ids[#ids+1]=id end
+    return {
+        Exists=function(id) return names[id]~=nil end,
+        GetAllIds=function() return ids end,
+        name=function(id) return names[id] end,
+        zoneID=number(1), spawns=function() return {[1]={{12,34}}} end
+    }
+end
+local names={[1]="Copper Ore",[2]="Copper Bar",[3]="Crate of Copper"}
+for i=4,1000 do names[i]="Other material "..i end
+local db={Item=catalog(names),Quest=catalog({[11]="A parcel"}),
+          Npc=catalog({[21]="Scout",[22]="Merchant"}),Object=catalog({}),
+          Support={Get=nothing}}
+local i,q,n=db.Item,db.Quest,db.Npc
+i.requiredLevel=number(0)
+i.objectDrops=list
+i.npcDrops=function() return {21} end
+i.vendors=function() return {22} end
+i.itemDrops=list
+i.questRewards=list
+i.startQuest=nothing
+i.relatedQuests=function() return {11} end
+q.questLevel=number(20)
+q.zoneOrSort=number(1)
+q.objectivesText=function() return {"Find a parcel."} end
+q.objectives=list
+q.startedBy=function() return {{21}} end
+q.finishedBy=function() return {{22}} end
+q.triggerEnd=nothing
+q.extraObjectives=list
+n.minLevel=number(20)
+n.maxLevel=number(22)
+n.subName=function() return "Merchant" end
+n.questStarts=function() return {11} end
+n.questEnds=list
+function GetLibQuestieDB() return db end
+assert(loadfile("PocketArchivist/Archive.lua"))("PocketArchivist",archive)
+assert(archive.Connect()==db)
+archive.ActiveLinks=list
+local function search(text, kind)
+    local step=archive.NewSearch(text,kind)
+    for count=1,10 do
+        local matches=step()
+        if matches then return matches,count end
+    end
+    error("Catalog scan never finished")
+end
+local matches,ticks=search("  COPPER  ","Item")
+assert(#matches==3 and ticks==5 and matches[1].id==2 and matches[3].id==3)
+assert(search("copper ore","Item")[1].id==1)
+assert(search("#1","Item")[1].id==1)
+assert(#search("#9999","Item")==0 and #search("","Item")==0)
+assert(search("scout","Npc")[1].id==21 and search("parcel","Quest")[1].id==11)
+local item=archive.ReadEntry("Item",1)
+assert(item.title=="Copper Ore" and item.farmSources.count==2)
+assert(item.url:match("/forever/item=1$"))
+assert(item.blocks[2].body:find("Sold by",1,true))
+local npc=archive.ReadEntry("Npc",21)
+assert(npc.title=="Scout" and npc.url:match("/forever/npc=21$"))
+assert(npc.blocks[2].points[1].x==12)
+local quest=archive.ReadEntry("Quest",11)
+assert(quest.title=="A parcel" and quest.blocks[1].body=="Find a parcel.")
+assert(quest.url:match("/forever/quest=11$"))
+for _,kind in ipairs({"Item","Npc","Quest"}) do
+    local missing=archive.ReadEntry(kind,9999,"Saved title")
+    assert(missing.title=="Saved title" and missing.blocks[1].body:find("no field entry"))
+end
+print("1,000-record incremental search, ranking, typed IDs, entry details and unknown records passed")
