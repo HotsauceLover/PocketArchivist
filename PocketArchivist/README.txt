@@ -1,4 +1,4 @@
-Pocket Archivist 0.9.9 — The Final Proof
+Pocket Archivist 1.0.0 — The First Edition
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.

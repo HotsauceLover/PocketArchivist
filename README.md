@@ -1,5 +1,7 @@
 # Pocket Archivist
 
+**v1.0.0 — The First Edition** · WoW Forever · Requires QuestieDB
+
 An in-game parchment field guide for WoW Forever. Search a quest, item or NPC for a landmark, drop source or turn-in. The book reads the installed QuestieDB database and your character's quest log. Handwritten directions cover selected quests.
 
 **Help → Sources** explains how Pocket Archivist uses QuestieDB and Wowhead. Copy a website address there to visit the projects or report a data issue.
@@ -22,11 +24,11 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 
 Choose the hover shortcut under **Options → Keybindings → Pocket Archivist**. The add-on assigns no default key. [Player guide](PocketArchivist/README.txt)
 
-The introduction opens once per account, including when upgrading from 0.4.0. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
+Your first visit with each faction has its own welcome. Your guidance settings follow you across characters. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
-Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same.
+Choose **Farming** beside Share on an item page. Your current zone comes first when available. Farming keeps your usual guidance preference.
 
 In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings.
 

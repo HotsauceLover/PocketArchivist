@@ -1,0 +1,25 @@
+*For the names half-remembered, the paths long forgotten and the discoveries worth keeping, there is a little room left in the Archive.*
+
+Pocket Archivist is a field guide for **WoW Forever**. Type `/pa` to open your current quests, or look up a quest, item or NPC by name or ID.
+
+### How much of a hint would you like?
+
+Choose **A gentle reminder**, **A helpful reference** or **Clear directions**. If you need another clue, use **I'm stuck** or **More detail** on that page. Your usual preference carries over to your next search.
+
+### Looking for materials?
+
+Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse sources by zone. Mark individual locations, draw a suggested gathering path for ore or herbs, or shade areas where cloth-dropping creatures have been recorded. Clear your markings whenever you like.
+
+Suggestions depend on available records. A path can cross rough terrain. Live nodes and drops vary. Where Forever drop records are missing, cloth suggestions may use historical Classic reports with Forever creature locations.
+
+### A page between friends
+
+Bookmark an entry or write a personal note. Notes and bookmarks follow you across characters, while each character keeps their own recent history. **Share** lets you choose a detail, prepare a whisper or chat message and edit it before sending. The other player can read it in ordinary chat.
+
+### Getting started
+
+Install **Pocket Archivist** and the **Forever** version of [QuestieDB](https://www.curseforge.com/wow/addons/questiedb). Open the book with `/pa`, revisit preferences with `/pa help`, and clear your map markings with `/pa clearpins`.
+
+Thanks to the QuestieDB maintainers, Wowhead contributors and the players who share their discoveries. **Help → Sources** explains where the information comes from. The interface is in English.
+
+[Report a problem](https://github.com/HotsauceLover/PocketArchivist/issues) with your addon versions and the relevant quest, item or NPC ID.

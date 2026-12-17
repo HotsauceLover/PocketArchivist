@@ -5,17 +5,38 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested edition from main or the selected version tag
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    outputs:
+      tag: ${{ steps.edition.outputs.tag }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Identify the edition
+        id: edition
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          tag="v$(sed -n 's/^## Version: //p' PocketArchivist/PocketArchivist.toc)"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "$tag" ]] || exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && ( "$GITHUB_REF_TYPE" == tag || "$MESSAGE" == "Release $tag" ) ]] ||
+             [[ "$PUBLISH" == true && ( "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF_TYPE" == tag ) ]]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install Lua 5.1
         run: |
           sudo apt-get update -qq
@@ -44,13 +65,15 @@ jobs:
           compression-level: 0
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: needs.build.outputs.tag != ''
+    env:
+      RELEASE_TAG: ${{ needs.build.outputs.tag }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency:
-      group: pocket-archivist-release-${{ github.ref }}
+      group: pocket-archivist-release-${{ needs.build.outputs.tag }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +87,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            target=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+            [[ "$target" == "$GITHUB_SHA" ]] || { echo "This tag belongs to a different commit."; exit 1; }
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          fi
+          sed '/^## Pocket Archivist /,$d' CHANGELOG.md > "$RUNNER_TEMP/edition.md"
           zip="dist/PocketArchivist-${tag#v}.zip"
           name=$(basename "$zip")
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -79,7 +109,7 @@ jobs:
             flags=()
             if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
             gh release create "$tag" "$zip" --verify-tag --title "$(sed -n '1s/^# Pocket Archivist /v/p' CHANGELOG.md)" \
-              --notes-file CHANGELOG.md "${flags[@]}"
+              --notes-file "$RUNNER_TEMP/edition.md" "${flags[@]}"
           fi
       - name: Upload the same ZIP to CurseForge
         if: vars.CURSEFORGE_PROJECT_ID != ''
@@ -87,4 +117,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-        run: bash scripts/curseforge.sh "$GITHUB_REF_NAME" "dist/PocketArchivist-${GITHUB_REF_NAME#v}.zip"
+        run: bash scripts/curseforge.sh "$RELEASE_TAG" "dist/PocketArchivist-${RELEASE_TAG#v}.zip"

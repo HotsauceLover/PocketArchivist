@@ -1,4 +1,15 @@
-# Pocket Archivist 0.9.9 — The Final Proof
+# Pocket Archivist 1.0.0 — The First Edition
+
+A pocket field guide for WoW Forever. Install the Forever build of QuestieDB alongside Pocket Archivist and type `/pa` to open your book.
+
+- Search quests, items and NPCs. Start with a gentle reminder, a helpful reference or clear directions.
+- Bookmark discoveries, write notes and prepare a whisper for another player.
+- Explore recorded sources with map pins, suggested ore and herb paths, and cloth farming areas.
+- Returning readers get a First Edition entry in Help → Release notes. Existing guidance, notebook and update preferences carry forward.
+
+Farming suggestions use recorded locations. Terrain, live spawns and actual drops may differ. See Help → Sources for details.
+
+## Pocket Archivist 0.9.9 — The Final Proof
 
 Handle unavailable or incompatible QuestieDB connections without propagating a library error. Closing the book cancels pending farming scans. Add connection tests and include cloth and path tests in CI. See AUDIT.md for offline coverage and remaining in-game checks.
 
