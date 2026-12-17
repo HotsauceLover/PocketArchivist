@@ -29,26 +29,69 @@ local function rankedBefore(a, b)
     return a.id < b.id
 end
 
+local equipmentSlots = {
+    head = {HEAD = true},
+    neck = {NECK = true},
+    shoulder = {SHOULDER = true},
+    back = {CLOAK = true},
+    chest = {CHEST = true, ROBE = true},
+    wrist = {WRIST = true},
+    hands = {HAND = true},
+    waist = {WAIST = true},
+    legs = {LEGS = true},
+    feet = {FEET = true},
+    ring = {FINGER = true},
+    trinket = {TRINKET = true},
+    weapon = {WEAPON = true, WEAPONMAINHAND = true, WEAPONOFFHAND = true, ["2HWEAPON"] = true},
+    offhand = {SHIELD = true, HOLDABLE = true, WEAPONOFFHAND = true},
+    ranged = {RANGED = true, RANGEDRIGHT = true, THROWN = true, RELIC = true},
+}
+local slotAliases = {cloak = "back", shoulders = "shoulder", gloves = "hands",
+    belt = "waist", boots = "feet", rings = "ring", trinkets = "trinket"}
+
 -- Each open search owns its cursor. Replacing it on a keystroke cancels the old scan.
 -- QuestieDB owns the full ID list and the name cache. Keep only actual matches here.
 function archive.NewSearch(text, kind)
     local catalog = db[kind or "Quest"]
     local query = lower(archive.Trim(text))
-    local cap
-    if kind == "Item" and query:sub(1, 6) == "level:" then
-        local number, name = query:match("^level:(%d+)%s+(.+)$")
-        number = number or query:match("^level:(%d+)$")
-        cap = tonumber(number)
-        if not cap or cap < 1 or cap > 999 then
-            return nil, nil, "Use level:19 followed by an optional item name."
+    local cap, slot
+    if kind == "Item" then
+        -- Filters may be in either order. The remaining text is the name or ID.
+        while true do
+            local filter, value, rest = query:match("^(%a+):(%S*)%s*(.*)$")
+            if filter == "level" then
+                local number = tonumber(value:match("^%d+$") or "")
+                if cap or not number or number < 1 or number > 999 then
+                    return nil, nil, "Use one level filter, such as level:19."
+                end
+                cap = number
+            elseif filter == "slot" then
+                local name = slotAliases[value] or value
+                if slot or not equipmentSlots[name] then
+                    return nil, nil, "Use one equipment slot. See /pa help."
+                end
+                slot = name
+            else
+                break
+            end
+            query = rest
         end
-        query = name or ""
+    end
+    local instantItemInfo = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+    if slot and not instantItemInfo then
+        return nil, nil, "Equipment slot information is unavailable."
+    end
+    local function matchesSlot(id)
+        if not slot then return true end
+        local _, _, _, equipLocation = instantItemInfo(id)
+        local key = equipLocation and equipLocation:match("^INVTYPE_(.+)$")
+        return key and equipmentSlots[slot][key]
     end
     local numericID = tonumber(query:match("^#?(%d+)$"))
     local ids
     if numericID then
         ids = catalog.Exists(numericID) and {numericID} or {}
-    elseif query ~= "" or cap then
+    elseif query ~= "" or cap or slot then
         ids = catalog.GetAllIds()
     else
         ids = {}
@@ -72,7 +115,9 @@ function archive.NewSearch(text, kind)
                         local class = catalog.class and catalog.class(id)
                         if class == 2 or class == 4 then requiredLevel = catalog.requiredLevel(id) end
                     end
-                    if not cap or (type(requiredLevel) == "number" and requiredLevel >= 0 and requiredLevel <= cap) then
+                    local withinCap = not cap or (type(requiredLevel) == "number"
+                        and requiredLevel >= 0 and requiredLevel <= cap)
+                    if withinCap and matchesSlot(id) then
                         matches[#matches + 1] = {id = id, title = title, key = key, rank = rank,
                             requiredLevel = requiredLevel}
                     end
@@ -86,7 +131,7 @@ function archive.NewSearch(text, kind)
             return matches
         end
     end
-    return scan, cap
+    return scan, cap, nil, slot
 end
 
 

@@ -85,3 +85,23 @@ assert(#search("level:19 #4", "Item")==0 and search("level:20 #4", "Item")[1].id
 local invalid, _, message = archive.NewSearch("level:0 cloak","Item")
 assert(not invalid and message)
 assert(#search("cloak", "Item")==5)
+
+local slots = {[1]="INVTYPE_FINGER",[2]="INVTYPE_FINGER",[4]="INVTYPE_ROBE"}
+local nativeCalls = 0
+C_Item = {GetItemInfoInstant=function(id)
+    nativeCalls = nativeCalls + 1
+    return id, nil, nil, slots[id]
+end}
+assert(#search("slot:ring", "Item")==2)
+assert(#search("slot:rings level:19", "Item")==2)
+assert(search("level:18 slot:ring sturdy", "Item")[1].id==1)
+assert(#search("level:19 slot:chest", "Item")==0)
+assert(search("level:20 slot:chest", "Item")[1].id==4)
+assert(#search("slot:back", "Item")==0)
+local calls = nativeCalls
+assert(#search("level:19 cloak", "Item")==2 and nativeCalls==calls)
+assert(not archive.NewSearch("slot:bogus", "Item"))
+assert(not archive.NewSearch("slot:ring slot:feet", "Item"))
+C_Item = nil
+assert(not archive.NewSearch("slot:ring", "Item"))
+assert(#search("cloak", "Item")==5)

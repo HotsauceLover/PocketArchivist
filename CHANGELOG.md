@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.1 — Before the Gates
+# Pocket Archivist 1.1.1-beta.2 — Before the Gates
+
+Use /pa item level:19 slot:ring to search for rings up to level 19. Use 19, 29, 39, 49 or 60, or type your own cap. Add an item name after the filters to narrow the results.
+
+## Pocket Archivist 1.1.1-beta.1 — Before the Gates
 
 Search items with level:19 to find weapons and armor with recorded requirements at or below level 19. Add a name to narrow the results. Other equip restrictions still apply.
 

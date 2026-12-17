@@ -24,7 +24,7 @@ Preview a learned recipe to remember it on this character. Its materials link ba
 
 ## In development · Before the Gates
 
-Try `/pa item level:19 cloak` to browse weapons and armor for a level cap you choose. Omit the name to browse all qualifying gear. The filter uses recorded level requirements. Check each item's tooltip for class, faction and other restrictions.
+Try `/pa item level:19 slot:ring` to browse a slot for a level cap you choose. Choose 19, 29, 39, 49 or 60, or type a custom cap. Add a name after the filters to narrow the search. Slots include head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand and ranged. The filter uses recorded level requirements. Check each item's tooltip for class, faction and other restrictions.
 
 ## Install
 
