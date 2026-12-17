@@ -1,3 +1,13 @@
+# v1.0.0 — The First Edition
+
+All 14 offline Test Bench checks passed. The local package and the GitHub Actions build produced the same ZIP checksum.
+
+A separate audit used the Forever build of QuestieDB 1.1.15 (contract 6) with simulated WoW APIs. The Archive retained the saved guidance level during a simulated upgrade from v0.9.9. Farming returned sources for all 11 materials listed in the previous review. Copper Ore returned 791 mapped source-zone entries and Runecloth returned 155. After 20 repeated visits and 60 seconds of simulated idle time, no book or page scan remained scheduled.
+
+In-game verification still covers terrain, actual drops, rendering, combat interactions, saved data across logout and client performance.
+
+[Release](https://github.com/HotsauceLover/PocketArchivist/releases/tag/v1.0.0) · [Build and submission](https://github.com/HotsauceLover/PocketArchivist/actions/runs/50133499177)
+
 # v0.9.9 offline review
 
 Reviewed using QuestieDB Forever 1.1.13, the Lua 5.1 unit suite and an offline client API harness. This harness does not run the game or measure game FPS, client CPU use or addon-attributed memory.
