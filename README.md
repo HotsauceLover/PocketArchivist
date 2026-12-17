@@ -6,6 +6,10 @@ An in-game parchment field guide for WoW Forever. Search a quest, item or NPC fo
 
 **Help → Sources** explains how Pocket Archivist uses QuestieDB and Wowhead. Copy a website address there to visit the projects or report a data issue.
 
+## In development · The Tradesman's Ledger
+
+The [stable release](https://github.com/HotsauceLover/PocketArchivist/releases/tag/v1.0.0) is The First Edition. The development build adds a per-character materials list. Try `/pa item 4306`, choose **Ledger**, set a total Silk Cloth target and save. Open `/pa ledger` to compare your goals with your bags. Click a material to find its sources. Bank contents are excluded.
+
 ## Install
 
 Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on ZIP and extract its PocketArchivist folder into `World of Warcraft/_forever_/Interface/AddOns/`. For an update, replace the existing PocketArchivist files and restart the game. [Latest release](https://github.com/HotsauceLover/PocketArchivist/releases/latest) · [QuestieDB on CurseForge](https://www.curseforge.com/wow/addons/questiedb)

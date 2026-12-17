@@ -1,4 +1,4 @@
-Pocket Archivist 1.0.0 — The First Edition
+Pocket Archivist 1.1.0-beta.1 — The Tradesman's Ledger
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.
@@ -9,8 +9,16 @@ Exit WoW, open the release ZIP, and copy PocketArchivist to
 World of Warcraft\_forever_\Interface\AddOns\
 Replace the old PocketArchivist files when updating. The new key bindings
 load when the client starts. Keep QuestieDB enabled alongside Pocket Archivist.
-The Forever release of QuestieDB 1.1.13 was used for testing.
+The Forever release of QuestieDB 1.1.15 was used for testing.
 https://www.curseforge.com/wow/addons/questiedb
+
+The Tradesman's Ledger
+
+Open an item, choose Ledger and enter the total quantity you want in your bags.
+Press Save or Enter. Use /pa ledger to review this character's list.
+Click an item to see its sources or choose Edit to change its target.
+Remove clears the goal only. Counts exclude the bank. A dash means the
+game could not provide a count. Completed goals stay until removed.
 
 Open the book
 

@@ -1,4 +1,8 @@
-# Pocket Archivist 1.0.0 — The First Edition
+# Pocket Archivist 1.1.0-beta.1 — The Tradesman's Ledger
+
+Set a total quantity on an item page and review bag counts and remaining amounts with `/pa ledger`. Each character keeps a separate list. Open a material to find sources, edit its goal or remove the goal when finished.
+
+## Pocket Archivist 1.0.0 — The First Edition
 
 A pocket field guide for WoW Forever. Install the Forever build of QuestieDB alongside Pocket Archivist and type `/pa` to open your book.
 

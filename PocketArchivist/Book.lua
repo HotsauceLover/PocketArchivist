@@ -1500,7 +1500,7 @@ local function createBook()
     f.index = index
     f.notebookButton = button(f.pages, "Notebook", 106)
     f.notebookButton:SetPoint("RIGHT", f.closeButton, "LEFT", -5, 0)
-    f.helpButton = button(f.pages, "Help", 62)
+    f.helpButton = button(f.pages, "Help", 52)
     f.helpButton:SetPoint("RIGHT", f.notebookButton, "LEFT", -5, 0)
     f.helpButton:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
     f.notebookButton:SetScript("OnClick", function()
@@ -1514,7 +1514,7 @@ local function createBook()
         f.notebook:Refresh()
         f.notebookButton:SetText("Back to index")
     end)
-    f.back = button(f.pages, "Back", 72)
+    f.back = button(f.pages, "Back", 54)
     f.back:SetPoint("RIGHT", f.helpButton, "LEFT", -5, 0)
     f.back:SetScript("OnClick", function()
         local view = table.remove(f.trail)
@@ -1605,7 +1605,7 @@ local function createBook()
         f.mapDialog.choices = f.mapChoices
         f.mapDialog:Display(1)
     end)
-    f.clearPins = button(f.pages, "Clear", 76)
+    f.clearPins = button(f.pages, "Clear", 54)
     f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)
     f.clearPins:SetScript("OnClick", archive.Pins.Clear)
     archive.Pins.Changed = function()
@@ -1619,7 +1619,7 @@ local function createBook()
         end
     end
     archive.Pins.Changed()
-    f.shareButton = button(f.pages, "Share", 76)
+    f.shareButton = button(f.pages, "Share", 56)
     f.shareButton:SetPoint("RIGHT", f.clearPins, "LEFT", -5, 0)
     f.shareButton:SetScript("OnClick", function()
         if not f.selected then return end
@@ -1628,7 +1628,7 @@ local function createBook()
         f.shareDialog = f.shareDialog or createShareDialog(f)
         f.shareDialog:Open()
     end)
-    f.farming = button(f.pages, "Farming", 100)
+    f.farming = button(f.pages, "Farming", 82)
     f.farming:SetHeight(26)
     f.farming:SetPoint("RIGHT", f.shareButton, "LEFT", -5, 0)
     f.farming:SetScript("OnClick", function()
@@ -1638,6 +1638,15 @@ local function createBook()
         f.mapDialog = f.mapDialog or createMapDialog(f)
         f.mapDialog:Farm(f.farmIndex)
     end)
+    f.ledgerButton = button(f.pages, "Ledger", 70)
+    f.ledgerButton:SetPoint("RIGHT", f.farming, "LEFT", -5, 0)
+    f.openLedger = function()
+        input:ClearFocus()
+        f.copy:Hide()
+        f.ledger = f.ledger or archive.Ledger.Create(f, panel, button, font, GOLD)
+        f.ledger:Open(f.kind == "Item" and f.selected or nil, f.entryTitle)
+    end
+    f.ledgerButton:SetScript("OnClick", f.openLedger)
     f.copy = createCopyDialog(f)
     showPage(1)
 
@@ -1653,6 +1662,7 @@ local function createBook()
         archive.Banners.Close()
         if f.mapDialog then f.mapDialog:Hide() end
         if f.shareDialog then f.shareDialog:Hide() end
+        if f.ledger then f.ledger:Hide() end
         leaveGuide()
         input:ClearFocus()
         f.copy:Hide()
@@ -1676,6 +1686,7 @@ local function open(kind, query)
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
+    if window.ledger then window.ledger:Hide() end
     leaveGuide()
     if not window:IsShown() then archive.Banners.Open() end
     window:Show()
@@ -1704,6 +1715,7 @@ function archive.ShowGuide(view, automatic)
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
+    if window.ledger then window.ledger:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")
         return false
@@ -1741,6 +1753,15 @@ local function openBook(message)
     local text = archive.Trim(message)
     if text == "" then PocketArchivistToggle() return end
     if text:lower() == "clearpins" then archive.Pins.Clear() return end
+    if text:lower() == "ledger" then
+        if book and book.noteEditor and book.noteEditor:IsVisible() then
+            archive.Chat("Finish editing your note to open the Ledger.")
+            return
+        end
+        open("Quest", "")
+        if book and book:IsShown() and book.pages:IsShown() then book.openLedger() end
+        return
+    end
     if text:lower() == "help" then archive.ShowGuide("welcome") return end
     if text:lower() == "updates" then archive.ShowGuide("updates") return end
     if text:lower() == "hover" then PocketArchivistInspect() return end
