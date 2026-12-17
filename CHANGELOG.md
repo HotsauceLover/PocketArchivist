@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.2 — Before the Gates
+# Pocket Archivist 1.1.1-beta.3 — Before the Gates
+
+Use /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link. The first guides cover selected slots and use Wowhead Forever item references for 1.60.1.
+
+## Pocket Archivist 1.1.1-beta.2 — Before the Gates
 
 Use /pa item level:19 slot:ring to search for rings up to level 19. Use 19, 29, 39, 49 or 60, or type your own cap. Add an item name after the filters to narrow the results.
 

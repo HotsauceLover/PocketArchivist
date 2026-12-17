@@ -105,3 +105,17 @@ assert(not archive.NewSearch("slot:ring slot:feet", "Item"))
 C_Item = nil
 assert(not archive.NewSearch("slot:ring", "Item"))
 assert(#search("cloak", "Item")==5)
+
+assert(loadfile("PocketArchivist/Gear.lua"))("PocketArchivist",archive)
+local leveled = {[4385]=0,[11288]=13,[5198]=17,[5201]=17,[1156]=17,[6324]=23}
+for id, level in pairs(leveled) do names[id] = "Gear " .. id end
+i.requiredLevel = function(id) return leveled[id] end
+assert(#search("guide:pve","Item")==4 and #search("GUIDE:PVP","Item")==3)
+for _, row in ipairs(search("guide:pvp","Item")) do assert(i.requiredLevel(row.id)<=19) end
+assert(not archive.NewSearch("guide:unknown","Item"))
+local shared = archive.ReadEntry("Item",5201)
+local found = {}
+for _, block in ipairs(shared.blocks) do found[block.heading] = block.body end
+assert(found[archive.GearGuides.pve.title] and found[archive.GearGuides.pvp.title])
+names[5201] = nil
+assert(#search("guide:pve","Item")==3)

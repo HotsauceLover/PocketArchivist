@@ -911,7 +911,7 @@ local function search(wait)
         return
     end
     book.status:SetText("Searching…")
-    local step, cap, problem, slot = archive.NewSearch(query, kind)
+    local step, cap, problem, slot, guideTitle = archive.NewSearch(query, kind)
     if not step then
         book.status:SetText(problem)
         return
@@ -934,7 +934,9 @@ local function search(wait)
         end
         self.matches = result
         local singular = kind == "Npc" and "NPC" or kind:lower()
-        if cap or slot then
+        if guideTitle then
+            self.status:SetText(guideTitle .. (" (%d)"):format(#result))
+        elseif cap or slot then
             local summary = slot and ("%d matches · %s"):format(#result, slot) or ("%d gear matches"):format(#result)
             if cap then summary = summary .. (" · Up to level %d"):format(cap) end
             self.status:SetText(summary)

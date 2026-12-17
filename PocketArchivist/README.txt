@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.1-beta.2 — The Tradesman's Ledger
+Pocket Archivist 1.1.1-beta.3 — The Tradesman's Ledger
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.
@@ -31,6 +31,8 @@ Open Ledger from Farming to set a goal for the item you are viewing.
 Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
 
 Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
+
+Use /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link.
 
 Open the book
 

@@ -54,6 +54,22 @@ local slotAliases = {cloak = "back", shoulders = "shoulder", gloves = "hands",
 function archive.NewSearch(text, kind)
     local catalog = db[kind or "Quest"]
     local query = lower(archive.Trim(text))
+    local guideKey = kind == "Item" and query:match("^guide:(%S*)$")
+    if guideKey then
+        local guide = archive.GearGuides and archive.GearGuides[guideKey]
+        if not guide then return nil, nil, "Use guide:pve or guide:pvp." end
+        local function guideSearch()
+            local results = {}
+            for _, pick in ipairs(guide.picks) do
+                local title = catalog.Exists(pick.id) and catalog.name(pick.id)
+                if title and title ~= "" then
+                    results[#results + 1] = {id = pick.id, title = title}
+                end
+            end
+            return results
+        end
+        return guideSearch, nil, nil, nil, guide.title
+    end
     local cap, slot
     if kind == "Item" then
         -- Filters may be in either order. The remaining text is the name or ID.
@@ -488,6 +504,15 @@ function archive.ReadEntry(kind, id, savedTitle)
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
         page.farmSources = sources
+        for _, key in ipairs({"pve", "pvp"}) do
+            local guide = archive.GearGuides and archive.GearGuides[key]
+            for _, pick in ipairs(guide and guide.picks or {}) do
+                if pick.id == id then
+                    addBlock(page, guide.title, pick.text .. "\n" .. guide.reference).level = 1
+                    break
+                end
+            end
+        end
         local usedIn = archive.Recipes and archive.Recipes.UsedIn(id) or {}
         if #usedIn > 0 then
             local links = {}

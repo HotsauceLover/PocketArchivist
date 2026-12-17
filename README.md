@@ -26,6 +26,8 @@ Preview a learned recipe to remember it on this character. Its materials link ba
 
 Try `/pa item level:19 slot:ring` to browse a slot for a level cap you choose. Choose 19, 29, 39, 49 or 60, or type a custom cap. Add a name after the filters to narrow the search. Slots include head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand and ranged. The filter uses recorded level requirements. Check each item's tooltip for class, faction and other restrictions.
 
+Try `/pa item guide:pve` for early Warlock dungeon gear and `/pa item guide:pvp` for level-19 Warlock PvP. The guides cover selected slots. Each pick explains its purpose and links to the same item sources as a regular search. Recommendations were checked against the live Wowhead Forever item entries for 1.60.1.
+
 ## Install
 
 Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on ZIP and extract its PocketArchivist folder into `World of Warcraft/_forever_/Interface/AddOns/`. For an update, replace the existing PocketArchivist files and restart the game. [Latest release](https://github.com/HotsauceLover/PocketArchivist/releases/latest) · [QuestieDB on CurseForge](https://www.curseforge.com/wow/addons/questiedb)
