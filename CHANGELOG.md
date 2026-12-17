@@ -1,4 +1,16 @@
-# Pocket Archivist 1.1.0-beta.1 — The Tradesman's Ledger
+# Pocket Archivist 1.1.0-beta.2 — The Tradesman's Ledger
+
+Select a recipe in the open Professions window and type /pa recipe
+or choose Recipe in the Ledger. Enter the number of crafts to preview
+required totals and bag shortages. Apply keeps the larger of each current
+goal and the recipe total. Repeating a recipe does not add it twice.
+Use Cancel to leave goals unchanged. Recipes with variable ingredients
+or required choices can still be tracked by setting individual goals.
+
+Open Ledger from Farming to set a goal for the item you are viewing.
+Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
+
+## Pocket Archivist 1.1.0-beta.1 — The Tradesman's Ledger
 
 Set a total quantity on an item page and review bag counts and remaining amounts with `/pa ledger`. Each character keeps a separate list. Open a material to find sources, edit its goal or remove the goal when finished.
 

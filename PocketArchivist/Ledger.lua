@@ -82,6 +82,16 @@ function ledger.Create(parent, panel, button, font, gold)
     input:SetMaxLetters(5)
     input:SetScript("OnEscapePressed", close)
     local rows, list, page, editing = {}, {}, 1
+    local recipe, refreshing
+    local craftsLabel = label("Crafts", 223, 78, 58)
+    local function showRecipe(enabled)
+        craftsLabel:SetShown(enabled)
+        name:SetWidth(enabled and 195 or 253)
+        input:SetMaxLetters(enabled and 4 or 5)
+        frame.save:SetText(enabled and "Apply" or "Save")
+        frame.remove:SetText(enabled and "Cancel" or "Remove")
+        frame.recipe:SetShown(not enabled)
+    end
     frame.rows = rows
     local empty = label("No materials saved for this character.", 22, 152, 506)
     local number = label("", 232, 338, 95)
@@ -106,6 +116,8 @@ function ledger.Create(parent, panel, button, font, gold)
             local e = list[(page - 1) * #rows + i]
             row.entry = e
             for _, widget in ipairs(row.widgets) do widget:SetShown(e ~= nil) end
+            row.edit:SetShown(e ~= nil and not recipe)
+            row.item:SetEnabled(not recipe)
             if e then
                 row.item:SetText(e.title)
                 row.goal:SetText(e.goal)
@@ -114,6 +126,8 @@ function ledger.Create(parent, panel, button, font, gold)
         counts()
     end
     local function edit(e)
+        recipe = nil
+        showRecipe(false)
         editing = e
         hint:SetText(e and "Enter the total quantity you want in your bags." or "Open an item and choose Ledger to add it. Click a saved item for sources.")
         name:SetText(e and e.title or "")
@@ -123,7 +137,44 @@ function ledger.Create(parent, panel, button, font, gold)
         input:SetText(e and tostring(e.goal or "") or "")
         if e then input:SetFocus() input:HighlightText() else input:ClearFocus() end
     end
+    local function previewCounts()
+        if not recipe or refreshing then return end
+        local plan, reason = archive.Recipes.Plan(recipe, tonumber(input:GetText()))
+        list = plan or {}
+        display(1)
+        empty:Hide()
+        frame.save:SetEnabled(plan ~= nil)
+        hint:SetText(reason or "Required totals from Professions. Apply keeps any larger goals.")
+    end
+    function frame:Preview()
+        local selected = archive.Recipes.Selected()
+        if not selected then
+            hint:SetText("Select a recipe in the Professions window, then click Recipe.")
+            return
+        end
+        editing, recipe = nil, selected
+        showRecipe(true)
+        name:SetText(selected.name)
+        input:Show()
+        frame.save:Show()
+        frame.remove:Show()
+        refreshing = true
+        input:SetText("1")
+        refreshing = nil
+        input:SetFocus()
+        input:HighlightText()
+        previewCounts()
+    end
+    frame.recipe = action("Recipe", 354, 15, 92, function() frame:Preview() end)
+    input:SetScript("OnTextChanged", previewCounts)
     local function save()
+        if recipe then
+            local ok, reason = archive.Recipes.Apply(recipe, tonumber(input:GetText()))
+            if not ok then hint:SetText(reason) return end
+            frame:Open()
+            hint:SetText("Goals saved. Larger goals were kept. Click a material for sources.")
+            return
+        end
         if not editing then return end
         if not ledger.Save(editing.id, editing.title, tonumber(input:GetText())) then
             hint:SetText("Choose a whole number from 1 to 99,999.")
@@ -138,6 +189,7 @@ function ledger.Create(parent, panel, button, font, gold)
     frame.save = action("Save", 362, 72, 75, save)
     input:SetScript("OnEnterPressed", save)
     frame.remove = action("Remove", 444, 72, 88, function()
+        if recipe then frame:Open() return end
         ledger.Remove(editing.id)
         list = ledger.Entries()
         display(page)
@@ -163,9 +215,12 @@ function ledger.Create(parent, panel, button, font, gold)
     frame:SetScript("OnShow", function(self) self:RegisterEvent("BAG_UPDATE_DELAYED") end)
     frame:SetScript("OnHide", function(self)
         self:UnregisterEvent("BAG_UPDATE_DELAYED")
+        recipe = nil
         input:ClearFocus()
     end)
     function frame:Open(id, title)
+        recipe = nil
+        frame.save:SetEnabled(true)
         list = ledger.Entries()
         local selected = id and title and {id = id, title = title} or nil
         page = 1

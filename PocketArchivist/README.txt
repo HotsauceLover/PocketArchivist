@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.0-beta.1 — The Tradesman's Ledger
+Pocket Archivist 1.1.0-beta.2 — The Tradesman's Ledger
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.
@@ -19,6 +19,16 @@ Press Save or Enter. Use /pa ledger to review this character's list.
 Click an item to see its sources or choose Edit to change its target.
 Remove clears the goal only. Counts exclude the bank. A dash means the
 game could not provide a count. Completed goals stay until removed.
+
+Select a recipe in the open Professions window and type /pa recipe
+or choose Recipe in the Ledger. Enter the number of crafts to preview
+required totals and bag shortages. Apply keeps the larger of each current
+goal and the recipe total. Repeating a recipe does not add it twice.
+Use Cancel to leave goals unchanged. Recipes with variable ingredients
+or required choices can still be tracked by setting individual goals.
+
+Open Ledger from Farming to set a goal for the item you are viewing.
+Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
 
 Open the book
 

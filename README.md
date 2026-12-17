@@ -10,6 +10,16 @@ An in-game parchment field guide for WoW Forever. Search a quest, item or NPC fo
 
 The [stable release](https://github.com/HotsauceLover/PocketArchivist/releases/tag/v1.0.0) is The First Edition. The development build adds a per-character materials list. Try `/pa item 4306`, choose **Ledger**, set a total Silk Cloth target and save. Open `/pa ledger` to compare your goals with your bags. Click a material to find its sources. Bank contents are excluded.
 
+Select a recipe in the open Professions window and type `/pa recipe`
+or choose Recipe in the Ledger. Enter the number of crafts to preview
+required totals and bag shortages. Apply keeps the larger of each current
+goal and the recipe total. Repeating a recipe does not add it twice.
+Use Cancel to leave goals unchanged. Recipes with variable ingredients
+or required choices can still be tracked by setting individual goals.
+
+Open Ledger from Farming to set a goal for the item you are viewing.
+Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
+
 ## Install
 
 Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on ZIP and extract its PocketArchivist folder into `World of Warcraft/_forever_/Interface/AddOns/`. For an update, replace the existing PocketArchivist files and restart the game. [Latest release](https://github.com/HotsauceLover/PocketArchivist/releases/latest) · [QuestieDB on CurseForge](https://www.curseforge.com/wow/addons/questiedb)

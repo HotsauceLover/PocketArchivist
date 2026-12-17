@@ -26,3 +26,10 @@ local herbs={id=13465,name="Mountain Silversage"}
 local out=p.Sources(herbs,{Object={name=function(id) assert(id==176586) return herbs.name end}})
 assert(#herbs==0 and #out==1 and out[1].ids[1]==176586)
 print("Suggested path eligibility, bounds, gaps and direct herb links passed")
+assert(p.IsNode(248815,566779) and not p.IsNode(10620,566779))
+assert(p.IsNode(248821,566786) and p.IsNode(248821,657410))
+assert(p.IsNode(219514,439810))
+local moon={id=219514,name="Moonroot"}
+local function lookup(name) return {Object={name=function(id) assert(id==439810) return name end}} end
+assert(#p.Sources(moon,lookup("Other")) == 0)
+assert(#p.Sources(moon,lookup("Moonroot")) == 1 and #moon == 0)

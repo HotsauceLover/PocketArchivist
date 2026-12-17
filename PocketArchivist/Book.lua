@@ -477,6 +477,12 @@ local function createMapDialog(parent)
         control:SetScript("OnClick", function() dialog:Filter(i) end)
         dialog.filters[i] = control
     end
+    dialog.ledger = button(box, "Ledger", 98)
+    dialog.ledger:SetPoint("TOPRIGHT", -38, -16)
+    dialog.ledger:SetScript("OnClick", function()
+        dialog:Hide()
+        parent.openLedger()
+    end)
     dialog.path = button(box, "Suggested Path", 148)
     dialog.path:SetPoint("TOPLEFT", 371, -72)
     dialog.path:SetScript("OnEnter", function(self)
@@ -580,6 +586,7 @@ local function createMapDialog(parent)
         self.path:SetShown(drawn or (zone and (zone.path or zone.areas) and true) or false)
         self.path:SetText(cloth and (drawn and "Hide Areas" or "Suggested Areas")
             or (drawn and "Hide Path" or "Suggested Path"))
+        self.ledger:SetShown(farming and parent.kind == "Item")
         self.showFarm:SetShown(farming)
         self.showFarm:SetEnabled(farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil))
         self.bulk:SetShown(farming)
@@ -1753,13 +1760,16 @@ local function openBook(message)
     local text = archive.Trim(message)
     if text == "" then PocketArchivistToggle() return end
     if text:lower() == "clearpins" then archive.Pins.Clear() return end
-    if text:lower() == "ledger" then
+    if text:lower() == "ledger" or text:lower() == "recipe" then
         if book and book.noteEditor and book.noteEditor:IsVisible() then
             archive.Chat("Finish editing your note to open the Ledger.")
             return
         end
         open("Quest", "")
-        if book and book:IsShown() and book.pages:IsShown() then book.openLedger() end
+        if book and book:IsShown() and book.pages:IsShown() then
+            book.openLedger()
+            if text:lower() == "recipe" then book.ledger:Preview() end
+        end
         return
     end
     if text:lower() == "help" then archive.ShowGuide("welcome") return end

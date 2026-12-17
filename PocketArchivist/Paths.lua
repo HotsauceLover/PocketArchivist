@@ -5,6 +5,8 @@ archive.Paths = paths
 -- Only pair a material with its own gathering objects. A possible byproduct
 -- or a container in objectDrops is insufficient evidence for a route.
 local nodes = {
+    -- Forever gathering objects, including the alternate Demonsage spawn.
+    [248815]={566779}, [248821]={566786,657410}, [219514]={439810},
     [2770]={1731,2055,3763,103713,181248}, [2771]={1732,2054,3764,103711,181249},
     [2772]={1735,73939}, [3858]={2040,123310,150079,176645},
     [10620]={324,123848,150082,175404,176643,177388,180215},

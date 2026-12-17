@@ -28,6 +28,7 @@ guide.releases = {
     {version = "0.9.9", name = "The Final Proof", text = "Improved handling of unavailable QuestieDB contracts. Closing the Archive now cancels any remaining farming search."},
     {version = "1.0.0", name = "The First Edition", page = true, text = "What began as a handful of notes has grown into a little book of its own. Thank you for helping fill its first pages.\\n\\nOpen an item and choose Farming to explore its sources. Keep a discovery in your Notebook, or use Share to pass a tip to a fellow traveler.\\n\\nThe adventure is still yours."},
     {version = "1.1.0-beta.1", name = "The Tradesman's Ledger", page = true, text = "Open an item and choose Ledger to set a material goal for this character. Use /pa ledger to see what you have in your bags and how much you still need. Click a material to look up its sources."},
+    {version = "1.1.0-beta.2", name = "The Tradesman's Ledger", text = "Select a recipe in Professions and type /pa recipe to preview materials for a batch. Apply keeps larger goals. Open the Ledger from Farming. Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
