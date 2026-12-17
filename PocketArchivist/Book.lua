@@ -983,6 +983,11 @@ end
 followLink = function(target)
     local kind, number = target:match("^pa:(%a+):(%d+)$")
     local id = tonumber(number)
+    if kind == "Recipe" and id then
+        local recipe = archive.Recipes.Saved(id)
+        if recipe then book.openLedger(recipe) end
+        return
+    end
     if not labels[kind] or not id or not book.selected or book:GetScript("OnUpdate") then return end
     if book.kind == kind and book.selected == id then return end
     local entity = archive.Connect()[kind]
@@ -1647,13 +1652,14 @@ local function createBook()
     end)
     f.ledgerButton = button(f.pages, "Ledger", 70)
     f.ledgerButton:SetPoint("RIGHT", f.farming, "LEFT", -5, 0)
-    f.openLedger = function()
+    f.openLedger = function(recipe)
         input:ClearFocus()
         f.copy:Hide()
         f.ledger = f.ledger or archive.Ledger.Create(f, panel, button, font, GOLD)
         f.ledger:Open(f.kind == "Item" and f.selected or nil, f.entryTitle)
+        if recipe then f.ledger:Preview(recipe) end
     end
-    f.ledgerButton:SetScript("OnClick", f.openLedger)
+    f.ledgerButton:SetScript("OnClick", function() f.openLedger() end)
     f.copy = createCopyDialog(f)
     showPage(1)
 

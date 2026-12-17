@@ -25,3 +25,15 @@ For any future sharing feature, keep the exchange in the players’ hands.
 - Leave the recipient’s notes, map, and preferences untouched.
 
 When testing a sharing proposal, try answering both questions above with the same character. Then cancel a draft. Nothing should have been sent until the player chose to send it.
+
+## Bookmarked sister-addon ideas
+
+- Auctionator for on-demand price estimates.
+- SkillUp Forever for optional recipe and profession references.
+- Forever Nodes for gathering comparisons and possible supplementary records.
+- ALL THE THINGS for potential collection and acquisition references.
+
+These are future research topics. Revisit each provider's API, data origin and
+redistribution terms before using code or data. QuestieDB supplies the core
+reference data. The Tradesman's Ledger reads the player's explicit recipe
+selection from the game.

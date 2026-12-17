@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.0-beta.2 — The Tradesman's Ledger
+# Pocket Archivist 1.1.0-beta.3 — The Tradesman's Ledger
+
+Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
+
+## Pocket Archivist 1.1.0-beta.2 — The Tradesman's Ledger
 
 Select a recipe in the open Professions window and type /pa recipe
 or choose Recipe in the Ledger. Enter the number of crafts to preview

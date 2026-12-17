@@ -6,8 +6,7 @@ local function positive(n)
     return type(n) == "number" and n > 0 and n <= 2147483647 and n % 1 == 0
 end
 
--- Read a single visible selection. Never scan professions, open Blizzard UI,
--- or retain a recipe across sessions.
+-- Read a single visible selection on request.
 local function readSelection()
     local page = ProfessionsFrame and ProfessionsFrame.CraftingPage
     local form = page and page.SchematicForm
@@ -17,12 +16,12 @@ local function readSelection()
     local level = form.GetCurrentRecipeLevel and form:GetCurrentRecipeLevel() or nil
     local data = C_TradeSkillUI.GetRecipeSchematic(info.recipeID, false, level)
     if not data or data.isRecraft or data.recipeID ~= info.recipeID then return end
-    return data
+    return data, info.learned == true
 end
 
 function recipes.Selected()
-    local ok, data = pcall(readSelection)
-    if ok then return data end
+    local ok, data, learned = pcall(readSelection)
+    if ok then return data, learned end
 end
 
 -- A choice between ingredients belongs to the player. Never silently pick
@@ -33,9 +32,10 @@ function recipes.Plan(data, crafts)
     if type(slots) ~= "table" then return nil, "No ingredients available." end
     local list, byID = {}, {}
     for _, slot in ipairs(slots) do
+        if type(slot) ~= "table" then return nil, "Ingredients are unavailable." end
         if slot.required ~= false then
             local choices = slot.reagents
-            local id = choices and choices[1] and choices[1].itemID
+            local id = type(choices) == "table" and type(choices[1]) == "table" and choices[1].itemID
             if not positive(id) or #choices ~= 1 or not positive(slot.quantityRequired)
                 or (slot.variableQuantities and next(slot.variableQuantities)) then
                 return nil, "This recipe needs a choice or has variable ingredients."
@@ -54,6 +54,49 @@ function recipes.Plan(data, crafts)
     end
     if #list == 0 then return nil, "No required materials for this recipe." end
     return list
+end
+
+-- Save only the fixed ingredients needed to reopen the preview.
+function recipes.Remember(data)
+    if not positive(data.recipeID) or type(data.name) ~= "string" or data.name == "" then return end
+    local plan = recipes.Plan(data, 1)
+    if not plan then return end
+    local saved = {recipeID=data.recipeID, name=data.name, reagentSlotSchematics={}}
+    for _, row in ipairs(plan) do
+        saved.reagentSlotSchematics[#saved.reagentSlotSchematics + 1] = {
+            quantityRequired=row.goal, reagents={{itemID=row.id}},
+        }
+    end
+    if type(PocketArchivistRecipes) ~= "table" then PocketArchivistRecipes = {} end
+    PocketArchivistRecipes[saved.recipeID] = saved
+end
+
+function recipes.Saved(id)
+    local data = type(PocketArchivistRecipes) == "table" and PocketArchivistRecipes[id]
+    if type(data) == "table" and data.recipeID == id and type(data.name) == "string"
+        and type(data.reagentSlotSchematics) == "table" then return data end
+end
+
+function recipes.UsedIn(itemID)
+    local matches = {}
+    if type(PocketArchivistRecipes) ~= "table" then return matches end
+    for id in pairs(PocketArchivistRecipes) do
+        local data = recipes.Saved(id)
+        if data then
+            for _, slot in ipairs(data.reagentSlotSchematics) do
+                if type(slot) == "table" and type(slot.reagents) == "table"
+                    and type(slot.reagents[1]) == "table" and slot.reagents[1].itemID == itemID then
+                    matches[#matches + 1] = data
+                    break
+                end
+            end
+        end
+    end
+    table.sort(matches, function(a, b)
+        if a.name == b.name then return a.recipeID < b.recipeID end
+        return a.name < b.name
+    end)
+    return matches
 end
 
 function recipes.Apply(data, crafts)

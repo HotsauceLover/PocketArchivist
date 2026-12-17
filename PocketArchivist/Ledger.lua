@@ -101,7 +101,9 @@ function ledger.Create(parent, panel, button, font, gold)
             if row.entry then
                 local bags, need = ledger.Progress(row.entry)
                 row.bags:SetText(bags or "—")
-                row.need:SetText(need or "—")
+                row.need:SetText(need == 0 and "Ready" or need or "—")
+                if need == 0 then row.need:SetTextColor(0.55, 0.90, 0.54)
+                else row.need:SetTextColor(unpack(gold)) end
             end
         end
     end
@@ -146,12 +148,14 @@ function ledger.Create(parent, panel, button, font, gold)
         frame.save:SetEnabled(plan ~= nil)
         hint:SetText(reason or "Required totals from Professions. Apply keeps any larger goals.")
     end
-    function frame:Preview()
-        local selected = archive.Recipes.Selected()
+    function frame:Preview(saved)
+        local selected, learned = saved, false
+        if not selected then selected, learned = archive.Recipes.Selected() end
         if not selected then
             hint:SetText("Select a recipe in the Professions window, then click Recipe.")
             return
         end
+        if learned then archive.Recipes.Remember(selected) end
         editing, recipe = nil, selected
         showRecipe(true)
         name:SetText(selected.name)

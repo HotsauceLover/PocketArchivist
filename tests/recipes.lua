@@ -52,3 +52,15 @@ slots[3]=slot(4306,15)
 assert(not r.Apply(multi,9999))
 assert(#l.Entries()==1 and l.Entries()[1].goal==48)
 print("Native recipe selection, previews, validation and repeat imports passed")
+assert(#r.UsedIn(4306)==0 and not PocketArchivistRecipes)
+r.Remember(silk)
+r.Remember(silk)
+local saved = PocketArchivistRecipes
+local used = r.UsedIn(4306)
+assert(#used==1 and used[1]==r.Saved(3839))
+assert(r.Plan(used[1],10)[1].goal==40)
+assert(#r.UsedIn(2840)==0 and not r.Saved(2840))
+PocketArchivistRecipes = nil
+assert(#r.UsedIn(4306)==0 and not r.Saved(3839))
+PocketArchivistRecipes = saved
+assert(#r.UsedIn(4306)==1)

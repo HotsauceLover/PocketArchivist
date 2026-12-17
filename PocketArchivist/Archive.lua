@@ -423,6 +423,15 @@ function archive.ReadEntry(kind, id, savedTitle)
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
         page.farmSources = sources
+        local usedIn = archive.Recipes and archive.Recipes.UsedIn(id) or {}
+        if #usedIn > 0 then
+            local links = {}
+            for _, recipe in ipairs(usedIn) do
+                links[#links + 1] = ("|cff174e60|Hpa:Recipe:%d|h%s|h|r"):format(
+                    recipe.recipeID, recipe.name:gsub("|", "||"))
+            end
+            addBlock(page, "Used In · Remembered recipes", table.concat(links, "\n")).level = 1
+        end
         -- Keep vendor lists accessible even when hundreds of creatures drop an item.
         local order = {objectDrops=1, vendors=2, questRewards=3, itemDrops=4, npcDrops=5}
         table.sort(sources, function(a,b) return order[a.kind.field] < order[b.kind.field] end)
