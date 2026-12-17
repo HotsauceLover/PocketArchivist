@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.0 — The Tradesman's Ledger
+# Pocket Archivist 1.1.1-beta.1 — Before the Gates
+
+Search items with level:19 to find weapons and armor with recorded requirements at or below level 19. Add a name to narrow the results. Other equip restrictions still apply.
+
+## Pocket Archivist 1.1.0 — The Tradesman's Ledger
 
 1. Select a learned recipe in Professions and leave the window open.
 2. Type `/pa recipe` and enter how many times you plan to craft it. The preview shows required totals, bag counts and shortages.

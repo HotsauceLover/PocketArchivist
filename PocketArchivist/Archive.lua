@@ -24,6 +24,7 @@ end
 
 local function rankedBefore(a, b)
     if a.rank ~= b.rank then return a.rank < b.rank end
+    if a.requiredLevel ~= b.requiredLevel then return a.requiredLevel > b.requiredLevel end
     if a.key ~= b.key then return a.key < b.key end
     return a.id < b.id
 end
@@ -33,18 +34,28 @@ end
 function archive.NewSearch(text, kind)
     local catalog = db[kind or "Quest"]
     local query = lower(archive.Trim(text))
+    local cap
+    if kind == "Item" and query:sub(1, 6) == "level:" then
+        local number, name = query:match("^level:(%d+)%s+(.+)$")
+        number = number or query:match("^level:(%d+)$")
+        cap = tonumber(number)
+        if not cap or cap < 1 or cap > 999 then
+            return nil, nil, "Use level:19 followed by an optional item name."
+        end
+        query = name or ""
+    end
     local numericID = tonumber(query:match("^#?(%d+)$"))
     local ids
     if numericID then
         ids = catalog.Exists(numericID) and {numericID} or {}
-    elseif query ~= "" then
+    elseif query ~= "" or cap then
         ids = catalog.GetAllIds()
     else
         ids = {}
     end
 
     local index, matches = 1, {}
-    return function()
+    local function scan()
         local last = math.min(index + 199, #ids)
         local start = debugprofilestop and debugprofilestop()
         while index <= last do
@@ -56,7 +67,15 @@ function archive.NewSearch(text, kind)
                 if pos then
                     local rank = 3
                     if numericID or key == query then rank = 1 elseif pos == 1 then rank = 2 end
-                    matches[#matches + 1] = {id = id, title = title, key = key, rank = rank}
+                    local requiredLevel
+                    if cap then
+                        local class = catalog.class and catalog.class(id)
+                        if class == 2 or class == 4 then requiredLevel = catalog.requiredLevel(id) end
+                    end
+                    if not cap or (type(requiredLevel) == "number" and requiredLevel >= 0 and requiredLevel <= cap) then
+                        matches[#matches + 1] = {id = id, title = title, key = key, rank = rank,
+                            requiredLevel = requiredLevel}
+                    end
                 end
             end
             index = index + 1
@@ -67,6 +86,7 @@ function archive.NewSearch(text, kind)
             return matches
         end
     end
+    return scan, cap
 end
 
 

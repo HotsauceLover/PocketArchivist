@@ -911,7 +911,11 @@ local function search(wait)
         return
     end
     book.status:SetText("Searching…")
-    local step = archive.NewSearch(query, kind)
+    local step, cap, problem = archive.NewSearch(query, kind)
+    if not step then
+        book.status:SetText(problem)
+        return
+    end
     book:SetScript("OnUpdate", function(self, elapsed)
         wait = wait - elapsed
         if wait > 0 then return end
@@ -930,7 +934,9 @@ local function search(wait)
         end
         self.matches = result
         local singular = kind == "Npc" and "NPC" or kind:lower()
-        if #result == 0 then
+        if cap then
+            self.status:SetText(("%d gear matches · Level %d or below"):format(#result, cap))
+        elseif #result == 0 then
             local title = kind == "Npc" and "NPC" or kind
             self.status:SetText(query:match("^#?%d+$") and (title .. " ID missing from QuestieDB.") or ("No matching " .. singular .. "s."))
         else

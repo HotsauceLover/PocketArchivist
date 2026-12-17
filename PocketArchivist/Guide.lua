@@ -31,6 +31,7 @@ guide.releases = {
     {version = "1.1.0-beta.2", name = "The Tradesman's Ledger", text = "Select a recipe in Professions and type /pa recipe to preview materials for a batch. Apply keeps larger goals. Open the Ledger from Farming. Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot."},
     {version = "1.1.0-beta.3", name = "The Tradesman's Ledger", text = "Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready."},
     {version = "1.1.0", name = "The Tradesman's Ledger", page = true, text = "The Archivist has set aside a few pages for the workbench.\n\nSelect a learned recipe in Professions and leave that window open. Type /pa recipe, enter how many times you plan to craft it, then choose Apply to save material goals. The Ledger shows what you have in your bags and what you still need.\n\nLater, open an ingredient and follow its Used In link to revisit the recipe, or choose Farming to look for sources."},
+    {version = "1.1.1-beta.1", name = "Before the Gates", text = "Search items with level:19 to find weapons and armor with recorded requirements at or below level 19. Add a name to narrow the results. Other equip restrictions still apply."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -53,7 +54,7 @@ These pages hold what memory lets slip—and leave room for what you discover.
 
 Open them when you need a familiar landmark. Leave a note for your next visit. The road remains yours.]]
 
-guide.instructions = "Search for quests, items, and people by name or ID. Consult your current quests, bookmark useful entries, and keep personal notes for another day.\n\nTo plan a craft, select a learned recipe in Professions and leave the window open. Type /pa recipe, enter a craft count, and choose Apply to save your material goals. Open /pa ledger to check what you still need. On an ingredient page, follow Used In to revisit a recipe you previewed, or choose Farming to find sources."
+guide.instructions = "Search for quests, items, and people by name or ID. Consult your current quests, bookmark useful entries, and keep personal notes for another day.\n\nTo plan a craft, select a learned recipe in Professions and leave the window open. Type /pa recipe, enter a craft count, and choose Apply to save your material goals. Open /pa ledger to check what you still need. On an ingredient page, follow Used In to revisit a recipe you previewed, or choose Farming to find sources.\n\nLooking for gear for a PvP bracket? Type /pa item level:19 cloak, or change the level and item name. The filter checks recorded level requirements."
 
 local function settings()
     if type(PocketArchivistGuide) ~= "table" then PocketArchivistGuide = {} end

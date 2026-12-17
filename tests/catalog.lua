@@ -73,3 +73,15 @@ for _,kind in ipairs({"Item","Npc","Quest"}) do
     assert(missing.title=="Saved title" and missing.blocks[1].body:find("no field entry"))
 end
 print("1,000-record incremental search, ranking, typed IDs, entry details and unknown records passed")
+
+names[1], names[2], names[3], names[4], names[5] =
+    "Sturdy cloak", "Cloak of the watcher", "Cloak pattern", "Cloak of the hill", "Cloak of the river"
+i.class = function(id) return ({[1]=4,[2]=4,[3]=9,[4]=4,[5]=4})[id] end
+i.requiredLevel = function(id) return ({[1]=15,[2]=19,[3]=10,[4]=20})[id] end
+local gear = search("LEVEL:19 cloak", "Item")
+assert(#gear==2 and gear[1].id==2 and gear[2].id==1)
+assert(#search("level:19", "Item")==2)
+assert(#search("level:19 #4", "Item")==0 and search("level:20 #4", "Item")[1].id==4)
+local invalid, _, message = archive.NewSearch("level:0 cloak","Item")
+assert(not invalid and message)
+assert(#search("cloak", "Item")==5)
