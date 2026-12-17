@@ -1,14 +1,14 @@
 # Pocket Archivist
 
-**v1.0.0 — The First Edition** · WoW Forever · Requires QuestieDB
+**v1.1.0 — The Tradesman’s Ledger** · WoW Forever · Requires QuestieDB
 
 An in-game parchment field guide for WoW Forever. Search a quest, item or NPC for a landmark, drop source or turn-in. The book reads the installed QuestieDB database and your character's quest log. Handwritten directions cover selected quests.
 
 **Help → Sources** explains how Pocket Archivist uses QuestieDB and Wowhead. Copy a website address there to visit the projects or report a data issue.
 
-## In development · The Tradesman's Ledger
+## The Tradesman's Ledger
 
-The [stable release](https://github.com/HotsauceLover/PocketArchivist/releases/tag/v1.0.0) is The First Edition. The development build adds a per-character materials list. Try `/pa item 4306`, choose **Ledger**, set a total Silk Cloth target and save. Open `/pa ledger` to compare your goals with your bags. Click a material to find its sources. Bank contents are excluded.
+Keep a per-character materials list. Try `/pa item 4306`, choose **Ledger**, set a total Silk Cloth target and save. Open `/pa ledger` to compare your goals with your bags. Click a material to find its sources. Bank contents are excluded.
 
 Select a recipe in the open Professions window and type `/pa recipe`
 or choose Recipe in the Ledger. Enter the number of crafts to preview

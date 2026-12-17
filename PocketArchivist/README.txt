@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.0-beta.3 — The Tradesman's Ledger
+Pocket Archivist 1.1.0 — The Tradesman's Ledger
 An in-game field guide for WoW Forever
 
 Visit Help → Sources for credits, data limitations and copyable website links.

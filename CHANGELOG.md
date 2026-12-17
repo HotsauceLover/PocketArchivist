@@ -1,4 +1,15 @@
-# Pocket Archivist 1.1.0-beta.3 — The Tradesman's Ledger
+# Pocket Archivist 1.1.0 — The Tradesman's Ledger
+
+1. Select a learned recipe in Professions and leave the window open.
+2. Type `/pa recipe` and enter how many times you plan to craft it. The preview shows required totals, bag counts and shortages.
+3. Choose **Apply** to save material goals. Larger goals you already set stay in place.
+4. Open `/pa ledger` to check off your supplies as you gather them. An ingredient's **Used In** link reopens a remembered recipe. **Farming** shows recorded locations where available.
+
+- The Ledger and remembered recipes are kept per character. The preview uses the selected recipe from the game and supports fixed ingredients.
+- Suggested Paths include Heavy Thorium Ore, Demonsage and Moonroot.
+- The existing Help page includes the recipe walkthrough. Requires QuestieDB for WoW Forever.
+
+## Pocket Archivist 1.1.0-beta.3 — The Tradesman's Ledger
 
 Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
 

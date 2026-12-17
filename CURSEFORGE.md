@@ -12,6 +12,10 @@ Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse
 
 Suggestions depend on available records. A path can cross rough terrain. Live nodes and drops vary. Where Forever drop records are missing, cloth suggestions may use historical Classic reports with Forever creature locations.
 
+### Plan a craft
+
+Select a learned recipe in Professions, leave the window open and type `/pa recipe`. Enter a craft count to see how much you need and choose **Apply** to save material goals. Check them later with `/pa ledger`, or follow **Used In** from an ingredient to reopen a remembered recipe.
+
 ### A page between friends
 
 Bookmark an entry or write a personal note. Notes and bookmarks follow you across characters, while each character keeps their own recent history. **Share** lets you choose a detail, prepare a whisper or chat message and edit it before sending. The other player can read it in ordinary chat.
