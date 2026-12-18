@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.7 — Before the Gates
+# Pocket Archivist 1.1.1-beta.8 — Before the Gates
+
+Help shortcuts open in their own panels over your current entry. Closing them leaves the entry where you were reading. With Greet me on every visit selected, a farewell no longer suppresses the next greeting.
+
+## Pocket Archivist 1.1.1-beta.7 — Before the Gates
 
 The question-mark Help menu gives quick access to the three guidance levels and the existing Help pages. The Introduction uses one button to switch factions. Sound is opaque and shows the automatically selected race in each voice column.
 

@@ -38,6 +38,7 @@ guide.releases = {
     {version = "1.1.1-beta.5", name = "Before the Gates", text = "Map opens the zone directly when there is one, or offers a continent and zone picker with the current zone first when relevant. Farming handles map markings. NPC pages support Farming with recorded creature locations and Suggested Areas where enough spawns are known. Help tabs have more space and the Introduction uses available Forever faction art."},
     {version = "1.1.1-beta.6", name = "Before the Gates", text = "Help keeps the opposite faction introduction available from every manual tab. Introduction returns to your own faction. Corner crests sit on a single parchment page. Sound offers separate greeting and farewell voice selections under each faction, with your faction first."},
     {version = "1.1.1-beta.7", name = "Before the Gates", text = "The question-mark Help menu gives quick access to the three guidance levels and the existing Help pages. The Introduction uses one button to switch factions. Sound is opaque and shows the automatically selected race in each voice column."},
+    {version = "1.1.1-beta.8", name = "Before the Gates", text = "Help shortcuts open in their own panels over your current entry. Closing them leaves the entry where you were reading. With Greet me on every visit selected, a farewell no longer suppresses the next greeting."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

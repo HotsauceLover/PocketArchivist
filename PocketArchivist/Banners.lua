@@ -140,16 +140,17 @@ function banners.Open()
     streak = lastOpen and now - lastOpen < 2 and streak + 1 or 1
     lastOpen = now
     local first = not banners.Visited()
-    if streak >= 4 and (not lastGrumble or now-lastGrumble > 45) then
+    if s.voice == "always" then
+        play(race[3])
+        lastVoice = now
+    elseif streak >= 4 and (not lastGrumble or now-lastGrumble > 45) then
         if not lastVoice or now-lastVoice >= 2 then
             play(race[5])
             lastGrumble, lastVoice, streak = now, now, 0
         end
-    elseif first or s.voice == "always" then
-        if first or not lastVoice or now-lastVoice >= 3 then
-            play(race[3])
-            lastVoice = now
-        end
+    elseif first then
+        play(race[3])
+        lastVoice = now
     end
 end
 function banners.Close()

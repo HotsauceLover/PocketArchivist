@@ -1123,7 +1123,8 @@ local function indexPager(index, owner, turn)
     owner.count:SetPoint("CENTER", index, "BOTTOM", 0, 23)
     index:EnableMouseWheel(true)
     index:SetScript("OnMouseWheel", function(_, delta)
-        if book.mapDialog and book.mapDialog:IsVisible() then return end
+        if book.mapDialog and book.mapDialog:IsVisible()
+            or book.helpPopup and book.helpPopup:IsVisible() then return end
         if delta < 0 and owner.next:IsEnabled() then turn(1)
         elseif delta > 0 and owner.prev:IsEnabled() then turn(-1) end
     end)
@@ -1253,9 +1254,18 @@ local function createNoteEditor(parent)
     return editor
 end
 
-local function createGuidePage(parent)
+local function createGuidePage(parent, popup)
     local guide = archive.Guide
     local page = paper(parent, 12, WIDTH - 24, 1)
+    if popup then
+        page:ClearAllPoints()
+        page:SetPoint("CENTER")
+        page:SetSize(WIDTH - 76, HEIGHT - 108)
+        page:EnableMouse(true)
+    end
+    local function navigate(view)
+        if popup then page:Display(view, false) else archive.ShowGuide(view) end
+    end
     page.welcomeTab = button(page, "Introduction", 156)
     page.welcomeTab:SetPoint("TOPLEFT", 46, -12)
     page.welcomeTab:SetScript("OnClick", function()
@@ -1268,16 +1278,16 @@ local function createGuidePage(parent)
                 return
             end
         end
-        archive.ShowGuide("welcome")
+        navigate("welcome")
     end)
     page.notesTab = button(page, "Release notes", 102)
     page.notesTab:SetPoint("LEFT", page.welcomeTab, "RIGHT", 5, 0)
-    page.notesTab:SetScript("OnClick", function() archive.ShowGuide("updates") end)
+    page.notesTab:SetScript("OnClick", function() navigate("updates") end)
     page.sourcesTab = button(page, "Sources", 74)
     page.sourcesTab:SetPoint("LEFT", page.notesTab, "RIGHT", 5, 0)
-    page.sourcesTab:SetScript("OnClick", function() archive.ShowGuide("sources") end)
+    page.sourcesTab:SetScript("OnClick", function() navigate("sources") end)
 
-    local scroll = CreateFrame("ScrollFrame", "PocketArchivistGuideScroll", page, "UIPanelScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", popup and "PocketArchivistHelpPopupScroll" or "PocketArchivistGuideScroll", page, "UIPanelScrollFrameTemplate")
     scroll.scrollBarHideable = true
     local sheet = CreateFrame("Frame", nil, scroll)
     sheet:SetSize(page:GetWidth() - 108, 1)
@@ -1339,7 +1349,7 @@ local function createGuidePage(parent)
     local hint = font(page, "GameFontHighlightSmall", SEPIA)
     hint:SetPoint("BOTTOMLEFT", 46, 26)
     hint:SetText("You can revisit this introduction in Help.")
-    local auto = CreateFrame("CheckButton", "PocketArchivistAutoUpdates", page, "UICheckButtonTemplate")
+    local auto = CreateFrame("CheckButton", popup and "PocketArchivistPopupAutoUpdates" or "PocketArchivistAutoUpdates", page, "UICheckButtonTemplate")
     auto:SetPoint("BOTTOMLEFT", 42, 17)
     auto:SetSize(26, 26)
     auto.Text:SetText("Show update pages automatically")
@@ -1362,7 +1372,7 @@ local function createGuidePage(parent)
     sound:SetPoint("TOPRIGHT", -64, -12)
     local appearance = button(page, "Appearance", 104)
     appearance:SetPoint("LEFT", page.sourcesTab, "RIGHT", 8, 0)
-    local colors = CreateFrame("Frame", nil, page, "BackdropTemplate")
+    local colors = CreateFrame("Frame", nil, popup and parent or page, "BackdropTemplate")
     colors:SetFrameLevel(page:GetFrameLevel()+40)
     colors:SetSize(382, 202)
     colors:SetPoint("CENTER")
@@ -1403,10 +1413,13 @@ local function createGuidePage(parent)
     swatch("teal", "Original teal", 203)
     local closeColors = button(colors, "Done", 76)
     closeColors:SetPoint("BOTTOMRIGHT", -18, 15)
-    closeColors:SetScript("OnClick", function() colors:Hide() end)
+    closeColors:SetScript("OnClick", function()
+        colors:Hide()
+        if popup and not page:IsShown() then parent:Hide() end
+    end)
     page.appearance, page.swatches, page.closeColors = appearance, swatches, closeColors
 
-    local panelBox = CreateFrame("Frame", nil, page, "BackdropTemplate")
+    local panelBox = CreateFrame("Frame", nil, popup and parent or page, "BackdropTemplate")
     panelBox:SetFrameLevel(page:GetFrameLevel()+40)
     panelBox:SetSize(610, 382)
     panelBox:SetPoint("CENTER")
@@ -1502,7 +1515,10 @@ local function createGuidePage(parent)
     page.voiceChoices = voiceChoices
     local done = button(panelBox, "Done", 76)
     done:SetPoint("BOTTOMRIGHT", -18, 15)
-    done:SetScript("OnClick", function() panelBox:Hide() end)
+    done:SetScript("OnClick", function()
+        panelBox:Hide()
+        if popup and not page:IsShown() then parent:Hide() end
+    end)
     appearance:SetScript("OnClick", function()
         panelBox:Hide()
         syncColors()
@@ -1513,7 +1529,11 @@ local function createGuidePage(parent)
         refresh()
         panelBox:SetShown(not panelBox:IsShown())
     end)
-    page:SetScript("OnHide", function() panelBox:Hide() colors:Hide() end)
+    function page:CloseSettings()
+        panelBox:Hide()
+        colors:Hide()
+    end
+    page:SetScript("OnHide", page.CloseSettings)
     page.sound, page.audio, page.done = sound, options, done
 
     function page:Display(view, automatic, alternate)
@@ -1541,7 +1561,7 @@ local function createGuidePage(parent)
         self.view = view
         showChoice()
         local welcome = view == "welcome"
-        local first = welcome and guide.FirstVisit()
+        local first = not popup and welcome and guide.FirstVisit()
         self:Show()
         self.welcomeTab:SetShown(not automatic)
         self.notesTab:SetShown(not automatic)
@@ -1581,12 +1601,15 @@ local function createGuidePage(parent)
         sheet:SetHeight(math.ceil(height) + 4)
         scroll:ClearAllPoints()
         scroll:SetPoint("TOPLEFT", 46, -50)
-        scroll:SetPoint("BOTTOMRIGHT", -62, 150)
+        scroll:SetPoint("BOTTOMRIGHT", -62, popup and 54 or 150)
         scroll:SetVerticalScroll(0)
         hint:SetShown(first)
-        auto:SetShown(view == "updates")
+        auto:SetShown(not popup and view == "updates")
         auto:SetChecked(guide.AutoUpdates())
-        self.accept:SetText(first and "Open the Archive" or "Return to the Archive")
+        prompt:SetShown(not popup)
+        description:SetShown(not popup)
+        for _, choice in ipairs(self.choices) do choice:SetShown(not popup) end
+        self.accept:SetText(popup and "Done" or (first and "Open the Archive" or "Return to the Archive"))
     end
     page:Hide()
     return page
@@ -1604,6 +1627,28 @@ local function leaveGuide()
         end
         if book.selected then selectEntry(book.selected, false, book.entryTitle) end
     end
+end
+
+local function createHelpPopup(bookFrame)
+    local host = CreateFrame("Frame", nil, bookFrame)
+    host:SetAllPoints()
+    host:SetFrameLevel(bookFrame:GetFrameLevel() + 35)
+    host:EnableMouse(true)
+    host:EnableMouseWheel(true)
+    host:SetScript("OnMouseWheel", function() end)
+    local page = createGuidePage(host, true)
+    page.accept:SetScript("OnClick", function() host:Hide() end)
+    host:SetScript("OnHide", function()
+        page:Hide()
+        page:CloseSettings()
+    end)
+    function host:Open(view, settings)
+        self:Show()
+        if settings then page[settings]:Click() else page:Display(view, false) end
+    end
+    host.page = page
+    host:Hide()
+    return host
 end
 
 local function createHelpMenu(parent)
@@ -1651,10 +1696,9 @@ local function createHelpMenu(parent)
         local control = button(menu, text, 137)
         control:SetPoint("TOPLEFT", x, -y)
         control:SetScript("OnClick", function()
-            if archive.ShowGuide(view) then
-                menu:Hide()
-                if settings then parent.guidePage[settings]:Click() end
-            end
+            menu:Hide()
+            if not parent.helpPopup then parent.helpPopup = createHelpPopup(parent) end
+            parent.helpPopup:Open(view, settings)
         end)
     end
     shortcut("Introduction", 18, 169, "welcome")
@@ -1906,6 +1950,7 @@ local function createBook()
         if f.mapDialog then f.mapDialog:Hide() end
         if f.shareDialog then f.shareDialog:Hide() end
         if f.helpMenu then f.helpMenu:Hide() end
+        if f.helpPopup then f.helpPopup:Hide() end
         if f.ledger then f.ledger:Hide() end
         leaveGuide()
         input:ClearFocus()
@@ -1931,6 +1976,7 @@ local function open(kind, query)
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
     if window.helpMenu then window.helpMenu:Hide() end
+    if window.helpPopup then window.helpPopup:Hide() end
     if window.ledger then window.ledger:Hide() end
     leaveGuide()
     if not window:IsShown() then archive.Banners.Open() end
@@ -1961,6 +2007,7 @@ function archive.ShowGuide(view, automatic)
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
     if window.helpMenu then window.helpMenu:Hide() end
+    if window.helpPopup then window.helpPopup:Hide() end
     if window.ledger then window.ledger:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")

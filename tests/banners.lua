@@ -104,3 +104,14 @@ now=now+5
 b.Open()
 assert(sounds[#sounds]==5940)
 b.Close()
+
+-- A farewell immediately before reopening must not suppress an every-visit greeting.
+now=now+4
+b.Open()
+now=now+4
+b.Close()
+assert(sounds[#sounds]==5923)
+now=now+.1
+b.Open()
+assert(sounds[#sounds]==5940)
+b.Close()
