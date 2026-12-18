@@ -504,14 +504,20 @@ function archive.ReadEntry(kind, id, savedTitle)
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
         page.farmSources = sources
+        local showBracketNote = false
         for _, key in ipairs({"pve", "pvp", "hybrid"}) do
             local guide = archive.GearGuides and archive.GearGuides[key]
             for _, pick in ipairs(guide and guide.picks or {}) do
                 if pick.id == id then
                     addBlock(page, guide.title, pick.text .. "\n" .. guide.reference).level = 1
+                    showBracketNote = showBracketNote or key == "pvp" or key == "hybrid"
                     break
                 end
             end
+        end
+        if showBracketNote then
+            addBlock(page, "Staying in your PvP bracket?",
+                "|cff174e60|Hpa:MarksWarning|hMarks of Honor and experience|h|r").level = 1
         end
         local usedIn = archive.Recipes and archive.Recipes.UsedIn(id) or {}
         if #usedIn > 0 then

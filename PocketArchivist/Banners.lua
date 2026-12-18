@@ -126,6 +126,13 @@ end
 local function bookSound(id)
     if guide.Settings().bookSounds ~= false then play(id) end
 end
+-- Native Warsong Gulch flag pickup variants.
+local flagPickup = {Alliance = 8174, Horde = 8212}
+function banners.BracketWarning()
+    local id = flagPickup[banners.Faction()]
+    if id then bookSound(id) end
+end
+
 local opened, lastOpen, streak, lastVoice, lastGrumble
 function banners.Turn()
     if opened then bookSound(836) end

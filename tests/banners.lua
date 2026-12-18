@@ -115,3 +115,15 @@ now=now+.1
 b.Open()
 assert(sounds[#sounds]==5940)
 b.Close()
+
+prefs.bookSounds = true
+side = "Alliance"
+b.BracketWarning()
+assert(sounds[#sounds] == 8174)
+side = "Horde"
+b.BracketWarning()
+assert(sounds[#sounds] == 8212)
+prefs.bookSounds = false
+local total = #sounds
+b.BracketWarning()
+assert(#sounds == total)

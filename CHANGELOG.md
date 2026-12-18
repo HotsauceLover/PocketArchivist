@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.2 — Between Battles
+# Pocket Archivist 1.1.2-beta.3 — Between Battles
+
+PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on.
+
+## Pocket Archivist 1.1.2-beta.2 — Between Battles
 
 Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available.
 

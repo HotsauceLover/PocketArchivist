@@ -43,6 +43,7 @@ guide.releases = {
     {version = "1.1.1", name = "Before the Gates", page = true, text = "A few pages for the road to your next dungeon or battleground.\n\nTry /pa item level:19 slot:ring to browse gear, or use /pa item guide:pve and /pa item guide:pvp for the first Warlock guides.\n\nMap opens your chosen zone. Farming keeps the marking tools and can now show creature spawns from NPC pages. The question mark opens Help without losing your place. Choose your greeting and farewell voices in Sound."},
     {version = "1.1.2-beta.1", name = "Between Battles", text = "Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both."},
     {version = "1.1.2-beta.2", name = "Between Battles", text = "Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available."},
+    {version = "1.1.2-beta.3", name = "Between Battles", text = "PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

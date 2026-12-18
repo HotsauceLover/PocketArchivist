@@ -73,6 +73,38 @@ local function opaquePanel(frame)
     backing:SetColorTexture(0.19, 0.13, 0.085, 1)
 end
 
+local function showMarksWarning(parent)
+    if not parent.marksWarning then
+        local overlay = CreateFrame("Frame", nil, parent.pages)
+        overlay:SetAllPoints()
+        overlay:SetFrameLevel(parent:GetFrameLevel() + 38)
+        overlay:EnableMouse(true)
+        overlay:EnableMouseWheel(true)
+        overlay:SetScript("OnMouseWheel", function() end)
+        local box = CreateFrame("Frame", nil, overlay, "BackdropTemplate")
+        box:SetSize(430, 180)
+        box:SetPoint("CENTER")
+        opaquePanel(box)
+        local title = font(box, "GameFontNormalLarge", GOLD)
+        title:SetPoint("TOPLEFT", 22, -18)
+        title:SetText("Marks of Honor and experience")
+        local body = font(box, "GameFontHighlight", GOLD)
+        body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
+        body:SetWidth(386)
+        body:SetSpacing(3)
+        body:SetText("Playing Warsong Gulch does not award character XP. Turning in Marks of Honor can.\n\n"
+            .. "If you plan to stay at level 19, 29, 39 or 49, check your XP bar before turning in your marks.")
+        local done = button(box, "Done", 78)
+        done:SetPoint("BOTTOMRIGHT", -18, 14)
+        done:SetScript("OnClick", function() overlay:Hide() end)
+        parent.marksWarning = overlay
+    end
+    parent.search:ClearFocus()
+    parent.copy:Hide()
+    parent.marksWarning:Show()
+    archive.Banners.BracketWarning()
+end
+
 local function copyText(title, value, sourceBlock)
     local dialog = book.copy
     dialog.sourceBlock, dialog.sourceIndex = sourceBlock, 0
@@ -853,6 +885,7 @@ end
 
 local function selectEntry(id, preserve, title, restore)
     hideItemTooltip(book.titleHover)
+    if book.marksWarning then book.marksWarning:Hide() end
     book.titleHover:SetShown(book.kind == "Item" and id ~= nil)
     local expanded, scroll = {}, 0
     local level = archive.Guide.Level()
@@ -1093,6 +1126,10 @@ local function displayLookup(view)
 end
 
 followLink = function(target)
+    if target == "pa:MarksWarning" then
+        showMarksWarning(book)
+        return
+    end
     local kind, number = target:match("^pa:(%a+):(%d+)$")
     local id = tonumber(number)
     if kind == "Recipe" and id then
@@ -1152,7 +1189,8 @@ local function indexPager(index, owner, turn)
     index:EnableMouseWheel(true)
     index:SetScript("OnMouseWheel", function(_, delta)
         if book.mapDialog and book.mapDialog:IsVisible()
-            or book.helpPopup and book.helpPopup:IsVisible() then return end
+            or book.helpPopup and book.helpPopup:IsVisible()
+            or book.marksWarning and book.marksWarning:IsVisible() then return end
         if delta < 0 and owner.next:IsEnabled() then turn(1)
         elseif delta > 0 and owner.prev:IsEnabled() then turn(-1) end
     end)
@@ -1995,6 +2033,7 @@ local function createBook()
         if f.shareDialog then f.shareDialog:Hide() end
         if f.helpMenu then f.helpMenu:Hide() end
         if f.helpPopup then f.helpPopup:Hide() end
+        if f.marksWarning then f.marksWarning:Hide() end
         if f.ledger then f.ledger:Hide() end
         leaveGuide()
         input:ClearFocus()
@@ -2021,6 +2060,7 @@ local function open(kind, query)
     if window.shareDialog then window.shareDialog:Hide() end
     if window.helpMenu then window.helpMenu:Hide() end
     if window.helpPopup then window.helpPopup:Hide() end
+    if window.marksWarning then window.marksWarning:Hide() end
     if window.ledger then window.ledger:Hide() end
     leaveGuide()
     if not window:IsShown() then archive.Banners.Open() end
@@ -2052,6 +2092,7 @@ function archive.ShowGuide(view, automatic)
     if window.shareDialog then window.shareDialog:Hide() end
     if window.helpMenu then window.helpMenu:Hide() end
     if window.helpPopup then window.helpPopup:Hide() end
+    if window.marksWarning then window.marksWarning:Hide() end
     if window.ledger then window.ledger:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")
