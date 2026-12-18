@@ -44,6 +44,7 @@ guide.releases = {
     {version = "1.1.2-beta.1", name = "Between Battles", text = "Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both."},
     {version = "1.1.2-beta.2", name = "Between Battles", text = "Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available."},
     {version = "1.1.2-beta.3", name = "Between Battles", text = "PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on."},
+    {version = "1.1.2-beta.4", name = "Between Battles", text = "The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

@@ -92,8 +92,8 @@ local function showMarksWarning(parent)
         body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
         body:SetWidth(386)
         body:SetSpacing(3)
-        body:SetText("Playing Warsong Gulch does not award character XP. Turning in Marks of Honor can.\n\n"
-            .. "If you plan to stay at level 19, 29, 39 or 49, check your XP bar before turning in your marks.")
+        body:SetText("Staying in your bracket? Turning in Marks of Honor can award character XP.\n\n"
+            .. "Check the quest reward and your XP bar before you turn them in.")
         local done = button(box, "Done", 78)
         done:SetPoint("BOTTOMRIGHT", -18, 14)
         done:SetScript("OnClick", function() overlay:Hide() end)

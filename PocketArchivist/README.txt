@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.2-beta.3 — Between Battles
+Pocket Archivist 1.1.2-beta.4 — Between Battles
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,

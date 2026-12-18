@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.3 — Between Battles
+# Pocket Archivist 1.1.2-beta.4 — Between Battles
+
+The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket.
+
+## Pocket Archivist 1.1.2-beta.3 — Between Battles
 
 PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on.
 
