@@ -30,6 +30,8 @@ The first curated PvE and PvP guides cover selected Warlock slots. Use `/pa item
 
 ## In development · Between Battles
 
+Open **Gear** beside **Quests**, **Items**, and **NPCs**. Choose a class, specialization, and PvE level or PvP bracket cap. **Copy search** selects the phrase for Ctrl+C or Command+C on Mac. Paste it into Wowhead or a web search to find gear references.
+
 Try `/pa item guide:hybrid` for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
 
 ## Install

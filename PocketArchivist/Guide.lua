@@ -49,6 +49,7 @@ guide.releases = {
     {version = "1.1.2-beta.6", name = "Between Battles", text = "Open Commands from the question-mark menu or type /pa commands for a copyable index of lookups, gear, crafting and book controls. Show me in Release notes opens the Hybrid gear list and highlights the first item to try its tooltip. Back returns to the notes."},
     {version = "1.1.2-beta.7", name = "Between Battles", text = "Command Copy opens a focused text box above the cheat sheet. If the client requires keyboard copying, use Ctrl+C or Command+C while the command is selected."},
     {version = "1.1.2-beta.8", name = "Between Battles", text = "Fixed the blocked-action warning introduced in beta 7. WoW reserves direct clipboard access for the Blizzard UI. Copy now selects the text for Ctrl+C or Command+C on Mac."},
+    {version = "1.1.2-beta.9", name = "Between Battles", text = "Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

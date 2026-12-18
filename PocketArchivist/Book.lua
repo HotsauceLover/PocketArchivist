@@ -904,7 +904,7 @@ local function selectEntry(id, preserve, title, restore)
     elseif restore and id == restore.id then
         expanded, scroll = restore.expanded, restore.scroll
         level = restore.level or level
-    else
+    elseif not book.gearActive then
         book.copy:Hide()
     end
     book.pages:SetScript("OnUpdate", nil)
@@ -1102,7 +1102,22 @@ local function search(wait)
     end)
 end
 
+local function setGearView(active)
+    if not book.gearPage or active == book.gearActive then return end
+    book.gearActive = active
+    book.search:ClearFocus()
+    book.copy:Hide()
+    book.lookupIndex:SetShown(not active)
+    book.lookupRight:SetShown(not active)
+    book.entryActions:SetShown(not active)
+    book.gearClassList:SetShown(active)
+    book.gearPage:SetShown(active)
+    book.gearTab:SetEnabled(not active)
+    for kind, tab in pairs(book.tabs) do tab:SetEnabled(active or kind ~= book.kind) end
+end
+
 local function setQuery(kind, query)
+    setGearView(false)
     book.kind = kind
     for key, tab in pairs(book.tabs) do tab:SetEnabled(key ~= kind) end
     book.search:SetText(query)
@@ -1112,6 +1127,7 @@ end
 -- Set the query before the edit box fires OnTextChanged. This is a completed
 -- lookup, so there is no asynchronous search to overwrite the restored page.
 local function displayLookup(view)
+    setGearView(false)
     book.search:ClearFocus()
     book.copy:Hide()
     closeNotebook()
@@ -1448,6 +1464,7 @@ local function createGuidePage(parent, popup)
         local list = archive.NewSearch(query, "Item")()
         if #list == 0 then archive.Chat("The example gear was not found in QuestieDB.") return end
         local notesScroll, automaticNotes = scroll:GetVerticalScroll(), page.automaticNotes
+        local fromGear = book.gearActive
         local choice = {
             kind = book.kind, id = book.selected, page = book.page, matches = book.matches,
             query = book.query or "", input = book.search:GetText(), status = book.status:GetText(),
@@ -1461,6 +1478,7 @@ local function createGuidePage(parent, popup)
             book.demoReturn = nil
             if book.demoHighlight then book.demoHighlight:Hide() end
             displayLookup(choice)
+            if fromGear then setGearView(true) end
             if popup then parent:Open("updates") else
                 book.pages:Hide()
                 page:Display("updates", automaticNotes)
@@ -1897,6 +1915,133 @@ local function createHelpMenu(parent)
     return menu
 end
 
+local function createGearPage(parent, index)
+    local gear = archive.GearSearch
+    local page = paper(parent.pages, 262, WIDTH - 274, 1)
+    local classes = CreateFrame("Frame", nil, index)
+    classes:SetAllPoints()
+    local function label(frame, text, x, y, style)
+        local result = font(frame, style or "GameFontNormal", INK)
+        result:SetPoint("TOPLEFT", x, -y)
+        result:SetText(text)
+        return result
+    end
+
+    label(page, "Gear search", 20, 20, "QuestTitleFont")
+    label(classes, "Class", 16, 46)
+    label(page, "Specialization", 20, 68)
+    label(page, "Playstyle", 20, 132)
+    local targetLabel = label(page, "Level", 20, 196)
+    label(page, "Search phrase", 20, 272)
+    local preview = label(page, "", 20, 297, "GameFontHighlight")
+    preview:SetWidth(page:GetWidth() - 40)
+    local copy = button(page, "Copy search", 112)
+    copy:SetPoint("TOPLEFT", 20, -345)
+    local site = button(page, "Wowhead link", 112)
+    site:SetPoint("LEFT", copy, "RIGHT", 8, 0)
+    site:SetScript("OnClick", function()
+        copyText("Copy Wowhead address", "https://www.wowhead.com/forever/")
+    end)
+    local instructions = label(page, "Paste the phrase into Wowhead or your web search.", 20, 383,
+        "GameFontHighlightSmall")
+    instructions:SetWidth(page:GetWidth() - 40)
+
+    local _, playerClass = UnitClass("player")
+    local playerLevel = UnitLevel("player")
+    local startLevel = math.max(1, math.min(60, playerLevel or 1))
+    local class, spec, mode, bracket = gear.classes[1], "any", "pve", 60
+    local classButtons, specButtons, bracketButtons = {}, {}, {}
+    local specIDs = {}
+    for _, cap in ipairs(gear.brackets) do
+        if startLevel <= cap then bracket = cap break end
+    end
+
+    local level = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
+    level:SetSize(72, 24)
+    level:SetPoint("TOPLEFT", 26, -218)
+    level:SetAutoFocus(false)
+    level:SetMaxLetters(2)
+    level:SetText(tostring(startLevel))
+    level:SetScript("OnEnterPressed", level.ClearFocus)
+    level:SetScript("OnEscapePressed", level.ClearFocus)
+
+    local pve, pvp = button(page, "PvE", 88), button(page, "PvP", 88)
+    pve:SetPoint("TOPLEFT", 20, -153)
+    pvp:SetPoint("LEFT", pve, "RIGHT", 6, 0)
+    local query
+    local function refreshQuery()
+        local target = mode == "pvp" and bracket or tonumber(level:GetText():match("^%d+$"))
+        query = target and target >= 1 and target <= 60 and gear.Query(class, spec, mode, target) or nil
+        preview:SetText(query or "Enter a level from 1 to 60.")
+        copy:SetEnabled(query ~= nil)
+    end
+    local function selectMode(value)
+        mode = value
+        level:ClearFocus()
+        level:SetShown(mode == "pve")
+        targetLabel:SetText(mode == "pve" and "Level" or "Bracket cap")
+        pve:SetEnabled(mode ~= "pve")
+        pvp:SetEnabled(mode ~= "pvp")
+        for cap, control in pairs(bracketButtons) do
+            control:SetShown(mode == "pvp")
+            control:SetEnabled(cap ~= bracket)
+        end
+        refreshQuery()
+    end
+    for i, cap in ipairs(gear.brackets) do
+        local control = button(page, tostring(cap), 60)
+        control:SetPoint("TOPLEFT", 20 + (i - 1) * 66, -218)
+        control:SetScript("OnClick", function()
+            bracket = cap
+            selectMode("pvp")
+        end)
+        bracketButtons[cap] = control
+    end
+    for i = 1, 4 do
+        local control = button(page, "", 112)
+        control:SetPoint("TOPLEFT", 20 + (i - 1) * 118, -90)
+        control:SetScript("OnClick", function()
+            spec = specIDs[i]
+            for position, item in ipairs(specButtons) do item:SetEnabled(i ~= position) end
+            refreshQuery()
+        end)
+        specButtons[i] = control
+    end
+    local function selectClass(value)
+        class, spec = value, "any"
+        specIDs = {}
+        for id in pairs(class.specs) do specIDs[#specIDs + 1] = id end
+        table.sort(specIDs)
+        table.insert(specIDs, 1, "any")
+        for i, control in ipairs(specButtons) do
+            control:SetText(class.specs[specIDs[i]] or "Any spec")
+            control:SetEnabled(i ~= 1)
+        end
+        for id, control in pairs(classButtons) do control:SetEnabled(id ~= class.id) end
+        refreshQuery()
+    end
+    for i, choice in ipairs(gear.classes) do
+        local control = button(classes, choice.name, 214)
+        control:SetPoint("TOPLEFT", 16, -65 - (i - 1) * 34)
+        control:SetScript("OnClick", function() selectClass(choice) end)
+        classButtons[choice.id] = control
+        if choice.id == playerClass then class = choice end
+    end
+    level:SetScript("OnTextChanged", refreshQuery)
+    pve:SetScript("OnClick", function() selectMode("pve") end)
+    pvp:SetScript("OnClick", function() selectMode("pvp") end)
+    copy:SetScript("OnClick", function()
+        level:ClearFocus()
+        if query then copyText("Copy gear search", query) end
+    end)
+    page:SetScript("OnHide", function() level:ClearFocus() end)
+    selectClass(class)
+    selectMode(mode)
+    classes:Hide()
+    page:Hide()
+    return page, classes
+end
+
 local function createBook()
     local f = CreateFrame("Frame", "PocketArchivistBook", UIParent, "BackdropTemplate")
     f:Hide()
@@ -1949,6 +2094,10 @@ local function createBook()
     f.pages:SetAllPoints()
     local index = paper(f.pages, 12, 247, 0.95)
     f.index = index
+    f.lookupIndex = CreateFrame("Frame", nil, index)
+    f.lookupIndex:SetAllPoints()
+    f.entryActions = CreateFrame("Frame", nil, f.pages)
+    f.entryActions:SetAllPoints()
     f.notebookButton = button(f.pages, "Notebook", 106)
     f.notebookButton:SetPoint("RIGHT", f.closeButton, "LEFT", -5, 0)
     f.helpButton = button(f.pages, "?", 30)
@@ -1970,6 +2119,7 @@ local function createBook()
     f.notebookButton:SetScript("OnClick", function()
         archive.Banners.Turn()
         if f.notebook and f.notebook:IsShown() then closeNotebook() return end
+        setGearView(false)
         f.search:ClearFocus()
         f.copy:Hide()
         index:Hide()
@@ -1978,7 +2128,7 @@ local function createBook()
         f.notebook:Refresh()
         f.notebookButton:SetText("Back to index")
     end)
-    f.back = button(f.pages, "Back", 54)
+    f.back = button(f.entryActions, "Back", 54)
     f.back:SetPoint("RIGHT", f.helpButton, "LEFT", -5, 0)
     f.back:SetScript("OnClick", function()
         if f.demoReturn then f.demoReturn() return end
@@ -1987,10 +2137,11 @@ local function createBook()
     end)
     clearTrail()
     local right = paper(f.pages, 262, WIDTH - 274, 1)
+    f.lookupRight = right
     f.kind, f.tabs = "Quest", {}
     for i, kind in ipairs({"Quest", "Item", "Npc"}) do
-        local tab = button(index, labels[kind], 72)
-        tab:SetPoint("TOPLEFT", 12 + (i - 1) * 75, -9)
+        local tab = button(index, labels[kind], 55)
+        tab:SetPoint("TOPLEFT", 10 + (i - 1) * 58, -9)
         tab:SetEnabled(kind ~= f.kind)
         tab:SetScript("OnClick", function()
             setQuery(kind, f.search:GetText())
@@ -1999,19 +2150,27 @@ local function createBook()
         end)
         f.tabs[kind] = tab
     end
-    local input = CreateFrame("EditBox", "PocketArchivistSearch", index, "InputBoxTemplate")
+    f.gearTab = button(index, "Gear", 55)
+    f.gearTab:SetPoint("TOPLEFT", 184, -9)
+    f.gearTab:SetScript("OnClick", function()
+        if not f.gearPage then f.gearPage, f.gearClassList = createGearPage(f, index) end
+        if f.helpMenu then f.helpMenu:Hide() end
+        archive.Banners.Turn()
+        setGearView(true)
+    end)
+    local input = CreateFrame("EditBox", "PocketArchivistSearch", f.lookupIndex, "InputBoxTemplate")
     input:SetSize(215, 26)
     input:SetPoint("TOPLEFT", 21, -37)
     input:SetAutoFocus(false)
     input:SetMaxLetters(100)
     f.search = input
-    f.status = font(index, "GameFontHighlightSmall", SEPIA)
+    f.status = font(f.lookupIndex, "GameFontHighlightSmall", SEPIA)
     f.status:SetPoint("TOPLEFT", 16, -71)
     f.status:SetText("Enter a quest name or ID.")
 
     f.rows, f.blocks, f.matches, f.page = {}, {}, {}, 1
     for i = 1, ROWS do
-        local row = indexRow(index, i)
+        local row = indexRow(f.lookupIndex, i)
         row:SetScript("OnEnter", function(self)
             if i == 1 and f.demoHighlight then f.demoHighlight:Hide() end
             if f.kind == "Item" then showItemTooltip(self, self.questID) end
@@ -2026,7 +2185,7 @@ local function createBook()
         row:Hide()
         f.rows[i] = row
     end
-    indexPager(index, f, function(delta) archive.Banners.Turn() showPage(f.page + delta) end)
+    indexPager(f.lookupIndex, f, function(delta) archive.Banners.Turn() showPage(f.page + delta) end)
 
     f.scroll = CreateFrame("ScrollFrame", "PocketArchivistScroll", right, "UIPanelScrollFrameTemplate")
     f.scroll:SetPoint("TOPLEFT", 21, -16)
@@ -2100,7 +2259,7 @@ local function createBook()
         end
     end
     archive.Pins.Changed()
-    f.shareButton = button(f.pages, "Share", 56)
+    f.shareButton = button(f.entryActions, "Share", 56)
     f.shareButton:SetPoint("RIGHT", f.clearPins, "LEFT", -5, 0)
     f.shareButton:SetScript("OnClick", function()
         if not f.selected then return end
@@ -2109,7 +2268,7 @@ local function createBook()
         f.shareDialog = f.shareDialog or createShareDialog(f)
         f.shareDialog:Open()
     end)
-    f.farming = button(f.pages, "Farming", 82)
+    f.farming = button(f.entryActions, "Farming", 82)
     f.farming:SetHeight(26)
     f.farming:SetPoint("RIGHT", f.shareButton, "LEFT", -5, 0)
     f.farming:SetScript("OnClick", function()
@@ -2119,7 +2278,7 @@ local function createBook()
         f.mapDialog = f.mapDialog or createMapDialog(f)
         f.mapDialog:Farm(f.farmIndex)
     end)
-    f.ledgerButton = button(f.pages, "Ledger", 70)
+    f.ledgerButton = button(f.entryActions, "Ledger", 70)
     f.ledgerButton:SetPoint("RIGHT", f.farming, "LEFT", -5, 0)
     f.openLedger = function(recipe)
         input:ClearFocus()
@@ -2149,6 +2308,7 @@ local function createBook()
         if f.marksWarning then f.marksWarning:Hide() end
         if f.ledger then f.ledger:Hide() end
         leaveGuide()
+        setGearView(false)
         input:ClearFocus()
         f.copy:Hide()
         if f.noteEditor then f.noteEditor:Hide() end

@@ -1,5 +1,28 @@
 local _, archive = ...
 
+local search = {
+    brackets = {19, 29, 39, 49, 60},
+    classes = {
+        {id = "DRUID", name = "Druid", specs = {balance = "Balance", feral = "Feral", restoration = "Restoration"}},
+        {id = "HUNTER", name = "Hunter", specs = {beast_mastery = "Beast Mastery", marksmanship = "Marksmanship", survival = "Survival"}},
+        {id = "MAGE", name = "Mage", specs = {arcane = "Arcane", fire = "Fire", frost = "Frost"}},
+        {id = "PALADIN", name = "Paladin", specs = {holy = "Holy", protection = "Protection", retribution = "Retribution"}},
+        {id = "PRIEST", name = "Priest", specs = {discipline = "Discipline", holy = "Holy", shadow = "Shadow"}},
+        {id = "ROGUE", name = "Rogue", specs = {assassination = "Assassination", combat = "Combat", subtlety = "Subtlety"}},
+        {id = "SHAMAN", name = "Shaman", specs = {elemental = "Elemental", enhancement = "Enhancement", restoration = "Restoration"}},
+        {id = "WARLOCK", name = "Warlock", specs = {affliction = "Affliction", demonology = "Demonology", destruction = "Destruction"}},
+        {id = "WARRIOR", name = "Warrior", specs = {arms = "Arms", fury = "Fury", protection = "Protection"}},
+    },
+}
+archive.GearSearch = search
+
+function search.Query(class, spec, mode, target)
+    local specialization = class.specs[spec]
+    local subject = specialization and (specialization .. " " .. class.name) or class.name
+    local activity = mode == "pvp" and "PvP" or "PvE"
+    return ("WoW Forever %s level %d %s BiS gear"):format(subject, target, activity)
+end
+
 -- Recommendations live here. Item names, levels and acquisition records come
 -- from QuestieDB. Each item page already links to its live Forever Wowhead entry.
 archive.GearGuides = {
