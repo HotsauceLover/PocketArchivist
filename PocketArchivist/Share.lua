@@ -9,7 +9,7 @@ local function plain(value)
 end
 
 function share.Choices(book)
-    local page = archive.ReadEntry(book.kind, book.selected, book.entryTitle)
+    local page = archive.ReadEntry(book.kind, book.selected, book.entryTitle, book.query)
     local choices, sources = {}, {}
     local function add(label, text, list)
         list = list or choices

@@ -1,42 +1,58 @@
-# Pocket Archivist 1.1.2-beta.10 — Between Battles
+# Pocket Archivist 1.1.2 — Between Battles
 
-The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands.
+- Open **Gear** to prepare a Wowhead search by class, specialization and PvE level or PvP bracket. Hover over an item in the list or its heading to compare gear.
+- Try `/pa item guide:hybrid` for Alliance Warlock picks at levels 20–29. Check the experience reward before turning in Marks of Honor if you want to stay in a bracket.
+- Follow the chat shortcuts or type `/pa commands` for the cheat sheet. Choose **Show me** in Release notes to try an example, then use **Back**.
+- Copy highlighted text with Ctrl+C or Command+C on Mac. WoW blocked direct clipboard access in beta 7.
+- Gear follows level-ups unless you choose a level or bracket. An item shared by two guides now shows advice for the guide you opened.
+- Farming has one **Open map** action per zone. Single-page lists hide their page controls. The Ledger scrolls without turning the page beneath it.
+- See your character’s name in Recent and the Ledger. The introduction is shorter, and each finished edition has one summary in the book.
+
+## Pocket Archivist 1.1.2-beta.10 — Between Battles
+
+**Try:** Click **Release Notes** and **Command cheat sheet** in the update message in chat. On a first visit, chat links to the Archive and the cheat sheet. The slash commands still work.
 
 ## Pocket Archivist 1.1.2-beta.9 — Between Battles
 
-Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search.
+**Try:** Open **Gear**, pick a class and spec, then choose a PvE level or PvP bracket. **Copy search** selects the Wowhead search phrase for your keyboard copy shortcut.
 
 ## Pocket Archivist 1.1.2-beta.8 — Between Battles
 
-Fixed the blocked-action warning introduced in beta 7. WoW reserves direct clipboard access for the Blizzard UI. Copy now selects the text for Ctrl+C or Command+C on Mac.
+**Try:** Copy a command with Ctrl+C or Command+C on Mac. This build removes the direct clipboard call that WoW blocked in beta 7.
 
 ## Pocket Archivist 1.1.2-beta.7 — Between Battles
 
-Command Copy opens a focused text box above the cheat sheet. If the client requires keyboard copying, use Ctrl+C or Command+C while the command is selected.
+### What We Discovered
+
+- The Warlock Hybrid guide helped us put the item comparison where players make the decision. Hover a result or entry title to compare it with equipped gear.
+- The Marks of Honor warning needed one specific instruction. Check the quest reward for XP before turning in marks if you want to stay in your bracket.
+- Adding more commands made a cheat sheet worthwhile. Open **Commands** from **?**, or choose **Show me** in Release Notes to try item comparison.
+
+This archived build attempts direct clipboard access and may trigger a Blizzard warning. Beta 8 restores keyboard copying.
 
 ## Pocket Archivist 1.1.2-beta.6 — Between Battles
 
-Open Commands from the question-mark menu or type /pa commands for a copyable index of lookups, gear, crafting and book controls. Show me in Release notes opens the Hybrid gear list and highlights the first item to try its tooltip. Back returns to the notes.
+Added **Commands** to Help and a **Show me** example in Release Notes. The example highlights an item to hover, and **Back** returns to the notes.
 
 ## Pocket Archivist 1.1.2-beta.5 — Between Battles
 
-The Marks of Honor section has a View warning button on the right. It opens the same pop-up as the blue link.
+Added a **View warning** button beside the Marks of Honor text. The existing blue link opens the same warning.
 
 ## Pocket Archivist 1.1.2-beta.4 — Between Battles
 
-The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket.
+Clarified the warning that a Marks of Honor turn-in can award character XP. Check the quest reward before turning in marks if you plan to stay in your bracket.
 
 ## Pocket Archivist 1.1.2-beta.3 — Between Battles
 
-PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on.
+Added the Marks of Honor warning to PvP and Hybrid entries. Opening it plays the faction’s Warsong Gulch flag cue when book sounds are enabled.
 
 ## Pocket Archivist 1.1.2-beta.2 — Between Battles
 
-Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available.
+Hover an item result or entry title to see the game tooltip and compare it with equipped gear.
 
 ## Pocket Archivist 1.1.2-beta.1 — Between Battles
 
-Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
+Use `/pa item guide:hybrid` for Alliance Warlock gear while leveling from 20 to 29 and playing PvP. Picks explain when to pursue the item and where to start.
 
 ## Pocket Archivist 1.1.1 — Before the Gates
 

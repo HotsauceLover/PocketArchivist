@@ -10,6 +10,10 @@ on:
         description: Publish the tested edition from main or the selected version tag
         type: boolean
         default: false
+      promote_curseforge:
+        description: Also send a selected beta.10 or later fix to CurseForge
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,24 +22,43 @@ jobs:
   build:
     outputs:
       tag: ${{ steps.edition.outputs.tag }}
+      curseforge: ${{ steps.edition.outputs.curseforge }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Identify the edition
         id: edition
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
           PUBLISH: ${{ inputs.publish }}
+          PROMOTE_CURSEFORGE: ${{ inputs.promote_curseforge }}
+          PREVIOUS: ${{ github.event.before }}
         run: |
           tag="v$(sed -n 's/^## Version: //p' PocketArchivist/PocketArchivist.toc)"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" == "$tag" ]] || exit 1
           fi
-          if [[ "$GITHUB_EVENT_NAME" == push && ( "$GITHUB_REF_TYPE" == tag || "$MESSAGE" == "Release $tag" ) ]] ||
-             [[ "$PUBLISH" == true && ( "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF_TYPE" == tag ) ]]; then
+          publish=false
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ "$GITHUB_REF_TYPE" == tag || "$MESSAGE" == "Release $tag" ]]; then
+              publish=true
+            elif [[ "$GITHUB_REF" == refs/heads/main && "$tag" == *-beta.* &&
+                    "$MESSAGE" != "Backfill v1.1.2 GitHub prereleases" ]]; then
+              if previous=$(git show "$PREVIOUS:PocketArchivist/PocketArchivist.toc" 2>/dev/null); then
+                previous=$(sed -n 's/^## Version: //p' <<< "$previous")
+                if [[ "v$previous" != "$tag" ]]; then publish=true; fi
+              fi
+            fi
+          elif [[ "$PUBLISH" == true && ( "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF_TYPE" == tag ) ]]; then
+            publish=true
+          fi
+          if [[ "$publish" == true ]]; then
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            target=$(bash scripts/curseforge-target.sh "$tag" "$PROMOTE_CURSEFORGE")
+            echo "curseforge=$target" >> "$GITHUB_OUTPUT"
           fi
       - name: Install Lua 5.1
         run: |
@@ -86,35 +109,35 @@ jobs:
       - name: Attach the tested ZIP to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="$RELEASE_TAG"
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
-            target=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
-            [[ "$target" == "$GITHUB_SHA" ]] || { echo "This tag belongs to a different commit."; exit 1; }
-          else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
-          fi
-          sed '/^## Pocket Archivist /,$d' CHANGELOG.md > "$RUNNER_TEMP/edition.md"
-          zip="dist/PocketArchivist-${tag#v}.zip"
-          name=$(basename "$zip")
-          if gh release view "$tag" >/dev/null 2>&1; then
-            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
-            if grep -Fqx "$name" <<< "$assets"; then
-              gh release download "$tag" --pattern "$name" --dir "$RUNNER_TEMP"
-              cmp "$zip" "$RUNNER_TEMP/$name"
-            else
-              gh release upload "$tag" "$zip"
-            fi
-          else
-            flags=()
-            if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$tag" "$zip" --verify-tag --title "$(sed -n '1s/^# Pocket Archivist /v/p' CHANGELOG.md)" \
-              --notes-file "$RUNNER_TEMP/edition.md" "${flags[@]}"
-          fi
+        run: bash scripts/github-release.sh "$RELEASE_TAG" "$GITHUB_SHA" "dist/PocketArchivist-${RELEASE_TAG#v}.zip"
       - name: Upload the same ZIP to CurseForge
-        if: vars.CURSEFORGE_PROJECT_ID != ''
+        if: needs.build.outputs.curseforge == 'true' && vars.CURSEFORGE_PROJECT_ID != ''
         env:
           GH_TOKEN: ${{ github.token }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: bash scripts/curseforge.sh "$RELEASE_TAG" "dist/PocketArchivist-${RELEASE_TAG#v}.zip"
+
+  github-backfill:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Backfill v1.1.2 GitHub prereleases'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Rebuild and publish historical ZIPs to GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r tag commit digest; do
+            source=$(mktemp -d)
+            git archive "$commit" | tar -x -C "$source"
+            zip=$(python3 "$source/scripts/build.py" --tag "$tag")
+            printf '%s  %s\n' "$digest" "$zip" | sha256sum -c -
+            bash scripts/github-release.sh "$tag" "$commit" "$zip"
+            rm -rf "$source"
+          done < scripts/github-backfill-1.1.2.txt

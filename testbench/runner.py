@@ -15,7 +15,19 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
+VERSION = "0.2.0"
 LABELS = {
+    "navigation": "Character defaults, page controls and Ledger navigation",
+    "search": "Incremental sorting, cancellation and result order",
+    "gear": "Gear searches, 27 specializations and five PvP brackets",
+    "players": "Class, race, level, faction and window bounds",
+    "chat": "Chat links, update notices and unsaved notes",
+    "dialogs": "Keyboard copying, popup navigation and pending searches",
+    "interaction": "Item tooltips, wheel isolation and idle work",
+    "upgrade": "Saved settings and character data after upgrades",
+    "professions": "Ledger bag changes, Tailoring and Engineering",
+    "ledger": "Material goals and inventory progress",
+    "recipes": "Recipe selection and import validation",
     "catalog": "Quest, item and NPC catalog lookups",
     "journal": "Quest progress and linked objectives",
     "notebook": "Notes, bookmarks and character history",
@@ -29,7 +41,7 @@ LABELS = {
     "stress": "Large farming lists and repeated calculations",
 }
 MANUAL = [
-    "Welcome, Help and Sources layout; sounds and links",
+    "Help and Gear layout, chat clicks, keyboard copying and audio",
     "Map zoom, fog, map changes, path traversal and clearing",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
@@ -45,6 +57,7 @@ def identity():
     files = list((ROOT / "PocketArchivist").glob("*"))
     for path in sorted(p for p in files if p.is_file() and p.name != "LICENSE"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+    digest.update((ROOT / "LICENSE").read_bytes())
     return version, digest.hexdigest()
 
 
@@ -81,7 +94,34 @@ def execute(name, command, timeout=120):
         return result(name, "BLOCKED", str(exc), time.monotonic()-start)
 
 
-def package():
+def verify(path):
+    """Require exactly the installed manifest payload, including the shipped license."""
+    folder = ROOT / "PocketArchivist"
+    toc = folder / "PocketArchivist.toc"
+    lines = toc.read_text(encoding="utf-8").splitlines()
+    names = [line.strip().replace(chr(92), "/") for line in lines
+             if line.strip() and not line.lstrip().startswith("#")]
+    expected = {"PocketArchivist/" + n: folder / n for n in
+                names + ["PocketArchivist.toc", "Bindings.xml", "README.txt"]}
+    expected["PocketArchivist/LICENSE"] = ROOT / "LICENSE"
+    with zipfile.ZipFile(path) as z:
+        if len(z.namelist()) != len(set(z.namelist())):
+            raise ValueError("Duplicate archive paths")
+        difference = set(z.namelist()) ^ set(expected)
+        if difference:
+            raise ValueError(f"Missing or unexpected paths: {sorted(difference)}")
+        for info in z.infolist():
+            name = info.filename
+            source = expected[name]
+            if (len(name.split("/")) != 2 or "testbench" in name.lower()
+                    or info.external_attr >> 28 == 10):
+                raise ValueError(f"Invalid install entry: {name}")
+            if info.file_size != source.stat().st_size or z.read(info) != source.read_bytes():
+                raise ValueError(f"Content differs from the tested source: {name}")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def package(candidate=None):
     with tempfile.TemporaryDirectory(prefix="pa-test-") as directory:
         check = execute("Install ZIP", [sys.executable, str(ROOT / "scripts/build.py"),
                                        "--out", directory])
@@ -89,21 +129,23 @@ def package():
             return check
         try:
             archive, = Path(directory).glob("*.zip")
-            with zipfile.ZipFile(archive) as z:
-                assert z.testzip() is None, "ZIP CRC check failed"
-                assert all(n.startswith("PocketArchivist/") for n in z.namelist())
-                assert "PocketArchivist/PocketArchivist.toc" in z.namelist()
-                assert "PocketArchivist/LICENSE" in z.namelist()
-                assert not any("testbench" in n or "/tests/" in n for n in z.namelist())
+            sha = verify(archive)
             check["output"] = (f"{archive.name} | {archive.stat().st_size} bytes\n"
-                               f"SHA-256: {hashlib.sha256(archive.read_bytes()).hexdigest()}\n"
-                               "ZIP integrity passed; developer tools excluded.")
+                               f"SHA-256: {sha}\nAll install files match source. Developer tools excluded.")
+            check["sha256"] = sha
+            if candidate is not None:
+                candidate_sha = verify(candidate)
+                check["candidate_sha256"] = candidate_sha
+                check["output"] += f"\n{candidate.name} matches the tested files."
+                check["identical_build"] = candidate_sha == sha
+                check["output"] += (" Byte-identical build." if candidate_sha == sha
+                                    else " ZIP encoding or metadata differs.")
         except Exception as exc:
             check.update(status="FAIL", output=str(exc))
         return check
 
 
-def run(on_result=lambda row: None):
+def run(on_result=lambda row: None, candidate=None):
     version, digest = identity()
     engine, lua, syntax = runtime()
     rows = []
@@ -137,11 +179,20 @@ def run(on_result=lambda row: None):
         add(result("Offline release workflow", "SKIP",
                    "Requires a Unix shell and utilities. GitHub Actions runs this check."))
     else:
-        add(execute("Offline release workflow", ["bash", "tests/release.sh"]))
-    add(package())
+        workflow = execute("Offline release workflow", ["bash", "tests/release.sh"])
+        if workflow["status"] == "PASS":
+            workflow["output"] = ("Local simulation only. No uploads. Verified packaging, Forever version, "
+                                  "QuestieDB dependency, invalid targets, rejection and timeout handling, "
+                                  "retry protection, tag and asset conflicts.")
+        add(workflow)
+    if os.name == "nt" or not shutil.which("bash"):
+        add(result("Release routing", "SKIP", "Requires Bash on Unix or GitHub Actions."))
+    else:
+        add(execute("Release routing", [sys.executable, "tests/routing.py"]))
+    add(package(candidate))
     if identity() != (version, digest):
         add(result("Source consistency", "FAIL", "Addon source changed during the run"))
-    return dict(testbench_version="0.1.0", version=version, source_sha256=digest, runtime=engine,
+    return dict(testbench_version=VERSION, version=version, source_sha256=digest, runtime=engine,
                 timestamp=datetime.now(timezone.utc).isoformat(), checks=rows,
                 manual=[dict(task=t, status="NOT TESTED", note="") for t in MANUAL])
 
@@ -153,8 +204,9 @@ def successful(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="Write machine-readable JSON")
+    parser.add_argument("--candidate", type=Path, help="Compare an existing install ZIP to tested files")
     args = parser.parse_args()
-    report = run(lambda r: print(f'{r["status"]:7} {r["name"]}', flush=True))
+    report = run(lambda r: print(f'{r["status"]:7} {r["name"]}', flush=True), args.candidate)
     if args.report:
         args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     for row in report["checks"]:

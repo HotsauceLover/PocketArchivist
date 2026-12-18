@@ -1,4 +1,4 @@
-# Pocket Archivist Test Bench 0.1.0
+# Pocket Archivist Test Bench 0.2.0
 
 A developer-only desktop companion for Windows (Python 3.9+ with Tk), with
 the same offline runner used in CI. It tests the actual addon Lua files
@@ -7,13 +7,15 @@ read your game installation or modify your SavedVariables.
 
 ## Start on Windows
 
-1. Download and extract the **repository source**, not the installable
-   addon release. Keep the root folder, scripts, tests and testbench together.
+1. Extract the developer ZIP or the **repository source**. Keep the root folder, scripts, tests and testbench together.
 2. If Python is not installed, install Python 3 for Windows with Tcl/Tk.
 3. In Command Prompt, run `py -3 -m pip install lupa` once. If you use the
    `python` command instead, use `python -m pip install lupa`.
 4. Double-click `testbench/Start-Test-Bench.cmd`, then **Run all checks**.
-5. Select a result to inspect the log. Use **In-game checks** to record real
+5. To verify an existing player package, choose **Check release ZIP…** and
+   select the matching install ZIP. This runs the full suite and compares every
+   file with the tested source. The check reads the ZIP without installing it.
+6. Select a result to inspect the log. Use **In-game checks** to record real
    observations and **Export report** to save the results and notes as JSON.
 
 Keep the Test Bench outside the WoW AddOns folder. The addon build excludes
@@ -27,12 +29,12 @@ From the repository root:
 
 ```sh
 python3 testbench/runner.py --report test-report.json
+python3 testbench/runner.py --candidate dist/PocketArchivist-1.1.2.zip --report candidate.json
 ```
 
 The runner uses native Lua 5.1 + luac5.1 when available, otherwise Lupa's
 Lua 5.1 implementation. Every Lua test runs in a separate process.
-The offline release script needs Unix tools (bash, jq, unzip, etc.) and
-is skipped on Windows. GitHub Actions runs it with local HTTP stand-ins.
+The two release checks use Unix tools (Bash, jq and unzip) and skip on Windows. GitHub Actions runs it with local HTTP stand-ins.
 No release is created or sent by this test. The runner exits nonzero for
 any failure, blocked check or skip; the GUI shows them separately.
 
@@ -42,17 +44,36 @@ source fingerprint, test output, elapsed seconds and manual observations.
 Manual entries are session-only until exported; no automatic pass is
 inferred from a player note or a previous addon version.
 
-## Scope
+## What changed in 0.2.0
 
-Automated checks cover the existing regression tests (journal, notebook,
-welcome, guidance, faction, sharing, dependency contract, pins, cloth and
-paths), a large synthetic 800-source scan, repeated path calculations and
-packaging. New Lua regression files under `tests/` are picked up
-automatically. No new test suite is shipped to players.
+- The book tests load the addon's real Lua handlers against small simulated
+  frames in `tests/support/client.lua`. They cover chat links, draft protection,
+  Help and Back, keyboard selection on Mac and Windows, tooltip comparison,
+  and wheel events over Farming and the Ledger. Single-page lists, private
+  notes in Share and nested navigation are covered with synthetic entries.
+- Nine player profiles cover class defaults, race voices, faction order,
+  level boundaries and small-window sizing. Gear exercises 27 specializations
+  and five PvP caps, including level-ups with manual overrides. Tailoring and Engineering exercise fixed recipes and bag updates.
+- Upgrade fixtures load saved data from four earlier version states. They check
+  account preferences, notes, bookmarks and character-specific goals and recipes.
+- Broad search checks compare ordered results for up to 19,046 synthetic
+  matches, including duplicate names and level ties.
+- Performance checks count database reads, scan batches and scheduled work.
+  The idle check advances the simulated clock by 60 seconds. Elapsed times in
+  the report are test durations, not game FPS or CPU measurements.
+- The routing test executes the edition decision with synthetic Git history
+  and no credentials. The release test uses local substitutes for GitHub and
+  CurseForge. Keep the hidden `.github/workflows` folder in the source tree.
+- The ZIP checker rejects missing, extra, duplicate or altered files.
+  A different compression format can yield matching files with a different
+  ZIP hash. The report records both hashes and whether they are identical.
 
-This is **not** a full game emulator or a live QuestieDB integration suite.
-Fixture tests cannot verify actual Forever database coverage, terrain,
-rendering, sound playback, protected combat actions, addon conflicts,
-client FPS or memory. Real-client checks and the separate database audit
-remain necessary. A green offline run is evidence of regression coverage,
-not a claim that every game feature works.
+Add new independent Lua checks in `tests/`. Register each permanent check
+in `LABELS` in `testbench/runner.py` so accidental deletion fails the run.
+
+## Still checked in WoW
+
+Rendering, sound playback, actual keyboard clipboard behavior, protected
+actions, live QuestieDB coverage, terrain, addon conflicts and logout persistence
+need the client. This suite checks button bounds and state, not pixel-level
+overlap. The manual checklist stays separate from automated passes.

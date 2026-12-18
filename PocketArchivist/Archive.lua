@@ -29,6 +29,49 @@ local function rankedBefore(a, b)
     return a.id < b.id
 end
 
+-- For broad lookups, group matches by rank, descending equip level and
+-- name prefix. Sorting each group separately lets a new keystroke interrupt
+-- the work. Nothing is cached after the lookup.
+local function incrementalSort(rows)
+    local groups, keys = {}, {}
+    local index, nextGroup, output = 1, 1, 0
+    return function(start)
+        if index <= #rows then
+            local last = math.min(index + 799, #rows)
+            while index <= last do
+                local row = rows[index]
+                -- Level filters admit 0..999. Within a lookup either every
+                -- match has a required level, or none do.
+                local key = ("%d%03d%s"):format(row.rank, 999 - (row.requiredLevel or 0), row.key:sub(1, 5))
+                local group = groups[key]
+                if not group then
+                    group = {}
+                    groups[key], keys[#keys + 1] = group, key
+                end
+                group[#group + 1] = row
+                index = index + 1
+                if start and index <= #rows and index % 40 == 0 and debugprofilestop() - start >= 2 then return end
+            end
+            if index <= #rows then return end
+            table.sort(keys)
+            return
+        end
+
+        local last = output + 800
+        while nextGroup <= #keys do
+            local group = groups[keys[nextGroup]]
+            if #group > 1 then table.sort(group, rankedBefore) end
+            for _, row in ipairs(group) do
+                output = output + 1
+                rows[output] = row
+            end
+            nextGroup = nextGroup + 1
+            if output >= last or (start and debugprofilestop() - start >= 2) then return end
+        end
+        return rows
+    end
+end
+
 local equipmentSlots = {
     head = {HEAD = true},
     neck = {NECK = true},
@@ -84,7 +127,7 @@ function archive.NewSearch(text, kind)
             elseif filter == "slot" then
                 local name = slotAliases[value] or value
                 if slot or not equipmentSlots[name] then
-                    return nil, nil, "Use one equipment slot. See /pa help."
+                    return nil, nil, "Use one slot. See /pa commands."
                 end
                 slot = name
             else
@@ -113,10 +156,12 @@ function archive.NewSearch(text, kind)
         ids = {}
     end
 
-    local index, matches = 1, {}
+    local index, matches, sort = 1, {}
     local function scan()
-        local last = math.min(index + 199, #ids)
         local start = debugprofilestop and debugprofilestop()
+        if sort then return sort(start) end
+        -- Let warm lookups do more work within the same two-millisecond budget.
+        local last = math.min(index + (start and 799 or 199), #ids)
         while index <= last do
             local id = ids[index]
             local title = catalog.name(id)
@@ -143,6 +188,10 @@ function archive.NewSearch(text, kind)
             if start and index % 20 == 0 and debugprofilestop() - start >= 2 then break end
         end
         if index > #ids then
+            if #matches > 256 then
+                sort = incrementalSort(matches)
+                return
+            end
             table.sort(matches, rankedBefore)
             return matches
         end
@@ -485,7 +534,7 @@ local function questList(page, heading, ids)
     addBlock(page, heading, table.concat(names, "\n"))
 end
 
-function archive.ReadEntry(kind, id, savedTitle)
+function archive.ReadEntry(kind, id, savedTitle, query)
     if kind == "Quest" then return archive.ReadQuest(id, savedTitle) end
     if not db[kind].Exists(id) then
         return {title = savedTitle or (kind .. " #" .. id), meta = "#" .. id,
@@ -505,8 +554,9 @@ function archive.ReadEntry(kind, id, savedTitle)
         local sources = sourcesForItem(id, title)
         page.farmSources = sources
         local showBracketNote = false
+        local requested = lower(archive.Trim(query)):match("^guide:(%S+)$")
         for _, key in ipairs({"pve", "pvp", "hybrid"}) do
-            local guide = archive.GearGuides and archive.GearGuides[key]
+            local guide = (not requested or requested == key) and archive.GearGuides and archive.GearGuides[key]
             for _, pick in ipairs(guide and guide.picks or {}) do
                 if pick.id == id then
                     addBlock(page, guide.title, pick.text .. "\n" .. guide.reference).level = 1

@@ -35,13 +35,15 @@ class App:
         tk.Label(shell, text="Pocket Archivist", font=("Segoe UI", 23, "bold"),
                  bg="#1e2028", fg="#d3b0fc").pack(anchor="w")
         version, _ = runner.identity()
-        self.status = tk.StringVar(value=f"Test Bench 0.1.0  |  Addon v{version}  |  Not yet tested")
+        self.status = tk.StringVar(value=f"Test Bench {runner.VERSION}  |  Addon v{version}  |  Not yet tested")
         tk.Label(shell, textvariable=self.status, bg="#1e2028", fg="#c4c6d0",
                  font=("Segoe UI", 11), wraplength=850, justify="left").pack(anchor="w", pady=(4, 12))
         controls = ttk.Frame(shell)
         controls.pack(fill="x", pady=(0, 12))
         self.run_button = ttk.Button(controls, text="Run all checks", command=self.start)
         self.run_button.pack(side="left")
+        self.candidate_button = ttk.Button(controls, text="Check release ZIP…", command=self.choose_zip)
+        self.candidate_button.pack(side="left", padx=(8, 0))
         self.export_button = ttk.Button(controls, text="Export report", command=self.export, state="disabled")
         self.export_button.pack(side="left", padx=8)
         self.progress = ttk.Progressbar(controls, mode="indeterminate")
@@ -109,10 +111,17 @@ class App:
             if row:
                 self.set_log(row["output"] or "No additional output.")
 
-    def start(self):
+    def choose_zip(self):
+        path = filedialog.askopenfilename(title="Choose an install ZIP",
+                                         filetypes=[("Pocket Archivist ZIP", "*.zip")])
+        if path:
+            self.start(Path(path))
+
+    def start(self, candidate=None):
         if self.running:
             return
         self.running = True
+        self.candidate_button.configure(state="disabled")
         self.run_button.configure(state="disabled")
         self.export_button.configure(state="disabled")
         self.table.delete(*self.table.get_children())
@@ -123,7 +132,7 @@ class App:
 
         def work():
             try:
-                report = runner.run(lambda row: self.events.put(("row", row)))
+                report = runner.run(lambda row: self.events.put(("row", row)), candidate)
                 self.events.put(("done", report))
             except Exception as exc:
                 self.events.put(("error", str(exc)))
@@ -133,6 +142,7 @@ class App:
         self.running = False
         self.progress.stop()
         self.run_button.configure(state="normal")
+        self.candidate_button.configure(state="normal")
 
     def poll(self):
         try:

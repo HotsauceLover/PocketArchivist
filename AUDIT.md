@@ -1,3 +1,32 @@
+# v1.1.2 — Between Battles
+
+Private review, December 18, 2026. The original candidate stays intact. The manifest still identifies v1.1.2, so a character that already saw this edition may need to open `/pa updates` manually.
+
+## What changed for players
+
+- A selected gear guide only displays its own advice. Items 5201 and 6324 previously mixed PvE and PvP advice. Ordinary item lookups keep all relevant references.
+- Single-page lists hide unused navigation. The selected Farming zone has one Open map button. Individual pins, zone controls and existing shortcuts remain available.
+- Ledger and Recent show the character’s name when available. Bookmarks and notes stay account-wide. Reopening Gear after a level-up respects a level or bracket the player chose manually.
+- Commands, Sources and Release notes have more space for reading. The three guidance choices are still in Help and the full introduction. The changelog retains all beta notes.
+
+## Checks
+
+All 26 offline Test Bench checks passed against the packaged build, including upgrade data from four prior versions, keyboard selection, nine class profiles, 27 specializations, five brackets and 50 simulated release-routing cases. Test Bench verified the 19 files against source and reproduced the ZIP byte for byte. The package grew by 824 bytes. Dependencies, bindings and saved-variable declarations are unchanged.
+
+Thirteen additional scenarios passed in a separate simulated WoW client with QuestieDB Forever 1.1.15. They covered the command and chat shortcuts, the example and its Back trail, item comparisons, warnings and sound selection, character goals, farming, map selection and wheel handling. All eleven gathering and cloth samples returned mapped sources. After twenty repeated visits, no book or page scan remained active during sixty simulated idle seconds.
+
+## Search tradeoff
+
+Ten searches against the original and review builds returned matching counts and ordered item, quest or NPC ID fingerprints. With a warmed database, “Silk Cloth” and “Copper Ore” each took 31 update calls instead of 121. The first “silk” scan took 306 in both builds. A one-letter “s” matched 19,046 items. Spreading the sort across updates increased total calls from 121 to 226 while removing the large final sort from a single update. A replacement query cancels the previous work. These are simulator observations. They do not predict frame rate on a player’s PC.
+
+## What still needs the client
+
+The simulator can verify state and button handlers. Judge font spacing, the weight of the pages, audible playback, actual responsiveness and interactions with other addons in WoW Forever. No external release or upload was run.
+
+Install ZIP SHA-256 `e90532b86d2fda40e9cef291d4e5e9eed1f4d24d6121f57f8ddd630376e7e287`
+
+---
+
 # v1.0.0 — The First Edition
 
 All 14 offline Test Bench checks passed. The local package and the GitHub Actions build produced the same ZIP checksum.

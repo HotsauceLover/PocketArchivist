@@ -8,13 +8,15 @@ Choose **A gentle reminder**, **A helpful reference** or **Clear directions**. I
 
 ### Find gear and creature locations
 
-Browse gear for PvE or PvP by recorded equip level and slot. Try `/pa item level:19 slot:ring`, then open a result to see its sources. The first curated guides add early-dungeon and level-19 PvP recommendations for selected Warlock slots.
+Browse gear by recorded equip level and slot. Try `/pa item level:19 slot:ring`, then open a result to see its sources. Hover gear to compare it with what you have equipped.
+
+**Gear** starts with your class and level. Choose a specialization and a PvE level or PvP bracket to prepare a Wowhead search. **Copy search** selects the phrase for Ctrl+C or Command+C on Mac.
 
 Open an NPC entry and choose **Farming** to browse its recorded spawn locations. **Map** opens the zone directly when there is one, or offers a continent and zone picker.
 
 ### Looking for materials?
 
-Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse sources by zone. Mark individual locations, draw a suggested gathering path for ore or herbs, or shade areas where cloth-dropping creatures have been recorded. Clear your markings whenever you like.
+Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse sources by zone. Mark individual sources, draw a suggested gathering path for ore or herbs, or shade areas where cloth-dropping creatures have been recorded. Clear your markings whenever you like.
 
 Suggestions depend on available records. A path can cross rough terrain. Live nodes and drops vary. Where Forever drop records are missing, cloth suggestions may use historical Classic reports with Forever creature locations.
 
@@ -28,8 +30,8 @@ Bookmark an entry or write a personal note. Notes and bookmarks follow you acros
 
 ### Getting started
 
-Install **Pocket Archivist** and the **Forever** version of [QuestieDB](https://www.curseforge.com/wow/addons/questiedb). Open the book with `/pa`, open the **?** menu for guidance, appearance, and sound, and clear your map markings with `/pa clearpins`.
+Install **Pocket Archivist** and the **Forever** version of [QuestieDB](https://www.curseforge.com/wow/addons/questiedb). Open the book with `/pa`. Choose **? → Commands** or type `/pa commands` for the cheat sheet. Use **?** for guidance, appearance, and sound.
 
-Thanks to the QuestieDB maintainers, Wowhead contributors and the players who share their discoveries. **Help → Sources** explains where the information comes from. The interface is in English.
+Thanks to the QuestieDB maintainers, Wowhead contributors and the players who share their discoveries. **? → Sources** explains where the information comes from. The interface is in English.
 
 [Report a problem](https://github.com/HotsauceLover/PocketArchivist/issues) with your addon versions and the relevant quest, item or NPC ID.

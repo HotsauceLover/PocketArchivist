@@ -129,7 +129,7 @@ local function createCopyDialog(parent)
     dialog:SetFrameStrata("DIALOG")
     dialog:SetFrameLevel(parent:GetFrameLevel() + 60)
     dialog:EnableMouse(true)
-    panel(dialog)
+    opaquePanel(dialog)
     dialog.label = font(dialog, "GameFontNormal", GOLD)
     dialog.label:SetPoint("TOPLEFT", 18, -15)
     local edit = CreateFrame("EditBox", nil, dialog, "InputBoxTemplate")
@@ -193,10 +193,12 @@ local function createShareDialog(parent)
     dialog:SetAllPoints()
     dialog:SetFrameLevel(parent:GetFrameLevel() + 40)
     dialog:EnableMouse(true)
+    dialog:EnableMouseWheel(true)
+    dialog:SetScript("OnMouseWheel", function() end)
     local box = CreateFrame("Frame", nil, dialog, "BackdropTemplate")
     box:SetSize(530, 372)
     box:SetPoint("CENTER")
-    panel(box)
+    opaquePanel(box)
     local function text(style, x, y, width)
         local label = font(box, style, GOLD)
         label:SetPoint("TOPLEFT", x, -y)
@@ -221,8 +223,12 @@ local function createShareDialog(parent)
         dialog.index = index
         local choice = dialog.choices[index]
         dialog.value = choice and choice.text or dialog.note
-        label:SetText(choice and (index .. "/" .. #dialog.choices .. "   " .. choice.label) or "My note · private")
+        local paging = choice ~= nil and #dialog.choices > 1
+        local position = paging and (index .. "/" .. #dialog.choices .. "   ") or ""
+        label:SetText(choice and (position .. choice.label) or "My note · private")
         preview:SetText(dialog.value:gsub("|", "||"))
+        dialog.prev:SetShown(paging)
+        dialog.next:SetShown(paging)
         dialog.prev:SetEnabled(index > 1)
         dialog.next:SetEnabled(index < #dialog.choices)
         dialog.noteButton:SetText(choice and "My note" or "Back")
@@ -346,7 +352,7 @@ local function labelPin(control)
     local rows = control.rows
     local count = #rows
     if rows.hasArea then
-        control:SetText("Show area")
+        control:SetText("Open map")
         return
     end
     local action = archive.Pins.AllPinned(book, rows) and "Unpin" or "Pin"
@@ -510,13 +516,10 @@ local function createMapDialog(parent)
         end)
         row:SetScript("OnClick", function()
             if dialog.farm then
-                if dialog.zone then
-                    pins.Open(parent, {{map=row.data.map}})
-                else
-                    dialog.zonePage, dialog.zone = dialog.number, row.data
-                    dialog.choices = row.data.sources
-                    dialog:Display(1)
-                end
+                if dialog.zone then return end
+                dialog.zonePage, dialog.zone = dialog.number, row.data
+                dialog.choices = row.data.sources
+                dialog:Display(1)
             elseif row.data.zones then
                 dialog.choices = row.data.zones
                 dialog:Display(1)
@@ -589,7 +592,7 @@ local function createMapDialog(parent)
         pins.TogglePath(parent, dialog.zone)
         dialog:Display(dialog.number)
     end)
-    dialog.showFarm = button(box, "View map", 105)
+    dialog.showFarm = button(box, "Open map", 105)
     dialog.showFarm:SetPoint("TOPRIGHT", -20, -72)
     dialog.showFarm:SetScript("OnClick", function()
         local first = pins.FirstActive(parent)
@@ -706,6 +709,7 @@ local function createMapDialog(parent)
             or #self.choices == 0 and "No mapped locations recorded."
             or "Choose a continent or zone to open the map.")
         local farming = self.farm ~= nil
+        hint:SetWidth(farming and 620 or 460)
         box:SetSize(farming and 660 or 500, farming and 394 or 352)
         for i, control in ipairs(self.filters) do
             control:SetShown(farming and not self.farm.npc)
@@ -723,22 +727,26 @@ local function createMapDialog(parent)
         self.path:SetText(cloth and (drawn and "Hide Areas" or "Suggested Areas")
             or (drawn and "Hide Path" or "Suggested Path"))
         self.ledger:SetShown(farming and parent.kind == "Item")
-        self.showFarm:SetShown(farming)
-        self.showFarm:SetEnabled(farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil))
-        self.bulk:SetShown(farming)
+        local canOpen = farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil)
+        self.showFarm:SetShown(canOpen)
+        self.showFarm:SetEnabled(canOpen)
+        local bulk = farming and #self.choices > 1
+        self.bulk:SetShown(bulk)
         if farming then
+            self.bulk:SetEnabled(bulk)
             local scope = self.zone and self.zone.sources or self.filtered
-            self.bulk:SetEnabled(#scope > 0)
             local verb = pins.FarmPinned(parent, scope) and "Unpin All" or "Pin All"
             self.bulk:SetText(self.zone and verb or verb .. " Zones")
         end
-        self.clear:SetShown(farming)
-        self.clear:SetEnabled(pins.Any())
+        local canClear = farming and pins.Any()
+        self.clear:SetShown(canClear)
+        self.clear:SetEnabled(canClear)
         self.zones:SetShown(self.zone ~= nil)
         if self.farm then
             title:SetText("Farming · " .. parent.entryTitle)
-            hint:SetText(self.zone and (self.zone.label .. " · Pin All includes every page in this zone.")
-                or (self.farm.done and "Choose a zone. Pin All Zones uses the selected filter." or "Looking up farming locations…"))
+            local help = self.zone and (self.zone.label .. (bulk and " · Pin All includes every page." or ""))
+                or (bulk and "Choose a zone. Pin All Zones uses the selected filter." or "Choose a zone to see its sources.")
+            hint:SetText(self.farm.done and help or "Looking up farming locations…")
         end
         if farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
@@ -763,7 +771,11 @@ local function createMapDialog(parent)
             row.name:ClearAllPoints()
             row.name:SetPoint("TOPLEFT", 20, -(farming and 120 or 78) - (i-1)*43)
             row.pin:SetShown(farming and data ~= nil)
-            row:SetShown(data ~= nil)
+            -- All sources in this view share the same Open map action above.
+            row:SetShown(data ~= nil and not zone)
+            row.pin:ClearAllPoints()
+            if zone then row.pin:SetPoint("TOPRIGHT", -20, -125 - (i-1)*43)
+            else row.pin:SetPoint("RIGHT", row, "LEFT", -6, 0) end
             row.name:SetShown(data ~= nil)
             row.area:SetShown(data ~= nil and (farming or data.current == true))
             if data then
@@ -773,7 +785,7 @@ local function createMapDialog(parent)
                 if self.farm then
                     local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
-                    row:SetText(self.zone and "Show map" or "Sources")
+                    row:SetText("Sources")
                     row.area:SetText(data.detail or ((data.current and "Current zone · " or "") ..
                         #data.sources .. (#data.sources == 1 and " source" or " sources")))
                 elseif data.current then
@@ -920,6 +932,7 @@ local function selectEntry(id, preserve, title, restore)
         b:Hide()
         b.section = nil
     end
+    book.link:SetShown(id ~= nil)
     book.link:SetEnabled(id ~= nil)
     book.bookmark:SetShown(id ~= nil)
     book.noteButton:SetShown(id ~= nil)
@@ -932,7 +945,7 @@ local function selectEntry(id, preserve, title, restore)
         book.url, book.state, book.entryTitle = nil, nil, nil
         return
     end
-    local page = archive.ReadEntry(book.kind, id, title or (preserve and book.entryTitle))
+    local page = archive.ReadEntry(book.kind, id, title or (preserve and book.entryTitle), book.query)
     if page.farmSources and OpenWorldMap then
         local index = archive.Pins.FarmIndex(page.farmSources)
         book.farmIndex = index
@@ -994,6 +1007,15 @@ local function selectEntry(id, preserve, title, restore)
     book.scroll:SetVerticalScroll(scroll)
 end
 
+local function updatePager(owner, number, pages)
+    owner.prev:SetShown(pages > 1)
+    owner.next:SetShown(pages > 1)
+    owner.count:SetShown(pages > 1)
+    owner.prev:SetEnabled(number > 1)
+    owner.next:SetEnabled(number < pages)
+    owner.count:SetText(pages > 1 and ("%d / %d"):format(number, pages) or "")
+end
+
 local function showPage(number, preferred, preserve, restore)
     local matches = book.matches
     local pages = math.ceil(#matches / ROWS)
@@ -1011,9 +1033,7 @@ local function showPage(number, preferred, preserve, restore)
             if match.id == preferred then selected = match end
         end
     end
-    book.prev:SetEnabled(book.page > 1)
-    book.next:SetEnabled(book.page < pages)
-    book.count:SetText(pages > 0 and ("%d / %d"):format(book.page, pages) or "")
+    updatePager(book, book.page, pages)
     selectEntry(selected and selected.id, preserve, selected and selected.title, restore)
 end
 
@@ -1218,6 +1238,11 @@ local function indexPager(index, owner, turn)
     index:SetScript("OnMouseWheel", function(_, delta)
         if book.mapDialog and book.mapDialog:IsVisible()
             or book.helpPopup and book.helpPopup:IsVisible()
+            or book.helpMenu and book.helpMenu:IsVisible()
+            or book.ledger and book.ledger:IsVisible()
+            or book.shareDialog and book.shareDialog:IsVisible()
+            or book.noteEditor and book.noteEditor:IsVisible()
+            or book.copy and book.copy:IsVisible()
             or book.marksWarning and book.marksWarning:IsVisible() then return end
         if delta < 0 and owner.next:IsEnabled() then turn(1)
         elseif delta > 0 and owner.prev:IsEnabled() then turn(-1) end
@@ -1251,14 +1276,13 @@ local function createNotebook(parent)
                 row.mark:SetShown(entry.kind == parent.kind and entry.id == parent.selected)
             end
         end
-        index.prev:SetEnabled(index.number > 1)
-        index.next:SetEnabled(index.number < pages)
-        index.count:SetText(pages > 0 and ("%d / %d"):format(index.number, pages) or "")
+        updatePager(index, index.number, pages)
     end
     function index:Refresh()
         self.entries = archive.NotebookPages(self.view)
+        status:SetMaxLines(#self.entries == 0 and 3 or 1)
         status:SetText(#self.entries == 0 and emptyNotebook[self.view]
-            or (self.view == "Recent" and "This character" or "All characters"))
+            or (self.view == "Recent" and (archive.Guide.CharacterName() or "This character") or "All characters"))
         for key, tab in pairs(self.tabs) do tab:SetEnabled(key ~= self.view) end
         show(self.number)
     end
@@ -1294,7 +1318,7 @@ local function createNoteEditor(parent)
     local dialog = CreateFrame("Frame", nil, editor, "BackdropTemplate")
     dialog:SetSize(420, 116)
     dialog:SetPoint("CENTER")
-    panel(dialog)
+    opaquePanel(dialog)
     local label = font(dialog, "GameFontNormal", GOLD)
     label:SetPoint("TOPLEFT", 18, -14)
     label:SetSize(382, 18)
@@ -1306,7 +1330,7 @@ local function createNoteEditor(parent)
     edit:SetMaxLetters(archive.NoteLimit)
     local limit = font(dialog, "GameFontHighlightSmall", GOLD)
     limit:SetPoint("BOTTOMLEFT", 18, 19)
-    limit:SetText(archive.NoteLimit .. " characters max")
+    limit:SetText("All characters · " .. archive.NoteLimit .. " max")
     local save, cancel = button(dialog, "Save", 102), button(dialog, "Cancel", 72)
     save:SetPoint("BOTTOMRIGHT", -15, 14)
     cancel:SetPoint("RIGHT", save, "LEFT", -5, 0)
@@ -1417,18 +1441,18 @@ local function createGuidePage(parent, popup)
         {"/pa npc Large Crag Boar", "Find a creature by name or ID"},
         {"/pa hover", "Look up the item or NPC under the pointer"},
         {"Gear"},
-        {"/pa item level:29 slot:ring", "Search by equip level and slot"},
+        {"/pa item level:29 slot:ring", "Find rings requiring level 29 or less"},
         {"/pa item guide:pve", "Early Warlock dungeon gear"},
         {"/pa item guide:pvp", "Level-19 Warlock PvP gear"},
-        {"/pa item guide:hybrid", "Warlock gear for levels 20–29"},
+        {"/pa item guide:hybrid", "Alliance Warlock · PvE and PvP, 20–29"},
         {"Crafting and the book"},
         {"/pa recipe", "Preview the recipe selected in Professions"},
-        {"/pa ledger", "Open your material goals"},
+        {"/pa ledger", "Check the materials you still need"},
         {"/pa clearpins", "Clear Archive map markings"},
         {"/pa center", "Move the book back to the center"},
         {"/pa help", "Reopen the Introduction"},
         {"/pa updates", "Read the release notes"},
-        {"/pa commands", "Open this command index"},
+        {"/pa commands", "Show these commands"},
     }
     local offset = 0
     for _, row in ipairs(commandRows) do
@@ -1449,7 +1473,11 @@ local function createGuidePage(parent, popup)
             offset = offset + 25
         end
     end
-    commandList:SetHeight(offset)
+    local slots = font(commandList, "GameFontHighlightSmall", SEPIA)
+    slots:SetPoint("TOPLEFT", 0, -offset - 8)
+    slots:SetWidth(sheet:GetWidth())
+    slots:SetText("Equipment slots · head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand, ranged. Add an item name after the filters to narrow your search.")
+    commandList:SetHeight(offset + 12 + slots:GetStringHeight())
     commandList:Hide()
     page.commandList = commandList
 
@@ -1460,11 +1488,15 @@ local function createGuidePage(parent, popup)
             archive.Chat("Install QuestieDB for WoW Forever to try this example.")
             return
         end
+        if book:GetScript("OnUpdate") then
+            archive.Chat("Wait for the current search to finish, then try Show me again.")
+            return
+        end
         local query = "guide:hybrid"
         local list = archive.NewSearch(query, "Item")()
         if #list == 0 then archive.Chat("The example gear was not found in QuestieDB.") return end
         local notesScroll, automaticNotes = scroll:GetVerticalScroll(), page.automaticNotes
-        local fromGear = book.gearActive
+        local fromGear, priorTrail = book.gearActive, book.trail
         local choice = {
             kind = book.kind, id = book.selected, page = book.page, matches = book.matches,
             query = book.query or "", input = book.search:GetText(), status = book.status:GetText(),
@@ -1474,8 +1506,10 @@ local function createGuidePage(parent, popup)
         book:SetScript("OnUpdate", nil)
         if popup then parent:Hide() else page:Hide() end
         book.pages:Show()
+        book.trail = {}
         book.demoReturn = function()
             book.demoReturn = nil
+            book.trail = priorTrail
             if book.demoHighlight then book.demoHighlight:Hide() end
             displayLookup(choice)
             if fromGear then setGearView(true) end
@@ -1535,7 +1569,7 @@ local function createGuidePage(parent, popup)
 
     local hint = font(page, "GameFontHighlightSmall", SEPIA)
     hint:SetPoint("BOTTOMLEFT", 46, 26)
-    hint:SetText("You can revisit this introduction in Help.")
+    hint:SetText("Read this again under ? → Introduction.")
     local auto = CreateFrame("CheckButton", popup and "PocketArchivistPopupAutoUpdates" or "PocketArchivistAutoUpdates", page, "UICheckButtonTemplate")
     auto:SetPoint("BOTTOMLEFT", 42, 17)
     auto:SetSize(26, 26)
@@ -1698,7 +1732,7 @@ local function createGuidePage(parent, popup)
     local skyborneHint = font(panelBox, "GameFontHighlightSmall", GOLD)
     skyborneHint:SetPoint("TOPLEFT", poolHint, "BOTTOMLEFT", 0, -12)
     skyborneHint:SetWidth(278)
-    skyborneHint:SetText("Skyborne clips are pending verification.")
+    skyborneHint:SetText("If your race isn’t listed, choose a voice from either faction.")
     page.voiceChoices = voiceChoices
     local done = button(panelBox, "Done", 76)
     done:SetPoint("BOTTOMRIGHT", -18, 15)
@@ -1752,6 +1786,8 @@ local function createGuidePage(parent, popup)
         self:Show()
         self.welcomeTab:SetShown(not automatic)
         self.notesTab:SetShown(not automatic)
+        sound:SetShown(not automatic or welcome)
+        appearance:SetShown(not automatic or welcome)
         self.welcomeTab:SetEnabled(not welcome or home ~= nil)
         local sources = view == "sources"
         local commands = view == "commands"
@@ -1764,7 +1800,7 @@ local function createGuidePage(parent, popup)
         local intro = welcome and banners.Passage(side, alternate)
         local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
         if commands then
-            headingText = "Command index"
+            headingText = "Commands"
             intro = "WoW reserves direct clipboard access for Blizzard’s UI. Click Copy to select a command, then press Ctrl+C or Command+C on Mac."
         elseif sources then
             headingText = "Sources & acknowledgments"
@@ -1793,16 +1829,17 @@ local function createGuidePage(parent, popup)
         if commands then height = height + commandList:GetHeight() + 10 end
         if welcome or showClosing then height = height + 23 + within:GetStringHeight() + instructions:GetStringHeight() end
         sheet:SetHeight(math.ceil(height) + 4)
+        local showGuidance = welcome and not popup
         scroll:ClearAllPoints()
         scroll:SetPoint("TOPLEFT", 46, -50)
-        scroll:SetPoint("BOTTOMRIGHT", -62, popup and 54 or 150)
+        scroll:SetPoint("BOTTOMRIGHT", -62, showGuidance and 150 or 54)
         scroll:SetVerticalScroll(0)
         hint:SetShown(first)
         auto:SetShown(not popup and view == "updates")
         auto:SetChecked(guide.AutoUpdates())
-        prompt:SetShown(not popup)
-        description:SetShown(not popup)
-        for _, choice in ipairs(self.choices) do choice:SetShown(not popup) end
+        prompt:SetShown(showGuidance)
+        description:SetShown(showGuidance)
+        for _, choice in ipairs(self.choices) do choice:SetShown(showGuidance) end
         self.accept:SetText(popup and "Done" or (first and "Open the Archive" or "Return to the Archive"))
     end
     page:Hide()
@@ -1932,7 +1969,7 @@ local function createGearPage(parent, index)
     label(page, "Specialization", 20, 68)
     label(page, "Playstyle", 20, 132)
     local targetLabel = label(page, "Level", 20, 196)
-    label(page, "Search phrase", 20, 272)
+    label(page, "Wowhead search", 20, 272)
     local preview = label(page, "", 20, 297, "GameFontHighlight")
     preview:SetWidth(page:GetWidth() - 40)
     local copy = button(page, "Copy search", 112)
@@ -1947,20 +1984,25 @@ local function createGearPage(parent, index)
     instructions:SetWidth(page:GetWidth() - 40)
 
     local _, playerClass = UnitClass("player")
-    local playerLevel = UnitLevel("player")
-    local startLevel = math.max(1, math.min(60, playerLevel or 1))
-    local class, spec, mode, bracket = gear.classes[1], "any", "pve", 60
+    local function currentLevel()
+        return math.max(1, math.min(60, UnitLevel("player") or 1))
+    end
+    local function bracketFor(value)
+        for _, cap in ipairs(gear.brackets) do
+            if value <= cap then return cap end
+        end
+    end
+    local startLevel = currentLevel()
+    local class, spec, mode, bracket = gear.classes[1], "any", "pve", bracketFor(startLevel)
     local classButtons, specButtons, bracketButtons = {}, {}, {}
     local specIDs = {}
-    for _, cap in ipairs(gear.brackets) do
-        if startLevel <= cap then bracket = cap break end
-    end
+    local levelChosen, bracketChosen, updating
 
     local level = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
     level:SetSize(72, 24)
     level:SetPoint("TOPLEFT", 26, -218)
     level:SetAutoFocus(false)
-    level:SetMaxLetters(2)
+    level:SetMaxLetters(8)
     level:SetText(tostring(startLevel))
     level:SetScript("OnEnterPressed", level.ClearFocus)
     level:SetScript("OnEscapePressed", level.ClearFocus)
@@ -1970,7 +2012,7 @@ local function createGearPage(parent, index)
     pvp:SetPoint("LEFT", pve, "RIGHT", 6, 0)
     local query
     local function refreshQuery()
-        local target = mode == "pvp" and bracket or tonumber(level:GetText():match("^%d+$"))
+        local target = mode == "pvp" and bracket or tonumber(level:GetText():match("^%d+$") or "")
         query = target and target >= 1 and target <= 60 and gear.Query(class, spec, mode, target) or nil
         preview:SetText(query or "Enter a level from 1 to 60.")
         copy:SetEnabled(query ~= nil)
@@ -1979,7 +2021,7 @@ local function createGearPage(parent, index)
         mode = value
         level:ClearFocus()
         level:SetShown(mode == "pve")
-        targetLabel:SetText(mode == "pve" and "Level" or "Bracket cap")
+        targetLabel:SetText(mode == "pve" and "PvE level" or "PvP bracket")
         pve:SetEnabled(mode ~= "pve")
         pvp:SetEnabled(mode ~= "pvp")
         for cap, control in pairs(bracketButtons) do
@@ -1992,7 +2034,7 @@ local function createGearPage(parent, index)
         local control = button(page, tostring(cap), 60)
         control:SetPoint("TOPLEFT", 20 + (i - 1) * 66, -218)
         control:SetScript("OnClick", function()
-            bracket = cap
+            bracket, bracketChosen = cap, true
             selectMode("pvp")
         end)
         bracketButtons[cap] = control
@@ -2027,12 +2069,29 @@ local function createGearPage(parent, index)
         classButtons[choice.id] = control
         if choice.id == playerClass then class = choice end
     end
-    level:SetScript("OnTextChanged", refreshQuery)
+    level:SetScript("OnTextChanged", function()
+        if not updating then levelChosen = true end
+        refreshQuery()
+    end)
     pve:SetScript("OnClick", function() selectMode("pve") end)
     pvp:SetScript("OnClick", function() selectMode("pvp") end)
     copy:SetScript("OnClick", function()
         level:ClearFocus()
         if query then copyText("Copy gear search", query) end
+    end)
+    -- Follow level-ups on the next visit. A player planning ahead can override
+    -- either value independently without the other one becoming stale.
+    page:SetScript("OnShow", function()
+        local now = currentLevel()
+        if now == startLevel then return end
+        startLevel = now
+        if not bracketChosen then bracket = bracketFor(now) end
+        if not levelChosen then
+            updating = true
+            level:SetText(tostring(now))
+            updating = nil
+        end
+        selectMode(mode)
     end)
     page:SetScript("OnHide", function() level:ClearFocus() end)
     selectClass(class)
@@ -2131,9 +2190,9 @@ local function createBook()
     f.back = button(f.entryActions, "Back", 54)
     f.back:SetPoint("RIGHT", f.helpButton, "LEFT", -5, 0)
     f.back:SetScript("OnClick", function()
-        if f.demoReturn then f.demoReturn() return end
         local view = table.remove(f.trail)
-        if view then displayLookup(view) end
+        if view then displayLookup(view)
+        elseif f.demoReturn then f.demoReturn() end
     end)
     clearTrail()
     local right = paper(f.pages, 262, WIDTH - 274, 1)
@@ -2245,7 +2304,7 @@ local function createBook()
         f.mapDialog = f.mapDialog or createMapDialog(f)
         f.mapDialog:Browse(f.farmIndex, f.mapChoices)
     end)
-    f.clearPins = button(f.pages, "Clear", 54)
+    f.clearPins = button(f.entryActions, "Clear map", 82)
     f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)
     f.clearPins:SetScript("OnClick", archive.Pins.Clear)
     archive.Pins.Changed = function()
@@ -2280,11 +2339,11 @@ local function createBook()
     end)
     f.ledgerButton = button(f.entryActions, "Ledger", 70)
     f.ledgerButton:SetPoint("RIGHT", f.farming, "LEFT", -5, 0)
-    f.openLedger = function(recipe)
+    f.openLedger = function(recipe, listOnly)
         input:ClearFocus()
         f.copy:Hide()
-        f.ledger = f.ledger or archive.Ledger.Create(f, panel, button, font, GOLD)
-        f.ledger:Open(f.kind == "Item" and f.selected or nil, f.entryTitle)
+        f.ledger = f.ledger or archive.Ledger.Create(f, opaquePanel, button, font, GOLD)
+        f.ledger:Open(not listOnly and f.kind == "Item" and f.selected or nil, f.entryTitle)
         if recipe then f.ledger:Preview(recipe) end
     end
     f.ledgerButton:SetScript("OnClick", function() f.openLedger() end)
@@ -2322,19 +2381,27 @@ local function createBook()
     return f
 end
 
-local function open(kind, query)
-    if not archive.Connect() then
-        archive.Chat("Install QuestieDB for WoW Forever and restart the game to open your quest log.")
-        return
-    end
-    local window = book or createBook()
-    window.viewingMap = nil
+local function closePanels(window)
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
     if window.helpMenu then window.helpMenu:Hide() end
     if window.helpPopup then window.helpPopup:Hide() end
     if window.marksWarning then window.marksWarning:Hide() end
     if window.ledger then window.ledger:Hide() end
+end
+
+local function open(kind, query)
+    if book and book.noteEditor and book.noteEditor:IsVisible() then
+        archive.Chat("Finish editing your note before opening another entry.")
+        return
+    end
+    if not archive.Connect() then
+        archive.Chat("Install QuestieDB for WoW Forever and restart the game to open your quest log.")
+        return
+    end
+    local window = book or createBook()
+    window.viewingMap = nil
+    closePanels(window)
     leaveGuide()
     if not window:IsShown() then archive.Banners.Open() end
     window:Show()
@@ -2361,12 +2428,7 @@ function archive.ShowGuide(view, automatic)
     if automatic and book and book:IsShown() then return false end
     local window = book or createBook()
     window.viewingMap = nil
-    if window.mapDialog then window.mapDialog:Hide() end
-    if window.shareDialog then window.shareDialog:Hide() end
-    if window.helpMenu then window.helpMenu:Hide() end
-    if window.helpPopup then window.helpPopup:Hide() end
-    if window.marksWarning then window.marksWarning:Hide() end
-    if window.ledger then window.ledger:Hide() end
+    closePanels(window)
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")
         return false
@@ -2394,6 +2456,11 @@ function archive.OpenEntry(kind, id)
 end
 
 function archive.OpenArchive()
+    if book and book:IsShown() then
+        if book.guidePage and book.guidePage:IsShown() then returnToArchive() end
+        book:Raise()
+        return
+    end
     open("Quest", "")
 end
 
@@ -2413,9 +2480,13 @@ local function openBook(message)
             archive.Chat("Finish editing your note to open the Ledger.")
             return
         end
-        open("Quest", "")
         if book and book:IsShown() and book.pages:IsShown() then
-            book.openLedger()
+            closePanels(book)
+        else
+            open("Quest", "")
+        end
+        if book and book:IsShown() and book.pages:IsShown() then
+            book.openLedger(nil, true)
             if text:lower() == "recipe" then book.ledger:Preview() end
         end
         return

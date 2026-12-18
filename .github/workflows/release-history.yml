@@ -64,6 +64,4 @@ jobs:
               else:
                   run("gh","release","create",tag,str(asset),"--target",commit,
                       "--title",tag+" — "+name,"--notes-file",str(notes),"--latest=false")
-              if version == "0.9.9":
-                  run("gh","release","edit",tag,"--latest")
               print("Verified "+tag,flush=True)

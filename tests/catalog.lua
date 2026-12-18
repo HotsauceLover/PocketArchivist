@@ -127,3 +127,22 @@ local hybridEntry = archive.ReadEntry("Item", 6324)
 local guideBlocks = {}
 for _, block in ipairs(hybridEntry.blocks) do guideBlocks[block.heading] = true end
 assert(guideBlocks[archive.GearGuides.pve.title] and guideBlocks[archive.GearGuides.hybrid.title])
+
+local function checkContext(id, query, selected, warning)
+    local page = archive.ReadEntry("Item", id, nil, query)
+    local headings, marks = {}, false
+    for _, b in ipairs(page.blocks) do
+        headings[b.heading] = true
+        if b.marksWarning then marks = true end
+    end
+    for key, guide in pairs(archive.GearGuides) do
+        assert((headings[guide.title] == true) == (key == selected), query .. " / " .. key)
+    end
+    assert(marks == warning)
+end
+names[5201] = "Gear 5201"
+checkContext(5201, " GUIDE:PVE ", "pve", false)
+checkContext(5201, "guide:pvp", "pvp", true)
+checkContext(6324, "guide:pve", "pve", false)
+checkContext(6324, "guide:hybrid", "hybrid", true)
+print("Shared items use the selected gear guide and the appropriate bracket warning")

@@ -160,3 +160,17 @@ for _, edition in ipairs(history.releases) do
     assert(edition.name and #edition.name > 0)
     assert(changelog:find("Pocket Archivist " .. edition.version .. " — " .. edition.name, 1, true))
 end
+
+-- Only completed editions fold their previews into the final summary.
+local editions = {
+    {version="1.0.0",text="Original"},
+    {version="1.1.0-beta.1",text="Old instructions"},
+    {version="1.1.0-beta.2",text="Interim instructions"},
+    {version="1.1.0",text="Edition summary"},
+    {version="1.1.1-beta.1",text="Active preview"},
+}
+local upgraded = boot({seenVersion="1.1.0-beta.1"}, editions).guide
+assert(upgraded.ReleaseText(true)=="1.1.1-beta.1\nActive preview\n\n1.1.0\nEdition summary")
+assert(upgraded.ReleaseText(false):find("Original",1,true))
+assert(not upgraded.ReleaseText(false):find("Old instructions",1,true))
+assert(#upgraded.releases==5)

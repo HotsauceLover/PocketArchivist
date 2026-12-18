@@ -1,31 +1,8 @@
-Pocket Archivist 1.1.2-beta.10 — Between Battles
+Pocket Archivist 1.1.2 — Between Battles
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
-sources, appearance and sound. Each shortcut opens over the current entry.
-
-Between Battles
-
-The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands.
-
-Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search.
-
-Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available.
-
-Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
-
-Before the Gates
-
-Try /pa item guide:pve for early Warlock dungeon gear, or
-/pa item guide:pvp for level-19 Warlock PvP. Both cover selected slots.
-To browse the full item catalog by slot and recorded level requirement,
-try /pa item level:19 slot:ring or substitute your own level cap and slot.
-Check the item's tooltip for other restrictions.
-
-Map opens a zone or offers a continent and zone picker. Show Area jumps
-to a mapped source's zone. Use Farming to manage markings and browse item
-sources or recorded creature spawns. Suggested Areas shows groups of
-known spawn locations where enough data is available.
+sources, commands, appearance and sound. Each shortcut opens over the current entry.
 
 Install or update
 
@@ -35,6 +12,98 @@ Replace the old PocketArchivist files when updating. The new key bindings
 load when the client starts. Keep QuestieDB enabled alongside Pocket Archivist.
 The Forever release of QuestieDB 1.1.15 was used for testing.
 https://www.curseforge.com/wow/addons/questiedb
+
+Open the book
+
+? > Introduction lets you read the other faction’s story without
+marking a visit. Your first visit under each banner has its own greeting.
+Use ? > Sound to change book sounds, greetings and optional farewells.
+Sound choices follow your account. Quick visits skip overlapping voices.
+The map keeps its own sounds. No recordings are bundled.
+
+/pa                      Your quest log. Use it again to close the book.
+/pa help                 Reread the welcome for your current character.
+/pa commands             Select and copy commands.
+/pa updates              Read release notes or change automatic update pages.
+/pa 99162                A quest by ID, including after turn-in.
+/pa item Deviate Hide    Item sources and connections to your active quests.
+/pa npc Deviate Viper    Creature locations and quests involving that NPC.
+/pa hover                Look up the item or NPC under your mouse.
+/pa clearpins            Clear Pocket Archivist map markings.
+/pa center               Recenter the book.
+
+The Quests, Items and NPCs tabs each accept a partial name or an ID. An
+empty quest search returns to your log. Click the book beside Back on a
+quest's Map & Quest Log detail page for a direct lookup. Shift-click retains
+the game's tracking behavior. Drag the book to move it. Its position is
+saved when you log out or reload.
+
+Choosing how much help to show
+
+Use /pa help to set one starting level for all your characters.
+A gentle reminder shows objectives, broad areas or item source types.
+A helpful reference adds names, source previews and quest connections.
+Clear directions includes available coordinates, field notes and full lists.
+New installs start at A helpful reference. Upgrades keep your choice.
+I'm stuck and More detail reveal the next available information on this
+entry. Back restores that view. Personal notes and Wowhead stay available.
+
+Gear and item comparisons
+
+Gear starts with your class and level. Pick a specialization or keep Any spec.
+For PvE, enter a level. For PvP, choose 19, 29, 39, 49 or 60. The next time
+you visit Gear after leveling up, the defaults follow you. A level or bracket
+you choose yourself stays put for this session.
+
+Choose Copy search, press Ctrl+C or Command+C on Mac, then paste the phrase
+into Wowhead or a web search. To look in your installed item catalog instead,
+try /pa item level:19 slot:ring. Add a name after the filters to narrow the
+results. See ? > Commands for the list of slots. Check the tooltip for any
+other restrictions.
+
+Hover an item in the list or its name on the page to compare equipped gear.
+Release notes > Show me opens an example. Back takes you to the notes.
+
+These first examples cover selected Warlock items.
+/pa item guide:pve       Early dungeon gear.
+/pa item guide:pvp       Level 19 battleground gear.
+/pa item guide:hybrid    Alliance leveling and PvP at levels 20–29.
+
+Each guide shows its own advice. Look up an item by name or ID to read all
+its guide entries. If you're staying in a bracket, check the XP reward before
+turning in Marks of Honor.
+
+Map and Farming
+
+Map opens a single zone directly or lets you choose a continent and zone.
+Your current zone comes first when it has a match. Open map beside a source
+takes you to its zone with your existing markings. With Clear directions,
+Pin beside an individual location marks the recorded point or points.
+
+For materials, open an item such as Silk Cloth or Copper Ore and choose
+Farming. Filter by All Sources, Gathering (world objects) or Creatures.
+Farming on an NPC page shows that creature’s recorded locations.
+
+Choose Sources to see a zone's list. Pin marks one source. Pin All marks
+the zone across pages. Pin All Zones covers the filtered list. When only
+one choice is available, use its own button. Open map shows the selected
+zone. Close the map to return to your entry. The mouse wheel changes pages
+in the open list. Your usual guidance setting stays the same.
+
+Ore and herbs · Suggested Path draws one route through clusters of recorded
+sites. Heavy Thorium Ore, Demonsage and Moonroot are included. Sparse records
+may have no route. Terrain, caves and live spawns can vary.
+
+Creatures and cloth · Suggested Areas shades groups of recorded locations.
+Try Creatures for Linen, Wool, Silk, Mageweave or Runecloth. If direct drops
+are missing, Farming pairs Classic Wowhead reports supplied by QuestieDB
+with Forever creature locations. Drops may differ in Forever. Source counts
+describe database entries. They cannot predict drop rates or live spawns.
+
+Hide Path and Hide Areas keep your pins. Shift-click a diamond to remove it.
+Clear map or /pa clearpins removes all Pocket Archivist markings. Marking
+another entry, reloading or logging out also clears your selection.
+? > Appearance changes the color of your pins and areas across characters.
 
 The Tradesman's Ledger
 
@@ -52,98 +121,17 @@ Use Cancel to leave goals unchanged. Recipes with variable ingredients
 or required choices can still be tracked by setting individual goals.
 
 Open Ledger from Farming to set a goal for the item you are viewing.
-Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
 
 Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
-
-Use /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link.
-
-Open the book
-
-Help > Introduction lets you read the other faction’s story without
-marking a visit. Your first visit under each banner has its own greeting.
-Use Help > Sound to change book sounds, greetings and optional farewells.
-Sound choices follow your account. Quick visits skip overlapping voices.
-The map keeps its own sounds. No recordings are bundled.
-
-/pa                      Your quest log. Use it again to close the book.
-/pa help                 Reread the welcome for your current character.
-/pa updates              Read release notes or change automatic update pages.
-/pa 99162                A quest by ID, including after turn-in.
-/pa item Deviate Hide    Item sources and connections to your active quests.
-/pa npc Deviate Viper    Creature locations and quests involving that NPC.
-/pa hover                Look up the item or NPC under your mouse.
-/pa clearpins            Remove all Pocket Archivist world-map pins.
-/pa center               Recenter the book.
-
-The Quests, Items and NPCs tabs each accept a partial name or an ID. An
-empty quest search returns to your log. Click the book beside Back on a
-quest's Map & Quest Log detail page for a direct lookup. Shift-click retains
-the game's tracking behavior. Drag the book to move it. Its position is
-saved when you log out or reload.
-
-Choosing how much help to show
-
-Use /pa help to set one starting level for all your characters.
-A gentle reminder shows objectives, broad areas or item source types.
-A helpful reference adds names, source previews and quest connections.
-Clear directions includes available coordinates, field notes and full lists.
-New installs start at A helpful reference. Upgrades keep Clear directions.
-I'm stuck and More detail reveal the next available information on this
-entry. Back restores that view. Personal notes and Wowhead stay available.
-
-A Page Between Friends
-
-Choose Share at the top of an entry. Prev and Next browse individual
-details, including directions beyond your current guidance level. For long
-source lists, expand the sources and browse to the page you want first.
-My note selects only the current entry’s personal note. Whisper starts
-with a blank recipient. Enter the full player name or choose another
-destination. Click Channel repeatedly to cycle through joined channels.
-Open in chat prepares a draft. Check the destination, edit the message,
-then press Enter to send or Escape to cancel. Copy also works for longer
-passages. No addon is needed to receive the message.
-
-World map
-
-Choose Farming beside Share on an item page. Pick a zone and a source to see recorded locations on the map. Your current zone comes first when available. Clear map removes all Pocket Archivist markings. Your guidance preference stays the same.
-
-In Farming, choose All Sources, Gathering (world objects), or Creatures. Pin one source, Pin All in a zone, or Pin All Zones for the filtered list. View map opens your selection. Unpin removes a selection. Clear map removes all archive markings. Selections last until you reload, log out, clear them or mark another entry. Only the displayed map generates farming markers.
-
-In Clear directions, use Show area beside a creature or world object to
-shade clusters of three or more nearby records in your chosen color. Hide area removes
-that selection. Isolated points use diamonds. These estimates show possible
-locations only. Each source samples up to eight points per listed zone.
-Item sources favor your current zone when available, then show an alternative.
-Source counts refer to database entries, not drop rates or live spawns.
-
-Map > View map opens your selections. Use Map to choose an exact sample
-instead of shading. Clear removes all archive marks. Native markers and
-map settings remain under your control.
-
-A gentle reminder leaves the map alone. At A helpful reference, Map opens
-a listed zone without placing a pin. With Clear directions, select Map
-and Pin for one location or Pin all for smaller lists in this entry's
-current source preview or page. Use Next to review a longer list.
-The first selected zone opens. Other pins appear on their own zone maps.
-Close the map to return to your place. Look for a gold diamond with an amethyst center.
-Help > Appearance lets you preview both colors or return to Original teal.
-Your selection applies to pins and search areas across all characters.
-
-Shift-click an archive pin to remove it, or choose Remove in the Map list.
-Clear and /pa clearpins affect only Pocket Archivist. Pinning another
-entry replaces these markers. Reloading or logging out clears them.
-The Map button appears only when suitable map data is available.
-Coordinates are samples from QuestieDB, not live creature positions.
 
 Welcome and release notes
 
 The book opens to a welcome page on your first login after installation or
 an upgrade from an older edition without the welcome. Open the Archive takes
 you to your quests. Clicking the X or pressing Escape dismisses the welcome
-for all your characters. Open Help in the book to read it again.
+for all your characters. Choose ? > Introduction to read it again.
 
-Read every edition from the newest back to 0.1.0 in Help > Release notes
+Read the edition summaries back to 0.1.0 in ? > Release notes
 or type /pa updates. A Word from the Archivist follows the first edition.
 
 After a significant update, one page covers the changes since your last
@@ -184,7 +172,20 @@ means the database has no exact point for that source.
 Click Show sources to expand the two-source preview. Longer lists have up to
 24 sources per page. Open Copy for displayed directions, or Wowhead link for the entry URL.
 In an expandable list, use Next in the pop-up to choose an individual source.
-Click Copy to select the current text, then press Ctrl+C or Command+C.
+The text is selected for you. Press Ctrl+C or Command+C on Mac.
+Use Select to highlight the text again if you click elsewhere.
+
+A Page Between Friends
+
+Choose Share at the top of an entry. Prev and Next browse individual
+details, including directions beyond your current guidance level. For long
+source lists, expand the sources and browse to the page you want first.
+My note selects only the current entry’s personal note. Whisper starts
+with a blank recipient. Enter the full player name or choose another
+destination. Click Channel repeatedly to cycle through joined channels.
+Open in chat prepares a draft. Check the destination, edit the message,
+then press Enter to send or Escape to cancel. Copy also works for longer
+passages. No addon is needed to receive the message.
 
 Data and credits
 
@@ -203,7 +204,3 @@ License
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under version 3
 of the GNU General Public License. The full text is in the accompanying LICENSE file.
-
-Open Farming on an ore or herb, select a zone under All Sources or Gathering, then choose Suggested Path and View map. Pocket Archivist draws one amethyst path at a time using nearby groups of QuestieDB gathering sites. Sparse or isolated records may have no path. Terrain, cave access and live spawns are unknown. Hide Path keeps your pins. Clear map removes both.
-
-For Linen, Wool, Silk, Mageweave and Runecloth, open Farming and choose a zone under Creatures. Choose Suggested Areas and View map where enough creature locations are recorded. Hide Areas keeps your pins. When direct creature drops are missing, Farming uses Classic Wowhead reports supplied by QuestieDB alongside Forever spawn records. Drops may differ in Forever.

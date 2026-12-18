@@ -56,3 +56,7 @@ zone.sources[1].spawns=creatures
 local areas=assert(archive.Cloth.Areas(zone))
 assert(#areas<=6)
 print("800 creature sources across two maps; incremental scan, repeatable path and bounded areas passed")
+-- A completed farm index must not revisit the database on later frames.
+for i=1,100 do index:Scan(24) end
+assert(reads==800 and #index.zones==2,"Completed index repeated database work")
+print(("Scan budget: %d reads in %d batches, zero additional reads after completion"):format(reads,ticks))

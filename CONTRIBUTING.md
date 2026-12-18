@@ -37,3 +37,27 @@ These are future research topics. Revisit each provider's API, data origin and
 redistribution terms before using code or data. QuestieDB supplies the core
 reference data. The Tradesman's Ledger reads the player's explicit recipe
 selection from the game.
+
+
+## Release builds
+
+Push each change to GitHub as usual. A beta version bump on `main` builds the ZIP,
+runs the Test Bench, and publishes the GitHub prerelease. Keep the same version
+for a documentation-only commit. Publish a stable version with its matching
+tag or a commit named `Release vX.Y.Z`.
+
+| Build | GitHub | CurseForge |
+| --- | --- | --- |
+| Betas 1–7 | Prerelease | |
+| Betas 8–9 | Prerelease | Beta |
+| Betas 10 and later | Prerelease | Beta when explicitly promoted |
+| Stable release or hotfix | Release | Release |
+
+To promote a beta.10 or later fix from a ref that includes the release workflow, run **Build
+and release Pocket Archivist**, turn on **Publish** and **Also send a selected
+beta.10 or later fix to CurseForge**, and select the matching version. GitHub releases are
+checked against their source commits before the ZIP can be attached.
+
+At beta 7, include a short **What We Discovered** recap in the changelog. Later
+candidate notes lead with the specific behavior to try. Stable notes summarize
+what changed for players.

@@ -26,7 +26,7 @@ guide.releases = {
     {version = "0.9.7", name = "A Common Thread", page = true, text = "A scrap of linen marks a well-worn page.\n\nLook up cloth, open Farming and choose a zone. Select Suggested Areas and View map to see where creatures gather. Hide Areas keeps your pins. Classic drop reports are marked because drops may differ in Forever."},
     {version = "0.9.8", name = "In the Margins", text = "Visit Help → Sources to meet the contributors behind the Archive, learn how farming suggestions are drawn and copy links to their projects."},
     {version = "0.9.9", name = "The Final Proof", text = "Improved handling of unavailable QuestieDB contracts. Closing the Archive now cancels any remaining farming search."},
-    {version = "1.0.0", name = "The First Edition", page = true, text = "What began as a handful of notes has grown into a little book of its own. Thank you for helping fill its first pages.\\n\\nOpen an item and choose Farming to explore its sources. Keep a discovery in your Notebook, or use Share to pass a tip to a fellow traveler.\\n\\nThe adventure is still yours."},
+    {version = "1.0.0", name = "The First Edition", page = true, text = "What began as a handful of notes has grown into a little book of its own. Thank you for helping fill its first pages.\n\nOpen an item and choose Farming to explore its sources. Keep a discovery in your Notebook, or use Share to pass a tip to a fellow traveler.\n\nThe adventure is still yours."},
     {version = "1.1.0-beta.1", name = "The Tradesman's Ledger", page = true, text = "Open an item and choose Ledger to set a material goal for this character. Use /pa ledger to see what you have in your bags and how much you still need. Click a material to look up its sources."},
     {version = "1.1.0-beta.2", name = "The Tradesman's Ledger", text = "Select a recipe in Professions and type /pa recipe to preview materials for a batch. Apply keeps larger goals. Open the Ledger from Farming. Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot."},
     {version = "1.1.0-beta.3", name = "The Tradesman's Ledger", text = "Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready."},
@@ -51,6 +51,7 @@ guide.releases = {
     {version = "1.1.2-beta.8", name = "Between Battles", text = "Fixed the blocked-action warning introduced in beta 7. WoW reserves direct clipboard access for the Blizzard UI. Copy now selects the text for Ctrl+C or Command+C on Mac."},
     {version = "1.1.2-beta.9", name = "Between Battles", text = "Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search."},
     {version = "1.1.2-beta.10", name = "Between Battles", text = "The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands."},
+    {version = "1.1.2", name = "Between Battles", page = true, text = "Gear starts with your class and level. Choose a specialization and a PvE level or PvP bracket to prepare a Wowhead search.\n\nShow me opens an Alliance Warlock example. Hover over an item to compare it, then choose Back to return here. If you’re staying in a bracket, check the XP reward before turning in Marks of Honor.\n\nFor shortcuts, open Commands from the ? menu or type /pa commands."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -73,7 +74,11 @@ These pages hold what memory lets slip—and leave room for what you discover.
 
 Open them when you need a familiar landmark. Leave a note for your next visit. The road remains yours.]]
 
-guide.instructions = "Search for quests, items, and people by name or ID. Consult your current quests, bookmark useful entries, and keep personal notes for another day.\n\nTo plan a craft, select a learned recipe in Professions and leave the window open. Type /pa recipe, enter a craft count, and choose Apply to save your material goals. Open /pa ledger to check what you still need. On an ingredient page, follow Used In to revisit a recipe you previewed, or choose Farming to find sources.\n\nUse /pa item level:19 slot:ring to search for rings up to level 19. Use 19, 29, 39, 49 or 60, or type your own cap. Add an item name after the filters to narrow the results. Slots include head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand and ranged.\n\nUse /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link.\n\nTry /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.\n\nHover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available."
+guide.instructions = [[Start with a quest in your log, or look up a name or ID. Follow a linked name and use Back to retrace your steps. Leave yourself a note or bookmark a page for later.
+
+Map opens a zone. Farming lets you mark sources. Hover over an item to compare it with your gear.
+
+The ? menu lets you choose how much help you see. Open Commands there for searches, gear and crafting.]]
 
 local function settings()
     if type(PocketArchivistGuide) ~= "table" then PocketArchivistGuide = {} end
@@ -115,8 +120,7 @@ function guide.FirstVisit()
     return releaseIndex(settings().seenVersion) == 0
 end
 
-function guide.Greeting()
-    local first = guide.FirstVisit()
+function guide.CharacterName()
     local name, surname = UnitName("player")
     if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
         if not (issecretvalue and issecretvalue(surname)) and type(surname) == "string" and surname ~= "" then
@@ -124,6 +128,14 @@ function guide.Greeting()
             local separator = names and names.CHARACTERNAME_SURNAME_SEPARATOR or " "
             name = name .. separator .. surname
         end
+        return name
+    end
+end
+
+function guide.Greeting()
+    local first = guide.FirstVisit()
+    local name = guide.CharacterName()
+    if name then
         local race = archive.Banners and archive.Banners.Race()
         if race then
             if not first and archive.Banners.Visited() then return "Welcome back, " .. name .. "." end
@@ -145,12 +157,14 @@ end
 
 function guide.ReleaseText(onlyNew)
     local first = onlyNew and releaseIndex(settings().seenVersion) + 1 or 1
-    local entries = {}
+    local entries, summarized = {}, {}
     for i = #guide.releases, first, -1 do
         local release = guide.releases[i]
-        local finalVersion = guide.releases[#guide.releases].version
         local prerelease = release.version:match("^(%d+%.%d+%.%d+)%-")
-        if not onlyNew or prerelease ~= finalVersion then
+        -- Keep every version for upgrade detection. Once the edition has its
+        -- own summary, omit its superseded previews from the reading page.
+        if not prerelease then summarized[release.version] = true end
+        if not prerelease or not summarized[prerelease] then
             entries[#entries + 1] = release.version .. (release.name and " — " .. release.name or "") .. "\n" .. release.text
         end
     end
@@ -173,8 +187,8 @@ end
 
 local chatActions = {
     open = {label = "Open the Archive", command = "/pa", run = function() archive.OpenArchive() end},
-    updates = {label = "Release Notes", command = "/pa updates", run = function() archive.ShowGuide("updates") end},
-    commands = {label = "Command cheat sheet", command = "/pa commands", run = function() archive.ShowGuide("commands") end},
+    updates = {label = "Release notes", command = "/pa updates", run = function() archive.ShowGuide("updates") end},
+    commands = {label = "Commands", command = "/pa commands", run = function() archive.ShowGuide("commands") end},
 }
 local chatLinkPrefix = "addon:PocketArchivist:"
 local chatLinks = EventRegistry and type(EventRegistry.RegisterCallback) == "function"
