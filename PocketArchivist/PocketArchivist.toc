@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Pocket Archivist
 ## Notes: A field guide for quests, gear, farming and crafting in WoW Forever. Open with /pa.
-## Version: 1.1.2-beta.7
+## Version: 1.1.2-beta.8
 ## X-License: GPL-3.0-only
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Misc_Book_09

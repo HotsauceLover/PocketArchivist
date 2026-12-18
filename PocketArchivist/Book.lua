@@ -147,17 +147,6 @@ local function createCopyDialog(parent)
         edit:HighlightText()
         help:SetText("Press " .. shortcut .. " to copy.")
     end
-    function dialog:CopySelection()
-        local value = edit:GetText()
-        if value ~= "" and type(CopyToClipboard) == "function" then
-            local ok, copied = pcall(CopyToClipboard, value)
-            if ok and type(copied) == "number" and copied > 0 then
-                help:SetText("Copied to clipboard.")
-                return
-            end
-        end
-        self:SelectText()
-    end
     local picker = CreateFrame("Frame", nil, dialog)
     picker:SetSize(365, 22)
     picker:SetPoint("TOPLEFT", 20, -65)
@@ -189,10 +178,10 @@ local function createCopyDialog(parent)
     local done = button(dialog, "Done", 68)
     done:SetPoint("BOTTOMRIGHT", -14, 14)
     done:SetScript("OnClick", function() dialog:Hide() end)
-    local copy = button(dialog, type(CopyToClipboard) == "function" and "Copy" or "Select", 68)
-    copy:SetPoint("RIGHT", done, "LEFT", -6, 0)
-    copy:SetScript("OnClick", function()
-        dialog:CopySelection()
+    local selectText = button(dialog, "Select", 68)
+    selectText:SetPoint("RIGHT", done, "LEFT", -6, 0)
+    selectText:SetScript("OnClick", function()
+        dialog:SelectText()
     end)
     dialog:SetScript("OnHide", function() edit:ClearFocus() end)
     dialog:Hide()
@@ -1438,10 +1427,7 @@ local function createGuidePage(parent, popup)
             note:SetText(explanation)
             local copy = button(commandList, "Copy", 48)
             copy:SetPoint("TOPRIGHT", 0, -offset)
-            copy:SetScript("OnClick", function()
-                copyText("Copy command", command)
-                book.copy:CopySelection()
-            end)
+            copy:SetScript("OnClick", function() copyText("Copy command", command) end)
             offset = offset + 27
         else
             offset = offset + 25
@@ -1761,7 +1747,7 @@ local function createGuidePage(parent, popup)
         local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
         if commands then
             headingText = "Command index"
-            intro = "Click Copy beside a command. Follow the prompt to finish copying if needed."
+            intro = "WoW reserves direct clipboard access for Blizzard’s UI. Click Copy to select a command, then press Ctrl+C or Command+C on Mac."
         elseif sources then
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."

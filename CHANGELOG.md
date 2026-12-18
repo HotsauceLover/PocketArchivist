@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.7 — Between Battles
+# Pocket Archivist 1.1.2-beta.8 — Between Battles
+
+Fixed the blocked-action warning introduced in beta 7. WoW reserves direct clipboard access for the Blizzard UI. Copy now selects the text for Ctrl+C or Command+C on Mac.
+
+## Pocket Archivist 1.1.2-beta.7 — Between Battles
 
 Command Copy opens a focused text box above the cheat sheet. If the client requires keyboard copying, use Ctrl+C or Command+C while the command is selected.
 
