@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1 — Before the Gates
+# Pocket Archivist 1.1.2-beta.1 — Between Battles
+
+Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
+
+## Pocket Archivist 1.1.1 — Before the Gates
 
 - **Browse gear for any class.** Filter item searches by recorded equip level and slot, such as `/pa item level:19 slot:ring`. Item pages show sources and can be bookmarked.
 - **Browse creature spawns and open the right map.** Farming now works from NPC entries. Map opens a zone directly or offers a continent and zone picker. Your current zone comes first when it has recorded sources.

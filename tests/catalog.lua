@@ -119,3 +119,11 @@ for _, block in ipairs(shared.blocks) do found[block.heading] = block.body end
 assert(found[archive.GearGuides.pve.title] and found[archive.GearGuides.pvp.title])
 names[5201] = nil
 assert(#search("guide:pve","Item")==3)
+
+for _, id in ipairs({2933, 7001, 6324, 3748, 9454}) do names[id] = "Gear " .. id end
+local hybrid = search("guide:hybrid", "Item")
+assert(#hybrid == 5 and hybrid[1].id == 2933 and hybrid[5].id == 9454)
+local hybridEntry = archive.ReadEntry("Item", 6324)
+local guideBlocks = {}
+for _, block in ipairs(hybridEntry.blocks) do guideBlocks[block.heading] = true end
+assert(guideBlocks[archive.GearGuides.pve.title] and guideBlocks[archive.GearGuides.hybrid.title])

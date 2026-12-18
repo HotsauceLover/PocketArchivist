@@ -28,6 +28,10 @@ Try `/pa item level:19 slot:ring` to browse a slot for a level cap you choose. C
 
 The first curated PvE and PvP guides cover selected Warlock slots. Use `/pa item guide:pve` for early dungeons or `/pa item guide:pvp` for level 19. Each pick explains its purpose and links to the same item sources as a regular search. Recommendations were checked against the live Wowhead Forever item entries for 1.60.1.
 
+## In development · Between Battles
+
+Try `/pa item guide:hybrid` for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
+
 ## Install
 
 Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on ZIP and extract its PocketArchivist folder into `World of Warcraft/_forever_/Interface/AddOns/`. For an update, replace the existing PocketArchivist files and restart the game. [Latest release](https://github.com/HotsauceLover/PocketArchivist/releases/latest) · [QuestieDB on CurseForge](https://www.curseforge.com/wow/addons/questiedb)

@@ -57,7 +57,7 @@ function archive.NewSearch(text, kind)
     local guideKey = kind == "Item" and query:match("^guide:(%S*)$")
     if guideKey then
         local guide = archive.GearGuides and archive.GearGuides[guideKey]
-        if not guide then return nil, nil, "Use guide:pve or guide:pvp." end
+        if not guide then return nil, nil, "Use guide:pve, guide:pvp or guide:hybrid." end
         local function guideSearch()
             local results = {}
             for _, pick in ipairs(guide.picks) do
@@ -504,7 +504,7 @@ function archive.ReadEntry(kind, id, savedTitle)
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
         page.farmSources = sources
-        for _, key in ipairs({"pve", "pvp"}) do
+        for _, key in ipairs({"pve", "pvp", "hybrid"}) do
             local guide = archive.GearGuides and archive.GearGuides[key]
             for _, pick in ipairs(guide and guide.picks or {}) do
                 if pick.id == id then

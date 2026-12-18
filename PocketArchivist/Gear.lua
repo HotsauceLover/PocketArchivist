@@ -22,4 +22,15 @@ archive.GearGuides = {
             {id = 1156, text = "Ring · Mana option from Gilnid. Consider the Intellect if you want a larger mana pool. A Stamina ring may suit you better when survival is the concern."},
         },
     },
+    hybrid = {
+        title = "Warlock · Hybrid 20–29",
+        reference = "Alliance route. Checked against live Wowhead Forever for 1.60.1 on December 18, 2026.",
+        picks = {
+            {id = 2933, text = "Ring · Start here at 20. Both: Stamina and Intellect give you more room to take hits and cast. Follow the Alliance Deadmines chain from The Unsent Letter to An Audience with the King. The ring is a quest reward."},
+            {id = 7001, text = "Wand · Start here at 20. Both: the wand gives you an attack that costs no mana, and its Shadow damage bonus helps your Affliction spells. Start In Search of Thaelrid in Darnassus before Blackfathom Deeps and choose the wand from Blackfathom Villainy."},
+            {id = 6324, text = "Chest · Wear from 23. Both: consider these robes for Stamina and spell damage. Look for them from Archmage Arugal if your group is already running Shadowfang Keep."},
+            {id = 3748, text = "Shoulders · Wear from 23. PvE lean: Intellect and spell damage are useful for a caster while leveling. Look for these from Wolf Master Nandos on the same Shadowfang Keep run. For a PvP-heavy evening, consider keeping Stamina shoulders if you are often focused."},
+            {id = 9454, text = "Feet · Wear from 27. PvE lean: Intellect and spell damage make these worth a look during a Gnomeregan run. They drop from Viscous Fallout. Keep your current boots if they serve you better in battlegrounds or if you're about to move on from the bracket."},
+        },
+    },
 }
