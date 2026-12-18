@@ -29,17 +29,28 @@ end
 
 function banners.VoiceEnabled(event, token)
     local pool = guide.Settings()[event]
-    return type(pool) == "table" and pool[token] == true
+    if type(pool) == "table" and next(pool) then return pool[token] == true end
+    return races[token] ~= nil and races[token] == banners.Race()
 end
 
 function banners.SetVoiceEnabled(event, token, enabled)
     if (event ~= "greetingVoices" and event ~= "farewellVoices") or not races[token] then return end
     local s = guide.Settings()
     if type(s[event]) ~= "table" then s[event] = {} end
-    s[event][token] = enabled and true or nil
+    local pool = s[event]
+    if not next(pool) and enabled and races[token] ~= banners.Race() then
+        for _, group in ipairs(banners.VoiceGroups()) do
+            for _, entry in ipairs(group.entries) do
+                if races[entry[1]] == banners.Race() then pool[entry[1]] = true end
+            end
+        end
+    end
+    pool[token] = enabled and true or nil
 end
 
 local function voiceFor(event)
+    local pool = guide.Settings()[event]
+    if type(pool) ~= "table" or not next(pool) then return banners.Race() end
     local choices = {}
     for _, side in ipairs({"Alliance", "Horde"}) do
         for _, entry in ipairs(voices[side]) do

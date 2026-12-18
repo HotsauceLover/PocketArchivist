@@ -49,6 +49,14 @@ local function panel(frame)
     frame:SetBackdropBorderColor(0.80, 0.67, 0.47)
 end
 
+local function opaquePanel(frame)
+    panel(frame)
+    local backing = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+    backing:SetPoint("TOPLEFT", 4, -4)
+    backing:SetPoint("BOTTOMRIGHT", -4, 4)
+    backing:SetColorTexture(0.19, 0.13, 0.085, 1)
+end
+
 local function copyText(title, value, sourceBlock)
     local dialog = book.copy
     dialog.sourceBlock, dialog.sourceIndex = sourceBlock, 0
@@ -398,12 +406,7 @@ local function createMapDialog(parent)
     local box = CreateFrame("Frame", nil, dialog, "BackdropTemplate")
     box:SetSize(500, 352)
     box:SetPoint("CENTER")
-    panel(box)
-    -- The dialog backdrop artwork is translucent even at full vertex alpha.
-    local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
-    backing:SetPoint("TOPLEFT", 4, -4)
-    backing:SetPoint("BOTTOMRIGHT", -4, 4)
-    backing:SetColorTexture(0.19, 0.13, 0.085, 1)
+    opaquePanel(box)
 
     dialog:EnableMouseWheel(true)
     -- Consume the wheel anywhere over the covered book, even at page bounds.
@@ -1253,9 +1256,20 @@ end
 local function createGuidePage(parent)
     local guide = archive.Guide
     local page = paper(parent, 12, WIDTH - 24, 1)
-    page.welcomeTab = button(page, "Introduction", 100)
+    page.welcomeTab = button(page, "Introduction", 156)
     page.welcomeTab:SetPoint("TOPLEFT", 46, -12)
-    page.welcomeTab:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
+    page.welcomeTab:SetScript("OnClick", function()
+        if page.view == "welcome" then
+            local home = archive.Banners.Faction()
+            if home then
+                archive.Banners.Turn()
+                local other = home == "Alliance" and "Horde" or "Alliance"
+                page:Display("welcome", false, not page.previewing and other or nil)
+                return
+            end
+        end
+        archive.ShowGuide("welcome")
+    end)
     page.notesTab = button(page, "Release notes", 102)
     page.notesTab:SetPoint("LEFT", page.welcomeTab, "RIGHT", 5, 0)
     page.notesTab:SetScript("OnClick", function() archive.ShowGuide("updates") end)
@@ -1346,8 +1360,6 @@ local function createGuidePage(parent)
     crest:SetPoint("TOPRIGHT", -22, -8)
     local sound = button(page, "Sound", 84)
     sound:SetPoint("TOPRIGHT", -64, -12)
-    local preview = button(page, "", 148)
-    preview:SetPoint("RIGHT", sound, "LEFT", -6, 0)
     local appearance = button(page, "Appearance", 104)
     appearance:SetPoint("LEFT", page.sourcesTab, "RIGHT", 8, 0)
     local colors = CreateFrame("Frame", nil, page, "BackdropTemplate")
@@ -1355,7 +1367,7 @@ local function createGuidePage(parent)
     colors:SetSize(382, 202)
     colors:SetPoint("CENTER")
     colors:EnableMouse(true)
-    panel(colors)
+    opaquePanel(colors)
     colors:Hide()
     local caption = font(colors, "GameFontNormalLarge", GOLD)
     caption:SetPoint("TOPLEFT", 22, -18)
@@ -1399,7 +1411,7 @@ local function createGuidePage(parent)
     panelBox:SetSize(610, 382)
     panelBox:SetPoint("CENTER")
     panelBox:EnableMouse(true)
-    panel(panelBox)
+    opaquePanel(panelBox)
     panelBox:Hide()
     local heading = font(panelBox, "GameFontNormalLarge", GOLD)
     heading:SetPoint("TOPLEFT", 22, -19)
@@ -1470,6 +1482,7 @@ local function createGuidePage(parent)
                 box:SetPoint("TOPLEFT", x, -top)
                 box:SetScript("OnClick", function(self)
                     banners.SetVoiceEnabled(event, row.token, self:GetChecked())
+                    refresh()
                 end)
                 return box
             end
@@ -1481,7 +1494,7 @@ local function createGuidePage(parent)
     local poolHint = font(panelBox, "GameFontHighlightSmall", GOLD)
     poolHint:SetPoint("TOPLEFT", 23, -230)
     poolHint:SetWidth(278)
-    poolHint:SetText("Choose multiple voices to mix. An empty column follows your character's race when available.")
+    poolHint:SetText("Your character's race is selected automatically. Choose more voices to mix, or clear your choices to reset.")
     local skyborneHint = font(panelBox, "GameFontHighlightSmall", GOLD)
     skyborneHint:SetPoint("TOPLEFT", poolHint, "BOTTOMLEFT", 0, -12)
     skyborneHint:SetWidth(278)
@@ -1501,12 +1514,7 @@ local function createGuidePage(parent)
         panelBox:SetShown(not panelBox:IsShown())
     end)
     page:SetScript("OnHide", function() panelBox:Hide() colors:Hide() end)
-    page.sound, page.audio, page.done, page.preview = sound, options, done, preview
-    preview:SetScript("OnClick", function()
-        banners.Turn()
-        local other = banners.Faction() == "Alliance" and "Horde" or "Alliance"
-        page:Display("welcome", false, other)
-    end)
+    page.sound, page.audio, page.done = sound, options, done
 
     function page:Display(view, automatic, alternate)
         panelBox:Hide()
@@ -1528,9 +1536,8 @@ local function createGuidePage(parent)
             end
         end
         local home = banners.Faction()
-        preview:SetShown(not automatic and home ~= nil)
-        preview:SetEnabled(not alternate)
-        preview:SetText(home == "Alliance" and "Horde introduction" or "Alliance introduction")
+        page.welcomeTab:SetText(view == "welcome" and home and
+            (side == "Alliance" and "Horde introduction" or "Alliance introduction") or "Introduction")
         self.view = view
         showChoice()
         local welcome = view == "welcome"
@@ -1538,7 +1545,7 @@ local function createGuidePage(parent)
         self:Show()
         self.welcomeTab:SetShown(not automatic)
         self.notesTab:SetShown(not automatic)
-        self.welcomeTab:SetEnabled(not welcome or alternate ~= nil)
+        self.welcomeTab:SetEnabled(not welcome or home ~= nil)
         local sources = view == "sources"
         self.sourcesTab:SetShown(not automatic)
         self.sourcesTab:SetEnabled(not sources)
@@ -1599,6 +1606,76 @@ local function leaveGuide()
     end
 end
 
+local function createHelpMenu(parent)
+    local guide = archive.Guide
+    local menu = CreateFrame("Frame", nil, parent.pages, "BackdropTemplate")
+    menu:SetSize(322, 292)
+    menu:SetPoint("TOPRIGHT", parent.helpButton, "BOTTOMRIGHT", 0, -8)
+    menu:SetFrameLevel(parent:GetFrameLevel() + 26)
+    menu:EnableMouse(true)
+    menu:EnableMouseWheel(true)
+    opaquePanel(menu)
+    local title = font(menu, "GameFontNormalLarge", GOLD)
+    title:SetPoint("TOPLEFT", 18, -14)
+    title:SetText("Help")
+    local close = CreateFrame("Button", nil, menu, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -4, -4)
+    close:SetScript("OnClick", function() menu:Hide() end)
+    local choices = {}
+    local description = font(menu, "GameFontHighlightSmall", GOLD)
+    description:SetPoint("TOPLEFT", 20, -122)
+    description:SetWidth(280)
+    local function refresh()
+        local level = guide.Level()
+        for i, control in ipairs(choices) do control:SetChecked(i == level) end
+        description:SetText(guide.descriptions[level])
+    end
+    for i, text in ipairs(guide.levels) do
+        local choice = CreateFrame("CheckButton", nil, menu, "UICheckButtonTemplate")
+        choice:SetSize(24, 24)
+        choice:SetPoint("TOPLEFT", 16, -(38 + (i - 1) * 26))
+        choice.Text:SetText(text)
+        choice:SetHitRectInsets(0, -math.ceil(choice.Text:GetStringWidth()), 0, 0)
+        choice:SetScript("OnClick", function()
+            guide.SetLevel(i)
+            for _, entry in ipairs(parent.trail) do entry.level = nil end
+            if parent.selected then
+                parent.level = i
+                selectEntry(parent.selected, true)
+            end
+            refresh()
+        end)
+        choices[i] = choice
+    end
+    local function shortcut(text, x, y, view, settings)
+        local control = button(menu, text, 137)
+        control:SetPoint("TOPLEFT", x, -y)
+        control:SetScript("OnClick", function()
+            if archive.ShowGuide(view) then
+                menu:Hide()
+                if settings then parent.guidePage[settings]:Click() end
+            end
+        end)
+    end
+    shortcut("Introduction", 18, 169, "welcome")
+    shortcut("Release notes", 166, 169, "updates")
+    shortcut("Sources", 18, 200, "sources")
+    shortcut("Appearance", 166, 200, "welcome", "appearance")
+    shortcut("Sound", 18, 231, "welcome", "sound")
+    local auto = CreateFrame("CheckButton", nil, menu, "UICheckButtonTemplate")
+    auto:SetSize(24, 24)
+    auto:SetPoint("TOPLEFT", 16, -258)
+    auto.Text:SetText("Show update pages automatically")
+    auto:SetHitRectInsets(0, -math.ceil(auto.Text:GetStringWidth()), 0, 0)
+    auto:SetScript("OnClick", function(self) guide.SetAutoUpdates(self:GetChecked()) end)
+    menu:SetScript("OnShow", function()
+        refresh()
+        auto:SetChecked(guide.AutoUpdates())
+    end)
+    menu:Hide()
+    return menu
+end
+
 local function createBook()
     local f = CreateFrame("Frame", "PocketArchivistBook", UIParent, "BackdropTemplate")
     f:Hide()
@@ -1653,9 +1730,22 @@ local function createBook()
     f.index = index
     f.notebookButton = button(f.pages, "Notebook", 106)
     f.notebookButton:SetPoint("RIGHT", f.closeButton, "LEFT", -5, 0)
-    f.helpButton = button(f.pages, "Help", 52)
+    f.helpButton = button(f.pages, "?", 30)
     f.helpButton:SetPoint("RIGHT", f.notebookButton, "LEFT", -5, 0)
-    f.helpButton:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
+    f.helpButton:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText("Help")
+        GameTooltip:Show()
+    end)
+    f.helpButton:SetScript("OnLeave", GameTooltip_Hide)
+    f.helpButton:SetScript("OnClick", function()
+        if not f.helpMenu then f.helpMenu = createHelpMenu(f) end
+        if f.helpMenu:IsShown() then f.helpMenu:Hide() else
+            f.search:ClearFocus()
+            f.copy:Hide()
+            f.helpMenu:Show()
+        end
+    end)
     f.notebookButton:SetScript("OnClick", function()
         archive.Banners.Turn()
         if f.notebook and f.notebook:IsShown() then closeNotebook() return end
@@ -1815,6 +1905,7 @@ local function createBook()
         archive.Banners.Close()
         if f.mapDialog then f.mapDialog:Hide() end
         if f.shareDialog then f.shareDialog:Hide() end
+        if f.helpMenu then f.helpMenu:Hide() end
         if f.ledger then f.ledger:Hide() end
         leaveGuide()
         input:ClearFocus()
@@ -1839,6 +1930,7 @@ local function open(kind, query)
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
+    if window.helpMenu then window.helpMenu:Hide() end
     if window.ledger then window.ledger:Hide() end
     leaveGuide()
     if not window:IsShown() then archive.Banners.Open() end
@@ -1868,6 +1960,7 @@ function archive.ShowGuide(view, automatic)
     window.viewingMap = nil
     if window.mapDialog then window.mapDialog:Hide() end
     if window.shareDialog then window.shareDialog:Hide() end
+    if window.helpMenu then window.helpMenu:Hide() end
     if window.ledger then window.ledger:Hide() end
     if window.noteEditor and window.noteEditor:IsShown() then
         archive.Chat("Finish editing your note to open Help.")

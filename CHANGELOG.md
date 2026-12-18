@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.6 — Before the Gates
+# Pocket Archivist 1.1.1-beta.7 — Before the Gates
+
+The question-mark Help menu gives quick access to the three guidance levels and the existing Help pages. The Introduction uses one button to switch factions. Sound is opaque and shows the automatically selected race in each voice column.
+
+## Pocket Archivist 1.1.1-beta.6 — Before the Gates
 
 Help keeps the opposite faction introduction available from every manual tab. Introduction returns to your own faction. Corner crests sit on a single parchment page. Sound offers separate greeting and farewell voice selections under each faction, with your faction first.
 

@@ -81,9 +81,14 @@ print("Faction visits, narration, all eight races, cooldowns and sound preferenc
 assert(b.VoiceGroups()[1].name=="Horde" and b.VoiceGroups()[2].name=="Alliance")
 local prefs = PocketArchivistGuide
 prefs.voice, prefs.farewell, prefs.bookSounds = "always", true, false
+assert(b.VoiceEnabled("greetingVoices","Troll") and b.VoiceEnabled("farewellVoices","Troll"))
 b.SetVoiceEnabled("greetingVoices","Human",true)
+assert(b.VoiceEnabled("greetingVoices","Troll"))
+b.SetVoiceEnabled("greetingVoices","Troll",false)
 b.SetVoiceEnabled("greetingVoices","Dwarf",true)
 b.SetVoiceEnabled("farewellVoices","Gnome",true)
+assert(b.VoiceEnabled("farewellVoices","Troll"))
+b.SetVoiceEnabled("farewellVoices","Troll",false)
 assert(b.VoiceEnabled("greetingVoices","Human") and not b.VoiceEnabled("farewellVoices","Human"))
 for i=1,6 do
     now=now+5
