@@ -396,6 +396,23 @@ local function createMapDialog(parent)
     box:SetSize(500, 352)
     box:SetPoint("CENTER")
     panel(box)
+    -- The dialog backdrop artwork is translucent even at full vertex alpha.
+    local backing = box:CreateTexture(nil, "BACKGROUND", nil, -8)
+    backing:SetPoint("TOPLEFT", 4, -4)
+    backing:SetPoint("BOTTOMRIGHT", -4, 4)
+    backing:SetColorTexture(0.19, 0.13, 0.085, 1)
+
+    dialog:EnableMouseWheel(true)
+    -- Consume the wheel anywhere over the covered book, even at page bounds.
+    dialog:SetScript("OnMouseWheel", function() end)
+    box:EnableMouseWheel(true)
+    box:SetScript("OnMouseWheel", function(_, delta)
+        if delta < 0 and dialog.next:IsEnabled() then
+            dialog:Display(dialog.number + 1)
+        elseif delta > 0 and dialog.prev:IsEnabled() then
+            dialog:Display(dialog.number - 1)
+        end
+    end)
     local title = font(box, "GameFontNormalLarge", GOLD)
     title:SetPoint("TOPLEFT", 20, -20)
     title:SetWidth(438)
@@ -621,7 +638,7 @@ local function createMapDialog(parent)
         self.view:SetShown(exact and pins.FirstActive(parent) ~= nil)
         self.all:SetShown(exact and n > 1 and n <= 32)
         if exact and n > 32 then hint:SetText("Choose individual locations or pin a source directly in the book.") end
-        self.all:SetText(("Pin all (%d)"):format(n))
+        self.all:SetText(("Pin %d locations"):format(n))
         for i, row in ipairs(self.rows) do
             local data = self.choices[(number - 1) * 5 + i]
             row.data = data
@@ -1049,6 +1066,7 @@ local function indexPager(index, owner, turn)
     owner.count:SetPoint("CENTER", index, "BOTTOM", 0, 23)
     index:EnableMouseWheel(true)
     index:SetScript("OnMouseWheel", function(_, delta)
+        if book.mapDialog and book.mapDialog:IsVisible() then return end
         if delta < 0 and owner.next:IsEnabled() then turn(1)
         elseif delta > 0 and owner.prev:IsEnabled() then turn(-1) end
     end)

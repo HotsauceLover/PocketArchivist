@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.3 — Before the Gates
+# Pocket Archivist 1.1.1-beta.4 — Before the Gates
+
+Scroll inside Map or Farming to page through the open list. The book stays on the same entry. Both panels have opaque backgrounds. Map actions distinguish locations from sources, and item pages with no recorded sources keep the Wowhead link and hide the empty Copy action.
+
+## Pocket Archivist 1.1.1-beta.3 — Before the Gates
 
 Use /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link. The first guides cover selected slots and use Wowhead Forever item references for 1.60.1.
 

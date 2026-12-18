@@ -541,6 +541,7 @@ function archive.ReadEntry(kind, id, savedTitle)
         local points = {}
         local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true, points) or "No sources recorded.")
         block.points = points
+        if sources.count == 0 then block.share = nil end
         if sources.count > previewSize then block.sources = sources end
         page.level = 2
         local starts = db.Item.startQuest(id)
