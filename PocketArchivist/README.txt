@@ -1,7 +1,21 @@
-Pocket Archivist 1.1.1-beta.9 — The Tradesman's Ledger
+Pocket Archivist 1.1.1 — Before the Gates
 An in-game field guide for WoW Forever
 
-Visit Help → Sources for credits, data limitations and copyable website links.
+Use the question mark for guidance settings, introduction, release notes,
+sources, appearance and sound. Each shortcut opens over the current entry.
+
+Before the Gates
+
+Try /pa item guide:pve for early Warlock dungeon gear, or
+/pa item guide:pvp for level-19 Warlock PvP. Both cover selected slots.
+To browse the full item catalog by slot and recorded level requirement,
+try /pa item level:19 slot:ring or substitute your own level cap and slot.
+Check the item's tooltip for other restrictions.
+
+Map opens a zone or offers a continent and zone picker. Show Area jumps
+to a mapped source's zone. Use Farming to manage markings and browse item
+sources or recorded creature spawns. Suggested Areas shows groups of
+known spawn locations where enough data is available.
 
 Install or update
 
@@ -125,8 +139,7 @@ or type /pa updates. A Word from the Archivist follows the first edition.
 After a significant update, one page covers the changes since your last
 edition. Routine fixes appear in chat. Automatic pages wait until loading
 and combat have ended and the book is free. To use chat announcements alone,
-uncheck Show update pages automatically under Help > Release notes. Help's
-Return to the Archive button takes you back to the entry you were reading.
+uncheck Show update pages automatically in the question mark menu. Close a Help pop-up to return to your entry.
 
 Click a teal name in an entry to follow a quest, item, or NPC. Back retraces
 up to 32 links and restores your place, including expanded source lists.
@@ -159,9 +172,9 @@ QuestieDB supplies names and example locations. A zone without coordinates
 means the database has no exact point for that source.
 
 Click Show sources to expand the two-source preview. Longer lists have up to
-24 sources per page. Copy selects the displayed directions. In an expandable
-source list, use Next in the copy box to select one source to share. Press
-Ctrl+C on Windows or Command+C on macOS. Wowhead link copies the entry URL.
+24 sources per page. Open Copy for displayed directions, or Wowhead link for the entry URL.
+In an expandable list, use Next in the pop-up to choose an individual source.
+Click Copy to select the current text, then press Ctrl+C or Command+C.
 
 Data and credits
 

@@ -6,6 +6,12 @@ Pocket Archivist is a field guide for **WoW Forever**. Type `/pa` to open your c
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions**. If you need another clue, use **I'm stuck** or **More detail** on that page. Your usual preference carries over to your next search.
 
+### Find gear and creature locations
+
+Try `/pa item level:19 slot:ring` to search by recorded equip level and slot. For selected early Warlock dungeon or level-19 PvP picks, try `/pa item guide:pve` or `/pa item guide:pvp`. Each recommendation explains its purpose and links to the usual item sources.
+
+Open an NPC entry and choose **Farming** to browse its recorded spawn locations. **Map** opens the zone directly when there is one, or offers a continent and zone picker.
+
 ### Looking for materials?
 
 Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse sources by zone. Mark individual locations, draw a suggested gathering path for ore or herbs, or shade areas where cloth-dropping creatures have been recorded. Clear your markings whenever you like.
@@ -22,7 +28,7 @@ Bookmark an entry or write a personal note. Notes and bookmarks follow you acros
 
 ### Getting started
 
-Install **Pocket Archivist** and the **Forever** version of [QuestieDB](https://www.curseforge.com/wow/addons/questiedb). Open the book with `/pa`, revisit preferences with `/pa help`, and clear your map markings with `/pa clearpins`.
+Install **Pocket Archivist** and the **Forever** version of [QuestieDB](https://www.curseforge.com/wow/addons/questiedb). Open the book with `/pa`, open the **?** menu for guidance, appearance, and sound, and clear your map markings with `/pa clearpins`.
 
 Thanks to the QuestieDB maintainers, Wowhead contributors and the players who share their discoveries. **Help → Sources** explains where the information comes from. The interface is in English.
 

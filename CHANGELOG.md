@@ -1,4 +1,14 @@
-# Pocket Archivist 1.1.1-beta.9 — Before the Gates
+# Pocket Archivist 1.1.1 — Before the Gates
+
+- **Find gear by slot and level.** Try `/pa item level:19 slot:ring`. The first Warlock guides cover selected early dungeon and level-19 PvP gear with `/pa item guide:pve` and `/pa item guide:pvp`.
+- **Browse creature spawns and open the right map.** Farming now works from NPC entries. Map opens a zone directly or offers a continent and zone picker. Your current zone comes first when it has recorded sources.
+- **Keep your place in the book.** The **?** menu opens guidance settings and Help pop-ups over your current entry. Scroll inside Map or Farming to move through that panel's results.
+- **Make the Archive sound familiar.** Your character's race is selected automatically when its clips are available. Choose separate greeting and farewell voices, or select several to mix.
+- **Copy directions and links.** The text pop-ups have a **Copy** button that selects the text for Ctrl+C or Command+C.
+
+Built for WoW Forever 1.60.1. Requires QuestieDB for Forever. The Warlock guides cover selected slots, and recorded locations can differ from live spawns.
+
+## Pocket Archivist 1.1.1-beta.9 — Before the Gates
 
 Text pop-ups for directions and links now have a Copy button that selects the current text. Press Ctrl+C or Command+C to copy it.
 

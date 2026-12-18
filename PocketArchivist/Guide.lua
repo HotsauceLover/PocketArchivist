@@ -40,6 +40,7 @@ guide.releases = {
     {version = "1.1.1-beta.7", name = "Before the Gates", text = "The question-mark Help menu gives quick access to the three guidance levels and the existing Help pages. The Introduction uses one button to switch factions. Sound is opaque and shows the automatically selected race in each voice column."},
     {version = "1.1.1-beta.8", name = "Before the Gates", text = "Help shortcuts open in their own panels over your current entry. Closing them leaves the entry where you were reading. With Greet me on every visit selected, a farewell no longer suppresses the next greeting."},
     {version = "1.1.1-beta.9", name = "Before the Gates", text = "Text pop-ups for directions and links now have a Copy button that selects the current text. Press Ctrl+C or Command+C to copy it."},
+    {version = "1.1.1", name = "Before the Gates", page = true, text = "A few pages for the road to your next dungeon or battleground.\n\nTry /pa item level:19 slot:ring to browse gear, or use /pa item guide:pve and /pa item guide:pvp for the first Warlock guides.\n\nMap opens your chosen zone. Farming keeps the marking tools and can now show creature spawns from NPC pages. The question mark opens Help without losing your place. Choose your greeting and farewell voices in Sound."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -137,7 +138,11 @@ function guide.ReleaseText(onlyNew)
     local entries = {}
     for i = #guide.releases, first, -1 do
         local release = guide.releases[i]
-        entries[#entries + 1] = release.version .. (release.name and " — " .. release.name or "") .. "\n" .. release.text
+        local finalVersion = guide.releases[#guide.releases].version
+        local prerelease = release.version:match("^(%d+%.%d+%.%d+)%-")
+        if not onlyNew or prerelease ~= finalVersion then
+            entries[#entries + 1] = release.version .. (release.name and " — " .. release.name or "") .. "\n" .. release.text
+        end
     end
     return table.concat(entries, "\n\n")
 end

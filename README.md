@@ -1,6 +1,6 @@
 # Pocket Archivist
 
-**v1.1.0 — The Tradesman’s Ledger** · WoW Forever · Requires QuestieDB
+**v1.1.1 — Before the Gates** · WoW Forever · Requires QuestieDB
 
 An in-game parchment field guide for WoW Forever. Search a quest, item or NPC for a landmark, drop source or turn-in. The book reads the installed QuestieDB database and your character's quest log. Handwritten directions cover selected quests.
 
@@ -22,7 +22,7 @@ Suggested Paths now recognize Heavy Thorium Ore, Demonsage and Moonroot.
 
 Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
 
-## In development · Before the Gates
+## Before the Gates
 
 Try `/pa item level:19 slot:ring` to browse a slot for a level cap you choose. Choose 19, 29, 39, 49 or 60, or type a custom cap. Add a name after the filters to narrow the search. Slots include head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand and ranged. The filter uses recorded level requirements. Check each item's tooltip for class, faction and other restrictions.
 
@@ -35,7 +35,8 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 | In game | Opens |
 | --- | --- |
 | `/pa` | Your current quests |
-| **Help** or `/pa help` | The introduction and starting level of detail |
+| **?** | Guidance settings and shortcuts to Help pages |
+| `/pa help` | The full introduction |
 | `/pa updates` | Release notes and the automatic update page setting |
 | Book icon beside Back in the native quest details | The selected quest |
 | `/pa 99162` | Treacherous Cold |
@@ -46,7 +47,7 @@ Install the Forever build of QuestieDB. Download the **PocketArchivist** add-on 
 
 Choose the hover shortcut under **Options → Keybindings → Pocket Archivist**. The add-on assigns no default key. [Player guide](PocketArchivist/README.txt)
 
-Your first visit with each faction has its own welcome. Your guidance settings follow you across characters. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. Under **Help → Release notes**, you can turn off automatic update pages.
+Your first visit with each faction has its own welcome. Your guidance settings follow you across characters. Choose **Open the Archive** to go to your quests, or close the book to dismiss it. Meaningful updates get a single page covering the editions you missed. Routine fixes get a chat line. In the **?** menu, you can turn off automatic update pages.
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions** in Help. **I'm stuck** and **More detail** reveal what is available for one entry. Following a link starts at your usual level. Back restores what you revealed.
 
@@ -58,7 +59,7 @@ In **Clear directions**, choose **Show area** for clusters of nearby creature or
 
 Item pages summarize sources by type and favor your current zone when available. Coverage depends on QuestieDB. A recorded location does not guarantee an available node or a drop.
 
-Archive pins are gold diamonds with amethyst centers. **Help → Appearance** previews both map colors. Choose **Original teal** to switch all your characters’ pins and search areas back to teal. **Map** opens a zone at A helpful reference. With Clear directions, choose **Pin** or **Pin all** to mark listed locations on the world map. Shift-click an archive pin to remove it. **Clear** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
+Archive pins are gold diamonds with amethyst centers. **Help → Appearance** previews both map colors. Choose **Original teal** to switch all your characters’ pins and search areas back to teal. **Map** opens a zone directly or offers a continent and zone picker. **Show Area** opens the source’s zone. Use **Farming** to mark sources and browse recorded creature spawns. Shift-click an archive pin to remove it. **Clear** or `/pa clearpins` clears the set. Pins stay for the session until you clear them or pin a different entry.
 
 Scroll to the end of **Help → Release notes** for the earliest editions and *A Word from the Archivist*.
 
@@ -70,7 +71,7 @@ Starting a new search or closing the book clears this trail.
 
 ## Banners of the Archive
 
-Help > Introduction lets you read the other faction’s story without marking a visit. Your first visit under each banner has its own greeting. Use Help > Sound to change book sounds, greetings and optional farewells. Sound choices follow your account. Quick visits skip overlapping voices. The map keeps its own sounds. No recordings are bundled.
+The Introduction button switches between faction stories without marking a visit for the other faction. Your first visit under each banner has its own greeting. Use Help > Sound to change book sounds, greetings and optional farewells. Choose separate greeting and farewell voices or keep the detected race. Selecting multiple voices mixes them across visits. The map keeps its own sounds. No recordings are bundled.
 
 ## A Page Between Friends
 
