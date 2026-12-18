@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.4 — Before the Gates
+# Pocket Archivist 1.1.1-beta.5 — Before the Gates
+
+Map opens the zone directly when there is one, or offers a continent and zone picker with the current zone first when relevant. Farming handles map markings. NPC pages support Farming with recorded creature locations and Suggested Areas where enough spawns are known. Help tabs have more space and the Introduction uses available Forever faction art.
+
+## Pocket Archivist 1.1.1-beta.4 — Before the Gates
 
 Scroll inside Map or Farming to page through the open list. The book stays on the same entry. Both panels have opaque backgrounds. Map actions distinguish locations from sources, and item pages with no recorded sources keep the Wowhead link and hide the empty Copy action.
 

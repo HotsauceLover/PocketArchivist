@@ -280,7 +280,7 @@ local function labelPin(control)
     local rows = control.rows
     local count = #rows
     if rows.hasArea then
-        control:SetText(archive.Pins.AllPinned(book, rows) and "Hide area" or "Show area")
+        control:SetText("Show area")
         return
     end
     local action = archive.Pins.AllPinned(book, rows) and "Unpin" or "Pin"
@@ -295,18 +295,21 @@ local function pinControl(block, index, rows)
         control:SetScript("OnClick", function(self)
             book.search:ClearFocus()
             book.copy:Hide()
-            archive.Pins.Toggle(book, self.rows)
+            if self.rows.hasArea then
+                archive.Pins.Open(book, {{map = self.rows[1].map}})
+            else
+                archive.Pins.Toggle(book, self.rows)
+            end
         end)
         control:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.rows[1].label, 1, .82, .35, 1, true)
             if self.rows.hasArea then
-                GameTooltip:AddLine("Shading estimates clusters of recorded locations.", 1, 1, 1)
-                GameTooltip:AddLine("Separate pins mark outliers. Live availability varies.", 1, 1, 1)
+                GameTooltip:AddLine("Open the zone and see any existing markings.", 1, 1, 1)
             elseif #self.rows > 1 then
                 GameTooltip:AddLine("Recorded locations · Up to 8 per area", 1, 1, 1)
             end
-            GameTooltip:AddLine("Use Map to view individual locations.", .7, .85, 1)
+            GameTooltip:AddLine("Use Farming on an item or NPC to browse recorded locations.", .7, .85, 1)
             GameTooltip:Show()
         end)
         control:SetScript("OnLeave", function(self)
@@ -442,17 +445,17 @@ local function createMapDialog(parent)
         row:SetScript("OnClick", function()
             if dialog.farm then
                 if dialog.zone then
-                    pins.Open(parent, {{map=row.data.map}}, row.data)
+                    pins.Open(parent, {{map=row.data.map}})
                 else
                     dialog.zonePage, dialog.zone = dialog.number, row.data
                     dialog.choices = row.data.sources
                     dialog:Display(1)
                 end
-            elseif pins.Has(dialog.entry, row.data) then
-                pins.Remove(row.data)
-                dialog:Display(dialog.number)
+            elseif row.data.zones then
+                dialog.choices = row.data.zones
+                dialog:Display(1)
             else
-                pins.Open(parent, {row.data})
+                pins.Open(parent, {{map = row.data.map}})
             end
         end)
         dialog.rows[i] = row
@@ -465,14 +468,11 @@ local function createMapDialog(parent)
     dialog.next = button(box, "Next", 52)
     dialog.next:SetPoint("BOTTOMLEFT", 136, 20)
     dialog.next:SetScript("OnClick", function() dialog:Display(dialog.number + 1) end)
-    dialog.all = button(box, "", 124)
-    dialog.all:SetPoint("BOTTOMRIGHT", -20, 20)
-    dialog.all:SetScript("OnClick", function() pins.Open(parent, dialog.choices) end)
-    dialog.view = button(box, "View map", 98)
-    dialog.view:SetPoint("RIGHT", dialog.all, "LEFT", -5, 0)
-    dialog.view:SetScript("OnClick", function()
-        local first = pins.FirstActive(parent)
-        if first then pins.Open(parent, {first}) end
+    dialog.mapBack = button(box, "Continents", 110)
+    dialog.mapBack:SetPoint("BOTTOMRIGHT", -20, 20)
+    dialog.mapBack:SetScript("OnClick", function()
+        dialog.choices = dialog.mapGroups
+        dialog:Display(1)
     end)
     dialog.clear = button(box, "Clear map", 112)
     dialog.clear:SetPoint("BOTTOMRIGHT", -20, 20)
@@ -504,7 +504,7 @@ local function createMapDialog(parent)
     dialog.path:SetPoint("TOPLEFT", 371, -72)
     dialog.path:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        if dialog.farm and dialog.farm.cloth then
+        if dialog.farm and (dialog.farm.cloth or dialog.farm.npc) then
             GameTooltip:SetText("Suggested Areas", 1, .82, .35)
             GameTooltip:AddLine("Shaded areas show groups of creature locations recorded in QuestieDB for Forever.",1,1,1,true)
             if dialog.farm.classic then
@@ -555,6 +555,58 @@ local function createMapDialog(parent)
         end
         self:Display(1)
     end
+    function dialog:Browse(index, points)
+        local function finish()
+            local groups, byContinent, seen = {}, {}, {}
+            local current = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+            local function add(id, label)
+                if seen[id] then return end
+                seen[id] = true
+                local row = {map = id, label = label, current = id == current}
+                if row.current then
+                    table.insert(groups, 1, row)
+                    return
+                end
+                local info = C_Map.GetMapInfo(id)
+                local continent
+                for _ = 1, 8 do
+                    if not info or not info.parentMapID or info.parentMapID == 0 then break end
+                    if info.mapType == 2 then continent = info.name break end
+                    info = C_Map.GetMapInfo(info.parentMapID)
+                end
+                continent = continent or "Other zones"
+                local group = byContinent[continent]
+                if not group then
+                    group = {label = continent, zones = {}}
+                    byContinent[continent] = group
+                    groups[#groups + 1] = group
+                end
+                group.zones[#group.zones + 1] = row
+            end
+            for _, zone in ipairs(index and index:Sort() or {}) do add(zone.map, zone.label) end
+            for _, point in ipairs(points or {}) do add(point.map, point.area or point.label) end
+            table.sort(groups, function(a, b)
+                if a.current ~= b.current then return a.current == true end
+                return a.label < b.label
+            end)
+            for _, group in ipairs(groups) do
+                if group.zones then table.sort(group.zones, function(a, b) return a.label < b.label end) end
+            end
+            self.mapGroups, self.choices, self.loadingMap = groups, groups, nil
+            local only = #groups == 1 and (groups[1].map and groups[1]
+                or groups[1].zones and #groups[1].zones == 1 and groups[1].zones[1])
+            self:Display(1)
+            if only then pins.Open(parent, {{map = only.map}}) end
+        end
+        if not index or index.done then finish() return end
+        self.loadingMap = true
+        self.choices = {}
+        self:Display(1)
+        self:SetScript("OnUpdate", function()
+            index:Scan(40)
+            if index.done then self:SetScript("OnUpdate", nil) finish() end
+        end)
+    end
     function dialog:Farm(index)
         self.filter = index.filter or 1
         self.filtered, self.list = {}, {}
@@ -578,22 +630,23 @@ local function createMapDialog(parent)
         self:SetScript("OnUpdate", nil)
         self.farm, self.zone, self.choices = nil, nil, {}
         self.filtered, self.list = nil, nil
+        self.mapGroups, self.loadingMap = nil, nil
         for _, row in ipairs(self.rows) do row.data = nil end
     end)
     function dialog:Display(number)
         self.number = number
-        self.entry = parent.kind .. ":" .. parent.selected
-        local exact = not self.farm and parent.level == 3
         title:SetText(parent.entryTitle)
-        hint:SetText(exact and "Select a point below or view your current markings." or "Open a zone without placing a pin.")
+        hint:SetText(self.loadingMap and "Looking up zones…"
+            or #self.choices == 0 and "No mapped locations recorded."
+            or "Choose a continent or zone to open the map.")
         local farming = self.farm ~= nil
         box:SetSize(farming and 660 or 500, farming and 394 or 352)
         for i, control in ipairs(self.filters) do
-            control:SetShown(farming)
+            control:SetShown(farming and not self.farm.npc)
             control:SetEnabled(farming and self.farm.done and self.filter ~= i)
         end
         local zone = farming and self.zone
-        local cloth = farming and self.farm.cloth
+        local cloth = farming and (self.farm.cloth or self.farm.npc)
         if zone and cloth then
             if zone.areas == nil then zone.areas = archive.Cloth.Areas(zone) or false end
         elseif zone and zone.path == nil then
@@ -618,7 +671,7 @@ local function createMapDialog(parent)
         self.zones:SetShown(self.zone ~= nil)
         if self.farm then
             title:SetText("Farming · " .. parent.entryTitle)
-            hint:SetText(self.zone and (self.zone.label .. " · Pin All includes every filtered page in this zone.")
+            hint:SetText(self.zone and (self.zone.label .. " · Pin All includes every page in this zone.")
                 or (self.farm.done and "Choose a zone. Pin All Zones uses the selected filter." or "Looking up farming locations…"))
         end
         if farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
@@ -635,10 +688,7 @@ local function createMapDialog(parent)
         self.prev:SetEnabled(number > 1)
         self.next:SetEnabled(number < pages)
         count:SetText(pages > 1 and (number .. " / " .. pages) or "")
-        self.view:SetShown(exact and pins.FirstActive(parent) ~= nil)
-        self.all:SetShown(exact and n > 1 and n <= 32)
-        if exact and n > 32 then hint:SetText("Choose individual locations or pin a source directly in the book.") end
-        self.all:SetText(("Pin %d locations"):format(n))
+        self.mapBack:SetShown(not farming and self.mapGroups ~= nil and self.choices ~= self.mapGroups)
         for i, row in ipairs(self.rows) do
             local data = self.choices[(number - 1) * 5 + i]
             row.data = data
@@ -649,17 +699,20 @@ local function createMapDialog(parent)
             row.pin:SetShown(farming and data ~= nil)
             row:SetShown(data ~= nil)
             row.name:SetShown(data ~= nil)
-            row.area:SetShown(data ~= nil and (exact or self.farm ~= nil))
+            row.area:SetShown(data ~= nil and (farming or data.current == true))
             if data then
                 row.name:SetText(data.label)
-                row:SetText(exact and (pins.Has(self.entry, data) and "Remove" or "Pin") or "Open")
+                row:SetHeight(not farming and data.current and 33 or 22)
+                row:SetText(data.zones and "Zones" or "Open map")
                 if self.farm then
                     local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText(self.zone and "Show map" or "Sources")
                     row.area:SetText(data.detail or ((data.current and "Current zone · " or "") ..
                         #data.sources .. (#data.sources == 1 and " source" or " sources")))
-                elseif exact then row.area:SetText(("%s (%.1f, %.1f)"):format(data.area, data.x, data.y)) end
+                elseif data.current then
+                    row.area:SetText("Current zone")
+                end
             end
         end
         self:Show()
@@ -670,7 +723,7 @@ end
 
 local function updateMap()
     local choices = archive.Pins.Choices(book)
-    book.mapButton:SetShown(#choices > 0 and OpenWorldMap ~= nil)
+    book.mapButton:SetShown((#choices > 0 or book.farmIndex and #book.farmIndex.zones > 0) and OpenWorldMap ~= nil)
     book.mapChoices = choices
     if book.mapDialog then book.mapDialog:Hide() end
 end
@@ -819,6 +872,7 @@ local function selectEntry(id, preserve, title, restore)
             if #index.zones > 0 or index.done then
                 book.pages:SetScript("OnUpdate", nil)
                 book.farming:SetShown(#index.zones > 0)
+                if #index.zones > 0 then book.mapButton:Show() end
             end
         end
         book.pages:SetScript("OnUpdate", probe)
@@ -1199,13 +1253,13 @@ end
 local function createGuidePage(parent)
     local guide = archive.Guide
     local page = paper(parent, 12, WIDTH - 24, 1)
-    page.welcomeTab = button(page, "Introduction", 106)
+    page.welcomeTab = button(page, "Introduction", 100)
     page.welcomeTab:SetPoint("TOPLEFT", 46, -12)
     page.welcomeTab:SetScript("OnClick", function() archive.ShowGuide("welcome") end)
-    page.notesTab = button(page, "Release notes", 112)
+    page.notesTab = button(page, "Release notes", 102)
     page.notesTab:SetPoint("LEFT", page.welcomeTab, "RIGHT", 5, 0)
     page.notesTab:SetScript("OnClick", function() archive.ShowGuide("updates") end)
-    page.sourcesTab = button(page, "Sources", 88)
+    page.sourcesTab = button(page, "Sources", 74)
     page.sourcesTab:SetPoint("LEFT", page.notesTab, "RIGHT", 5, 0)
     page.sourcesTab:SetScript("OnClick", function() archive.ShowGuide("sources") end)
 
@@ -1290,13 +1344,17 @@ local function createGuidePage(parent)
     local crest = page:CreateTexture(nil, "ARTWORK")
     crest:SetSize(30, 30)
     crest:SetPoint("TOPRIGHT", -22, -8)
-    crest:SetTexCoord(.08, .92, .08, .92)
     local sound = button(page, "Sound", 84)
     sound:SetPoint("TOPRIGHT", -64, -12)
     local preview = button(page, "", 148)
     preview:SetPoint("RIGHT", sound, "LEFT", -6, 0)
-    local appearance = button(page, "Appearance", 108)
-    appearance:SetPoint("RIGHT", preview, "LEFT", -6, 0)
+    local appearance = button(page, "Appearance", 104)
+    appearance:SetPoint("LEFT", page.sourcesTab, "RIGHT", 8, 0)
+    local factionArt = page:CreateTexture(nil, "ARTWORK", nil, -1)
+    factionArt:SetSize(240, 327)
+    factionArt:SetPoint("TOPRIGHT", -45, -50)
+    factionArt:SetAlpha(0.18)
+    factionArt:Hide()
     local colors = CreateFrame("Frame", nil, page, "BackdropTemplate")
     colors:SetFrameLevel(page:GetFrameLevel()+40)
     colors:SetSize(382, 202)
@@ -1414,8 +1472,21 @@ local function createGuidePage(parent)
         local ink = banners.Ink(side) or INK
         title:SetTextColor(unpack(ink))
         stripe:SetColorTexture(ink[1], ink[2], ink[3], .9)
-        crest:SetShown(side ~= nil)
-        if side then crest:SetTexture("Interface\\Icons\\PVPCurrency-Honor-" .. side) end
+        local symbol = side and side .. "Symbol"
+        local background = side and "QuestBG-" .. side
+        local atlasInfo = C_Texture and C_Texture.GetAtlasInfo
+        local showArt = view == "welcome" and background and atlasInfo and atlasInfo(background)
+        factionArt:SetShown(showArt and true or false)
+        if showArt then factionArt:SetAtlas(background) end
+        crest:SetShown(view == "welcome" and side ~= nil)
+        if view == "welcome" and side then
+            if atlasInfo and atlasInfo(symbol) then
+                crest:SetAtlas(symbol)
+            else
+                crest:SetTexture("Interface\\Icons\\PVPCurrency-Honor-" .. side)
+                crest:SetTexCoord(.08, .92, .08, .92)
+            end
+        end
         preview:SetShown(not automatic and view == "welcome" and side ~= nil)
         preview:SetText(alternate and "My introduction" or (side == "Alliance" and "Horde introduction" or "Alliance introduction"))
         self.view = view
@@ -1642,8 +1713,7 @@ local function createBook()
         input:ClearFocus()
         f.copy:Hide()
         f.mapDialog = f.mapDialog or createMapDialog(f)
-        f.mapDialog.choices = f.mapChoices
-        f.mapDialog:Display(1)
+        f.mapDialog:Browse(f.farmIndex, f.mapChoices)
     end)
     f.clearPins = button(f.pages, "Clear", 54)
     f.clearPins:SetPoint("RIGHT", f.back, "LEFT", -5, 0)

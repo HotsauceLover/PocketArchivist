@@ -548,6 +548,7 @@ function archive.ReadEntry(kind, id, savedTitle)
         if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
+        page.farmSources = {npc = true, {kind = {field = "npcDrops", entity = "Npc"}, ids = {id}}}
         addBlock(page, "Role", db.Npc.subName(id))
         local points = {}
         local place = placeOf(db.Npc, id, nil, points, title)

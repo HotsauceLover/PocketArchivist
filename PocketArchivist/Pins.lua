@@ -163,10 +163,13 @@ end
 function pins.FarmIndex(sources)
     local db = archive.Connect()
     local item = sources.id
-    sources = archive.Paths.Sources(sources, db)
-    local expanded, cloth, classic = archive.Cloth.Sources(sources,db)
-    sources = expanded
-    local index = {zones = {}, cloth=cloth, classic=classic}
+    local npc = sources.npc
+    local cloth, classic
+    if not npc then
+        sources = archive.Paths.Sources(sources, db)
+        sources, cloth, classic = archive.Cloth.Sources(sources, db)
+    end
+    local index = {zones = {}, cloth = cloth, classic = classic, npc = npc}
     local byMap, group, cursor, names = {}, 1, 1, {}
     function index:Scan(limit, firstOnly)
         while sources[group] and limit > 0 do
@@ -202,7 +205,7 @@ function pins.FarmIndex(sources)
                                         node=kind.entity == "Object" and archive.Paths.IsNode(item,id),
                                         category=kind.entity == "Object" and 2 or 3,
                                         sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
-                                        label=name, detail=sources[group].classic and "Classic drop report · Forever location" or kind.entity == "Object" and "World object" or "Creature drop",
+                                        label=name, detail=npc and "Recorded creature spawns" or sources[group].classic and "Classic drop report · Forever location" or kind.entity == "Object" and "World object" or "Creature drop",
                                         habitat=kind.field .. ":" .. id}
                                     break
                                 end
@@ -578,7 +581,7 @@ function pins.Open(book, rows, farmSource)
         end)
         book.mapHooked = true
     end
-    book.mapDialog:Hide()
+    if book.mapDialog then book.mapDialog:Hide() end
     book.viewingMap = true
     book:Hide()
 end
