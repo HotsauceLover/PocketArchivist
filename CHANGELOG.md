@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.8 — Before the Gates
+# Pocket Archivist 1.1.1-beta.9 — Before the Gates
+
+Text pop-ups for directions and links now have a Copy button that selects the current text. Press Ctrl+C or Command+C to copy it.
+
+## Pocket Archivist 1.1.1-beta.8 — Before the Gates
 
 Help shortcuts open in their own panels over your current entry. Closing them leaves the entry where you were reading. With Greet me on every visit selected, a farewell no longer suppresses the next greeting.
 

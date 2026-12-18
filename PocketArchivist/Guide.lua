@@ -39,6 +39,7 @@ guide.releases = {
     {version = "1.1.1-beta.6", name = "Before the Gates", text = "Help keeps the opposite faction introduction available from every manual tab. Introduction returns to your own faction. Corner crests sit on a single parchment page. Sound offers separate greeting and farewell voice selections under each faction, with your faction first."},
     {version = "1.1.1-beta.7", name = "Before the Gates", text = "The question-mark Help menu gives quick access to the three guidance levels and the existing Help pages. The Introduction uses one button to switch factions. Sound is opaque and shows the automatically selected race in each voice column."},
     {version = "1.1.1-beta.8", name = "Before the Gates", text = "Help shortcuts open in their own panels over your current entry. Closing them leaves the entry where you were reading. With Greet me on every visit selected, a farewell no longer suppresses the next greeting."},
+    {version = "1.1.1-beta.9", name = "Before the Gates", text = "Text pop-ups for directions and links now have a Copy button that selects the current text. Press Ctrl+C or Command+C to copy it."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
