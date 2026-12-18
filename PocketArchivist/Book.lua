@@ -9,6 +9,22 @@ local INK = {0.16, 0.10, 0.06}
 local SEPIA = {0.33, 0.21, 0.12}
 local GOLD = {1.00, 0.81, 0.44}
 
+local function hideItemTooltip(owner)
+    if GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
+local function showItemTooltip(owner, id)
+    if not id then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    if GameTooltip.SetItemByID then
+        GameTooltip:SetItemByID(id)
+    else
+        GameTooltip:SetHyperlink("item:" .. id)
+    end
+    GameTooltip:Show()
+    if GameTooltip_ShowCompareItem then GameTooltip_ShowCompareItem(GameTooltip) end
+end
+
 local function font(parent, style, color)
     local text = parent:CreateFontString(nil, "OVERLAY", style)
     text:SetJustifyH("LEFT")
@@ -371,7 +387,10 @@ local function layoutBody(b, width, top)
 end
 
 local function layoutEntry()
-    local used = math.ceil(book.title:GetStringHeight()) + 6
+    local titleHeight = math.ceil(book.title:GetStringHeight())
+    book.titleHover:SetSize(math.max(1, math.min(book.sheet:GetWidth(), book.title:GetStringWidth())),
+        math.max(1, titleHeight))
+    local used = titleHeight + 6
     book.meta:ClearAllPoints()
     book.meta:SetPoint("TOPLEFT", 0, -used)
     used = used + math.ceil(book.meta:GetStringHeight()) + 19
@@ -833,6 +852,8 @@ local function expandedPages()
 end
 
 local function selectEntry(id, preserve, title, restore)
+    hideItemTooltip(book.titleHover)
+    book.titleHover:SetShown(book.kind == "Item" and id ~= nil)
     local expanded, scroll = {}, 0
     local level = archive.Guide.Level()
     local copying = preserve and book.copy:IsShown() and book.copy.sourceBlock
@@ -936,6 +957,7 @@ local function showPage(number, preferred, preserve, restore)
     local selected = matches[offset + 1]
     for i, row in ipairs(book.rows) do
         local match = matches[offset + i]
+        hideItemTooltip(row)
         row.questID = match and match.id
         row:SetShown(match ~= nil)
         if match then
@@ -1840,6 +1862,11 @@ local function createBook()
     f.rows, f.blocks, f.matches, f.page = {}, {}, {}, 1
     for i = 1, ROWS do
         local row = indexRow(index, i)
+        row:SetScript("OnEnter", function(self)
+            if f.kind == "Item" then showItemTooltip(self, self.questID) end
+        end)
+        row:SetScript("OnLeave", hideItemTooltip)
+        row:SetScript("OnHide", hideItemTooltip)
         row:SetScript("OnClick", function()
             input:ClearFocus()
             selectEntry(row.questID, false, row.title:GetText())
@@ -1859,6 +1886,17 @@ local function createBook()
     f.title = font(f.sheet, "QuestTitleFont", INK)
     f.title:SetPoint("TOPLEFT")
     f.title:SetWidth(f.sheet:GetWidth())
+    f.titleHover = CreateFrame("Frame", nil, f.sheet)
+    f.titleHover:SetPoint("TOPLEFT", f.title)
+    f.titleHover:SetSize(1, 1)
+    if f.titleHover.EnableMouseMotion then f.titleHover:EnableMouseMotion(true)
+    else f.titleHover:EnableMouse(true) end
+    f.titleHover:SetScript("OnEnter", function(self)
+        if f.kind == "Item" then showItemTooltip(self, f.selected) end
+    end)
+    f.titleHover:SetScript("OnLeave", hideItemTooltip)
+    f.titleHover:SetScript("OnHide", hideItemTooltip)
+    f.titleHover:Hide()
     f.meta = font(f.sheet, "GameFontHighlightSmall", SEPIA)
     f.meta:SetWidth(f.sheet:GetWidth())
     f.link = button(right, "Wowhead link", 108)

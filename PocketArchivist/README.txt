@@ -1,10 +1,12 @@
-Pocket Archivist 1.1.2-beta.1 — Between Battles
+Pocket Archivist 1.1.2-beta.2 — Between Battles
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
 sources, appearance and sound. Each shortcut opens over the current entry.
 
 Between Battles
+
+Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available.
 
 Try /pa item guide:hybrid for an Alliance Warlock leveling from 20 to 29 while playing PvP. Start with quest rewards, then look for useful drops when you run Shadowfang Keep or Gnomeregan. Each pick explains when to pursue it and whether it leans toward dungeon play or helps in both.
 
