@@ -45,6 +45,7 @@ guide.releases = {
     {version = "1.1.2-beta.2", name = "Between Battles", text = "Hover an item in the results or over its name on the detail page to see its game tooltip. The game compares equipped gear when a matching slot is available."},
     {version = "1.1.2-beta.3", name = "Between Battles", text = "PvP and Hybrid gear entries link to a Marks of Honor warning. Opening it plays the native Warsong Gulch flag pickup cue for your faction if book sounds are on."},
     {version = "1.1.2-beta.4", name = "Between Battles", text = "The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket."},
+    {version = "1.1.2-beta.5", name = "Between Battles", text = "The Marks of Honor section has a View warning button on the right. It opens the same pop-up as the blue link."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

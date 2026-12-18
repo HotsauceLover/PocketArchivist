@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.4 — Between Battles
+# Pocket Archivist 1.1.2-beta.5 — Between Battles
+
+The Marks of Honor section has a View warning button on the right. It opens the same pop-up as the blue link.
+
+## Pocket Archivist 1.1.2-beta.4 — Between Battles
 
 The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket.
 

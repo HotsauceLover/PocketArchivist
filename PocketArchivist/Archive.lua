@@ -516,8 +516,10 @@ function archive.ReadEntry(kind, id, savedTitle)
             end
         end
         if showBracketNote then
-            addBlock(page, "Staying in your PvP bracket?",
-                "|cff174e60|Hpa:MarksWarning|hMarks of Honor and experience|h|r").level = 1
+            local section = addBlock(page, "Staying in your PvP bracket?",
+                "|cff174e60|Hpa:MarksWarning|hMarks of Honor and experience|h|r")
+            section.level = 1
+            section.marksWarning = true
         end
         local usedIn = archive.Recipes and archive.Recipes.UsedIn(id) or {}
         if #usedIn > 0 then

@@ -433,6 +433,8 @@ local function layoutEntry()
         b:SetPoint("TOPLEFT", 0, -used)
         b:SetWidth(width)
         local headingWidth = width - (b.copy:IsShown() and 58 or 0)
+        local warningShown = b.warningButton and b.warningButton:IsShown()
+        if warningShown then headingWidth = headingWidth - b.warningButton:GetWidth() - 6 end
         if b.more and b.more:IsShown() then headingWidth = headingWidth - b.more:GetWidth() - 5 end
         for _, control in pairs(b.controls or {}) do control:Hide() end
         local single = b.pinLines[1] and not (b.body:GetText() or ""):find("\n", 1, true)
@@ -442,7 +444,7 @@ local function layoutEntry()
         end
         b.heading:SetWidth(headingWidth)
         b.heading:SetPoint("TOPLEFT")
-        local bodyTop = math.max((single or b.copy:IsShown()) and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
+        local bodyTop = math.max((single or b.copy:IsShown() or warningShown) and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
         if b.pager and b.pager:IsShown() then
             b.pager:SetPoint("TOPLEFT", 0, -bodyTop)
             bodyTop = bodyTop + b.pager:GetHeight() + 4
@@ -965,6 +967,12 @@ local function selectEntry(id, preserve, title, restore)
         b.section = section
         b.heading:SetText(section.linkedHeading or section.heading)
         b.copy:SetShown(section.share ~= nil)
+        if section.marksWarning and not b.warningButton then
+            b.warningButton = button(b, "View warning", 108)
+            b.warningButton:SetPoint("TOPRIGHT", 0, 2)
+            b.warningButton:SetScript("OnClick", function() showMarksWarning(book) end)
+        end
+        if b.warningButton then b.warningButton:SetShown(section.marksWarning == true) end
         if section.sources then
             addSourceControls(b, section.sources.count)
             b.more:Show()
