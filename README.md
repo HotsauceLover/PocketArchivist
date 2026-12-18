@@ -2,7 +2,7 @@
 
 **v1.1.1 — Before the Gates** · WoW Forever · Requires QuestieDB
 
-An in-game parchment field guide for WoW Forever. Search a quest, item or NPC for a landmark, drop source or turn-in. The book reads the installed QuestieDB database and your character's quest log. Handwritten directions cover selected quests.
+An in-game field guide for any class in WoW Forever. Find quest landmarks and turn-ins, look up item sources, browse gear by level and slot, and keep notes or crafting goals. Pocket Archivist uses QuestieDB for reference data and your in-game quest log for progress.
 
 **Help → Sources** explains how Pocket Archivist uses QuestieDB and Wowhead. Copy a website address there to visit the projects or report a data issue.
 
@@ -26,7 +26,7 @@ Preview a learned recipe to remember it on this character. Its materials link ba
 
 Try `/pa item level:19 slot:ring` to browse a slot for a level cap you choose. Choose 19, 29, 39, 49 or 60, or type a custom cap. Add a name after the filters to narrow the search. Slots include head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, ring, trinket, weapon, offhand and ranged. The filter uses recorded level requirements. Check each item's tooltip for class, faction and other restrictions.
 
-Try `/pa item guide:pve` for early Warlock dungeon gear and `/pa item guide:pvp` for level-19 Warlock PvP. The guides cover selected slots. Each pick explains its purpose and links to the same item sources as a regular search. Recommendations were checked against the live Wowhead Forever item entries for 1.60.1.
+The first curated PvE and PvP guides cover selected Warlock slots. Use `/pa item guide:pve` for early dungeons or `/pa item guide:pvp` for level 19. Each pick explains its purpose and links to the same item sources as a regular search. Recommendations were checked against the live Wowhead Forever item entries for 1.60.1.
 
 ## Install
 

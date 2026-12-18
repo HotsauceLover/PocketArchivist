@@ -1,6 +1,6 @@
 *For the names half-remembered, the paths long forgotten and the discoveries worth keeping, there is a little room left in the Archive.*
 
-Pocket Archivist is a field guide for **WoW Forever**. Type `/pa` to open your current quests, or look up a quest, item or NPC by name or ID.
+Pocket Archivist is a lightweight field guide for **WoW Forever** players of any class. Type `/pa` to open your current quests. Look up items, creatures and quest locations, bookmark discoveries, or plan your next craft.
 
 ### How much of a hint would you like?
 
@@ -8,7 +8,7 @@ Choose **A gentle reminder**, **A helpful reference** or **Clear directions**. I
 
 ### Find gear and creature locations
 
-Try `/pa item level:19 slot:ring` to search by recorded equip level and slot. For selected early Warlock dungeon or level-19 PvP picks, try `/pa item guide:pve` or `/pa item guide:pvp`. Each recommendation explains its purpose and links to the usual item sources.
+Browse gear for PvE or PvP by recorded equip level and slot. Try `/pa item level:19 slot:ring`, then open a result to see its sources. The first curated guides add early-dungeon and level-19 PvP recommendations for selected Warlock slots.
 
 Open an NPC entry and choose **Farming** to browse its recorded spawn locations. **Map** opens the zone directly when there is one, or offers a continent and zone picker.
 
