@@ -47,6 +47,7 @@ guide.releases = {
     {version = "1.1.2-beta.4", name = "Between Battles", text = "The Marks of Honor warning focuses on the XP a turn-in can award. Check the quest reward and your XP bar before turning in marks if you plan to stay in your bracket."},
     {version = "1.1.2-beta.5", name = "Between Battles", text = "The Marks of Honor section has a View warning button on the right. It opens the same pop-up as the blue link."},
     {version = "1.1.2-beta.6", name = "Between Battles", text = "Open Commands from the question-mark menu or type /pa commands for a copyable index of lookups, gear, crafting and book controls. Show me in Release notes opens the Hybrid gear list and highlights the first item to try its tooltip. Back returns to the notes."},
+    {version = "1.1.2-beta.7", name = "Between Battles", text = "Command Copy opens a focused text box above the cheat sheet. If the client requires keyboard copying, use Ctrl+C or Command+C while the command is selected."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

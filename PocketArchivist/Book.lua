@@ -119,8 +119,7 @@ local function copyText(title, value, sourceBlock)
     dialog.label:SetText(title)
     dialog:Show()
     dialog.edit:SetText(value)
-    dialog.edit:SetFocus()
-    dialog.edit:HighlightText()
+    dialog:SelectText()
 end
 
 local function createCopyDialog(parent)
@@ -128,7 +127,7 @@ local function createCopyDialog(parent)
     dialog:SetSize(410, 112)
     dialog:SetPoint("CENTER")
     dialog:SetFrameStrata("DIALOG")
-    dialog:SetFrameLevel(parent:GetFrameLevel() + 20)
+    dialog:SetFrameLevel(parent:GetFrameLevel() + 60)
     dialog:EnableMouse(true)
     panel(dialog)
     dialog.label = font(dialog, "GameFontNormal", GOLD)
@@ -140,6 +139,25 @@ local function createCopyDialog(parent)
     edit:SetScript("OnEscapePressed", function() dialog:Hide() end)
     edit:SetScript("OnEnterPressed", function() dialog:Hide() end)
     dialog.edit = edit
+    local help = font(dialog, "GameFontHighlightSmall", {0.92, 0.86, 0.73})
+    help:SetPoint("BOTTOMLEFT", 18, 22)
+    local shortcut = IsMacClient and IsMacClient() and "Command+C" or "Ctrl+C"
+    function dialog:SelectText()
+        edit:SetFocus()
+        edit:HighlightText()
+        help:SetText("Press " .. shortcut .. " to copy.")
+    end
+    function dialog:CopySelection()
+        local value = edit:GetText()
+        if value ~= "" and type(CopyToClipboard) == "function" then
+            local ok, copied = pcall(CopyToClipboard, value)
+            if ok and type(copied) == "number" and copied > 0 then
+                help:SetText("Copied to clipboard.")
+                return
+            end
+        end
+        self:SelectText()
+    end
     local picker = CreateFrame("Frame", nil, dialog)
     picker:SetSize(365, 22)
     picker:SetPoint("TOPLEFT", 20, -65)
@@ -163,23 +181,18 @@ local function createCopyDialog(parent)
         picker.prev:SetEnabled(index > 0)
         picker.next:SetEnabled(number < last)
         edit:SetText(value)
-        edit:SetFocus()
-        edit:HighlightText()
+        dialog:SelectText()
     end
     picker.prev:SetScript("OnClick", function() pick(dialog.sourceIndex - 1) end)
     picker.next:SetScript("OnClick", function() pick(dialog.sourceIndex + 1) end)
     dialog.picker = picker
-    local help = font(dialog, "GameFontHighlightSmall", {0.92, 0.86, 0.73})
-    help:SetPoint("BOTTOMLEFT", 18, 22)
-    help:SetText(IsMacClient and IsMacClient() and "Press Command+C to copy." or "Press Ctrl+C to copy.")
     local done = button(dialog, "Done", 68)
     done:SetPoint("BOTTOMRIGHT", -14, 14)
     done:SetScript("OnClick", function() dialog:Hide() end)
-    local copy = button(dialog, "Copy", 68)
+    local copy = button(dialog, type(CopyToClipboard) == "function" and "Copy" or "Select", 68)
     copy:SetPoint("RIGHT", done, "LEFT", -6, 0)
     copy:SetScript("OnClick", function()
-        edit:SetFocus()
-        edit:HighlightText()
+        dialog:CopySelection()
     end)
     dialog:SetScript("OnHide", function() edit:ClearFocus() end)
     dialog:Hide()
@@ -1425,7 +1438,10 @@ local function createGuidePage(parent, popup)
             note:SetText(explanation)
             local copy = button(commandList, "Copy", 48)
             copy:SetPoint("TOPRIGHT", 0, -offset)
-            copy:SetScript("OnClick", function() copyText("Copy command", command) end)
+            copy:SetScript("OnClick", function()
+                copyText("Copy command", command)
+                book.copy:CopySelection()
+            end)
             offset = offset + 27
         else
             offset = offset + 25
@@ -1745,7 +1761,7 @@ local function createGuidePage(parent, popup)
         local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
         if commands then
             headingText = "Command index"
-            intro = "Click Copy to select a command, then press Ctrl+C or Command+C."
+            intro = "Click Copy beside a command. Follow the prompt to finish copying if needed."
         elseif sources then
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
