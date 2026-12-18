@@ -314,6 +314,8 @@ local followLink
 
 local function clearTrail()
     book.trail = {}
+    book.demoReturn = nil
+    if book.demoHighlight then book.demoHighlight:Hide() end
     book.back:Hide()
 end
 
@@ -1130,7 +1132,7 @@ local function displayLookup(view)
         book.notebook:Refresh()
         book.notebookButton:SetText("Back to index")
     end
-    book.back:SetShown(#book.trail > 0)
+    book.back:SetShown(#book.trail > 0 or book.demoReturn ~= nil)
 end
 
 followLink = function(target)
@@ -1386,6 +1388,97 @@ local function createGuidePage(parent, popup)
     sourceLink("QuestieDB GitHub", "https://github.com/Questie/QuestieDB", 148)
     sourceLink("Report data issue", "https://github.com/Questie/QuestieDB/issues", 144)
     sourceLink("Wowhead", "https://www.wowhead.com/forever/", 100)
+    local commandList = CreateFrame("Frame", nil, sheet)
+    commandList:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -10)
+    commandList:SetWidth(sheet:GetWidth())
+    local commandRows = {
+        {"Lookups"},
+        {"/pa", "Open or close the Archive"},
+        {"/pa quest 99162", "Find a quest by name or ID"},
+        {"/pa item Silk Cloth", "Find an item by name or ID"},
+        {"/pa npc Large Crag Boar", "Find a creature by name or ID"},
+        {"/pa hover", "Look up the item or NPC under the pointer"},
+        {"Gear"},
+        {"/pa item level:29 slot:ring", "Search by equip level and slot"},
+        {"/pa item guide:pve", "Early Warlock dungeon gear"},
+        {"/pa item guide:pvp", "Level-19 Warlock PvP gear"},
+        {"/pa item guide:hybrid", "Warlock gear for levels 20–29"},
+        {"Crafting and the book"},
+        {"/pa recipe", "Preview the recipe selected in Professions"},
+        {"/pa ledger", "Open your material goals"},
+        {"/pa clearpins", "Clear Archive map markings"},
+        {"/pa center", "Move the book back to the center"},
+        {"/pa help", "Reopen the Introduction"},
+        {"/pa updates", "Read the release notes"},
+        {"/pa commands", "Open this command index"},
+    }
+    local offset = 0
+    for _, row in ipairs(commandRows) do
+        local command, explanation = row[1], row[2]
+        local label = font(commandList, "GameFontNormal", explanation and INK or SEPIA)
+        label:SetPoint("TOPLEFT", 0, -offset - 3)
+        label:SetText(command)
+        if explanation then
+            local note = font(commandList, "GameFontHighlightSmall", SEPIA)
+            note:SetPoint("TOPLEFT", 212, -offset - 4)
+            note:SetWidth(sheet:GetWidth() - 272)
+            note:SetText(explanation)
+            local copy = button(commandList, "Copy", 48)
+            copy:SetPoint("TOPRIGHT", 0, -offset)
+            copy:SetScript("OnClick", function() copyText("Copy command", command) end)
+            offset = offset + 27
+        else
+            offset = offset + 25
+        end
+    end
+    commandList:SetHeight(offset)
+    commandList:Hide()
+    page.commandList = commandList
+
+    local demo = button(sheet, "Show me", 84)
+    demo:SetPoint("TOPRIGHT", 0, 3)
+    demo:SetScript("OnClick", function()
+        if not archive.Connect() then
+            archive.Chat("Install QuestieDB for WoW Forever to try this example.")
+            return
+        end
+        local query = "guide:hybrid"
+        local list = archive.NewSearch(query, "Item")()
+        if #list == 0 then archive.Chat("The example gear was not found in QuestieDB.") return end
+        local notesScroll, automaticNotes = scroll:GetVerticalScroll(), page.automaticNotes
+        local choice = {
+            kind = book.kind, id = book.selected, page = book.page, matches = book.matches,
+            query = book.query or "", input = book.search:GetText(), status = book.status:GetText(),
+            level = book.level, expanded = expandedPages(), scroll = book.scroll:GetVerticalScroll(),
+            notebook = book.notebook and book.notebook:IsShown(),
+        }
+        book:SetScript("OnUpdate", nil)
+        if popup then parent:Hide() else page:Hide() end
+        book.pages:Show()
+        book.demoReturn = function()
+            book.demoReturn = nil
+            if book.demoHighlight then book.demoHighlight:Hide() end
+            displayLookup(choice)
+            if popup then parent:Open("updates") else
+                book.pages:Hide()
+                page:Display("updates", automaticNotes)
+            end
+            scroll:SetVerticalScroll(notesScroll)
+        end
+        displayLookup({
+            kind = "Item", id = list[1].id, page = 1, matches = list,
+            query = query, input = query, status = "Hover the first item · Back to notes",
+            expanded = {}, scroll = 0,
+        })
+        if not book.demoHighlight then
+            book.demoHighlight = book.rows[1]:CreateTexture(nil, "OVERLAY")
+            book.demoHighlight:SetAllPoints()
+            book.demoHighlight:SetColorTexture(0.98, 0.73, 0.15, 0.3)
+        end
+        book.demoHighlight:Show()
+    end)
+    page.demoButton = demo
+
     local within = font(sheet, "GameFontNormal", SEPIA)
     within:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -18)
     local instructions = font(sheet, "GameFontHighlight", INK)
@@ -1632,7 +1725,7 @@ local function createGuidePage(parent, popup)
         local home = banners.Faction()
         page.welcomeTab:SetText(view == "welcome" and home and
             (side == "Alliance" and "Horde introduction" or "Alliance introduction") or "Introduction")
-        self.view = view
+        self.view, self.automaticNotes = view, automatic
         showChoice()
         local welcome = view == "welcome"
         local first = not popup and welcome and guide.FirstVisit()
@@ -1641,13 +1734,19 @@ local function createGuidePage(parent, popup)
         self.notesTab:SetShown(not automatic)
         self.welcomeTab:SetEnabled(not welcome or home ~= nil)
         local sources = view == "sources"
+        local commands = view == "commands"
+        commandList:SetShown(commands)
+        demo:SetShown(view == "updates")
         self.sourcesTab:SetShown(not automatic)
         self.sourcesTab:SetEnabled(not sources)
         self.notesTab:SetEnabled(view ~= "updates")
         for _, link in ipairs(self.sourceLinks) do link:SetShown(sources) end
         local intro = welcome and banners.Passage(side, alternate)
         local headingText = automatic and guide.releases[#guide.releases].name or "Release notes"
-        if sources then
+        if commands then
+            headingText = "Command index"
+            intro = "Click Copy to select a command, then press Ctrl+C or Command+C."
+        elseif sources then
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
                 .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. When QuestieDB lacks direct cloth drops, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever locations. Drops may differ."
@@ -1671,6 +1770,7 @@ local function createGuidePage(parent, popup)
         instructions:SetText(welcome and guide.instructions or banners.Closing(side))
         local height = title:GetStringHeight() + 14 + body:GetStringHeight()
         if sources then height = height + 46 end
+        if commands then height = height + commandList:GetHeight() + 10 end
         if welcome or showClosing then height = height + 23 + within:GetStringHeight() + instructions:GetStringHeight() end
         sheet:SetHeight(math.ceil(height) + 4)
         scroll:ClearAllPoints()
@@ -1780,6 +1880,7 @@ local function createHelpMenu(parent)
     shortcut("Sources", 18, 200, "sources")
     shortcut("Appearance", 166, 200, "welcome", "appearance")
     shortcut("Sound", 18, 231, "welcome", "sound")
+    shortcut("Commands", 166, 231, "commands")
     local auto = CreateFrame("CheckButton", nil, menu, "UICheckButtonTemplate")
     auto:SetSize(24, 24)
     auto:SetPoint("TOPLEFT", 16, -258)
@@ -1878,6 +1979,7 @@ local function createBook()
     f.back = button(f.pages, "Back", 54)
     f.back:SetPoint("RIGHT", f.helpButton, "LEFT", -5, 0)
     f.back:SetScript("OnClick", function()
+        if f.demoReturn then f.demoReturn() return end
         local view = table.remove(f.trail)
         if view then displayLookup(view) end
     end)
@@ -1909,6 +2011,7 @@ local function createBook()
     for i = 1, ROWS do
         local row = indexRow(index, i)
         row:SetScript("OnEnter", function(self)
+            if i == 1 and f.demoHighlight then f.demoHighlight:Hide() end
             if f.kind == "Item" then showItemTooltip(self, self.questID) end
         end)
         row:SetScript("OnLeave", hideItemTooltip)
@@ -2153,6 +2256,7 @@ local function openBook(message)
     end
     if text:lower() == "help" then archive.ShowGuide("welcome") return end
     if text:lower() == "updates" then archive.ShowGuide("updates") return end
+    if text:lower() == "commands" then archive.ShowGuide("commands") return end
     if text:lower() == "hover" then PocketArchivistInspect() return end
     if text:lower() == "center" then
         PocketArchivistPosition = nil

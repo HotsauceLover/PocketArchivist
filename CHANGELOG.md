@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.5 — Between Battles
+# Pocket Archivist 1.1.2-beta.6 — Between Battles
+
+Open Commands from the question-mark menu or type /pa commands for a copyable index of lookups, gear, crafting and book controls. Show me in Release notes opens the Hybrid gear list and highlights the first item to try its tooltip. Back returns to the notes.
+
+## Pocket Archivist 1.1.2-beta.5 — Between Battles
 
 The Marks of Honor section has a View warning button on the right. It opens the same pop-up as the blue link.
 
