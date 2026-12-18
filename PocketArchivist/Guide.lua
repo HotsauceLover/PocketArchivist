@@ -50,6 +50,7 @@ guide.releases = {
     {version = "1.1.2-beta.7", name = "Between Battles", text = "Command Copy opens a focused text box above the cheat sheet. If the client requires keyboard copying, use Ctrl+C or Command+C while the command is selected."},
     {version = "1.1.2-beta.8", name = "Between Battles", text = "Fixed the blocked-action warning introduced in beta 7. WoW reserves direct clipboard access for the Blizzard UI. Copy now selects the text for Ctrl+C or Command+C on Mac."},
     {version = "1.1.2-beta.9", name = "Between Battles", text = "Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search."},
+    {version = "1.1.2-beta.10", name = "Between Battles", text = "The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands."},
 }
 
 guide.closingTitle = "A Word from the Archivist"
@@ -170,6 +171,28 @@ function archive.Chat(message)
     print("|cffcda75ePocket Archivist:|r " .. message)
 end
 
+local chatActions = {
+    open = {label = "Open the Archive", command = "/pa", run = function() archive.OpenArchive() end},
+    updates = {label = "Release Notes", command = "/pa updates", run = function() archive.ShowGuide("updates") end},
+    commands = {label = "Command cheat sheet", command = "/pa commands", run = function() archive.ShowGuide("commands") end},
+}
+local chatLinkPrefix = "addon:PocketArchivist:"
+local chatLinks = EventRegistry and type(EventRegistry.RegisterCallback) == "function"
+if chatLinks then
+    EventRegistry:RegisterCallback("SetItemRef", function(_, link, _, mouseButton)
+        if mouseButton ~= "LeftButton" or type(link) ~= "string"
+            or link:sub(1, #chatLinkPrefix) ~= chatLinkPrefix then return end
+        local action = chatActions[link:sub(#chatLinkPrefix + 1)]
+        if action then action.run() end
+    end, guide)
+end
+
+local function chatLink(key)
+    local action = chatActions[key]
+    if not chatLinks then return "|cffffdc91" .. action.command .. "|r" end
+    return ("|cffffdc91|H%s%s|h[%s]|h|r"):format(chatLinkPrefix, key, action.label)
+end
+
 local function pendingPage(seen)
     if seen == 0 then return "welcome" end
     if guide.AutoUpdates() then
@@ -191,9 +214,11 @@ local function check()
     if seen < latest or firstSide then
         if seen < latest and releaseIndex(s.announcedVersion) < latest then
             if seen == 0 then
-                archive.Chat("A few pages for the road ahead. Type |cffffdc91/pa|r to open your book.")
+                archive.Chat("A few pages for the road ahead. " .. chatLink("open"))
+                print("  " .. chatLink("commands"))
             else
-                archive.Chat("Updated to " .. guide.releases[latest].version .. ". Type |cffffdc91/pa updates|r to read what changed.")
+                archive.Chat("Updated to " .. guide.releases[latest].version .. ". "
+                    .. chatLink("updates") .. " · " .. chatLink("commands"))
             end
             s.announcedVersion = guide.releases[latest].version
         end

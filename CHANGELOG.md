@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.2-beta.9 — Between Battles
+# Pocket Archivist 1.1.2-beta.10 — Between Battles
+
+The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands.
+
+## Pocket Archivist 1.1.2-beta.9 — Between Battles
 
 Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search.
 

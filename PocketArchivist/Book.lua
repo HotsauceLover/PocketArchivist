@@ -2393,8 +2393,12 @@ function archive.OpenEntry(kind, id)
     open(kind, tostring(id))
 end
 
+function archive.OpenArchive()
+    open("Quest", "")
+end
+
 function PocketArchivistToggle()
-    if not book or not book:IsShown() then open("Quest", "")
+    if not book or not book:IsShown() then archive.OpenArchive()
     elseif book.guidePage and book.guidePage:IsShown() then returnToArchive()
     else book:Hide() end
 end
