@@ -36,6 +36,7 @@ guide.releases = {
     {version = "1.1.1-beta.3", name = "Before the Gates", text = "Use /pa item guide:pve for early Warlock dungeon gear or /pa item guide:pvp for level-19 Warlock PvP gear. Open a pick to see why it fits and follow its existing sources or Wowhead link."},
     {version = "1.1.1-beta.4", name = "Before the Gates", text = "Scroll inside Map or Farming to page through the open list. The book stays on the same entry. Both panels have opaque backgrounds. Map actions distinguish locations from sources, and item pages with no recorded sources keep the Wowhead link and hide the empty Copy action."},
     {version = "1.1.1-beta.5", name = "Before the Gates", text = "Map opens the zone directly when there is one, or offers a continent and zone picker with the current zone first when relevant. Farming handles map markings. NPC pages support Farming with recorded creature locations and Suggested Areas where enough spawns are known. Help tabs have more space and the Introduction uses available Forever faction art."},
+    {version = "1.1.1-beta.6", name = "Before the Gates", text = "Help keeps the opposite faction introduction available from every manual tab. Introduction returns to your own faction. Corner crests sit on a single parchment page. Sound offers separate greeting and farewell voice selections under each faction, with your faction first."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

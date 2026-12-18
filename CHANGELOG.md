@@ -1,4 +1,8 @@
-# Pocket Archivist 1.1.1-beta.5 — Before the Gates
+# Pocket Archivist 1.1.1-beta.6 — Before the Gates
+
+Help keeps the opposite faction introduction available from every manual tab. Introduction returns to your own faction. Corner crests sit on a single parchment page. Sound offers separate greeting and farewell voice selections under each faction, with your faction first.
+
+## Pocket Archivist 1.1.1-beta.5 — Before the Gates
 
 Map opens the zone directly when there is one, or offers a continent and zone picker with the current zone first when relevant. Farming handles map markings. NPC pages support Farming with recorded creature locations and Suggested Areas where enough spawns are known. Help tabs have more space and the Introduction uses available Forever faction art.
 

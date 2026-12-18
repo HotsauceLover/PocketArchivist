@@ -16,6 +16,42 @@ local races = {
     Scourge = {"What do you require", "These directions were quite accurate when I wrote them. The bridge, alas, has since passed on.", 6036, 6037, 6038},
 }
 races.Undead = races.Scourge
+local voices = {
+    Alliance = {{"Human", "Human"}, {"Dwarf", "Dwarf"}, {"Gnome", "Gnome"}, {"NightElf", "Night Elf"}},
+    Horde = {{"Orc", "Orc"}, {"Troll", "Troll"}, {"Tauren", "Tauren"}, {"Scourge", "Undead"}},
+}
+
+function banners.VoiceGroups()
+    local side = banners.Faction() or "Alliance"
+    local other = side == "Alliance" and "Horde" or "Alliance"
+    return {{name = side, entries = voices[side]}, {name = other, entries = voices[other]}}
+end
+
+function banners.VoiceEnabled(event, token)
+    local pool = guide.Settings()[event]
+    return type(pool) == "table" and pool[token] == true
+end
+
+function banners.SetVoiceEnabled(event, token, enabled)
+    if (event ~= "greetingVoices" and event ~= "farewellVoices") or not races[token] then return end
+    local s = guide.Settings()
+    if type(s[event]) ~= "table" then s[event] = {} end
+    s[event][token] = enabled and true or nil
+end
+
+local function voiceFor(event)
+    local choices = {}
+    for _, side in ipairs({"Alliance", "Horde"}) do
+        for _, entry in ipairs(voices[side]) do
+            if banners.VoiceEnabled(event, entry[1]) then
+                choices[#choices + 1] = races[entry[1]]
+            end
+        end
+    end
+    if #choices > 0 then return choices[math.random(#choices)] end
+    return banners.Race()
+end
+
 local colors = {Alliance={.10,.22,.43}, Horde={.49,.095,.055}}
 function banners.Faction()
     if not UnitFactionGroup then return end
@@ -87,7 +123,7 @@ function banners.Open()
     if opened then return end
     opened = true
     bookSound(829)
-    local s, race, side = guide.Settings(), banners.Race(), banners.Faction()
+    local s, race, side = guide.Settings(), voiceFor("greetingVoices"), banners.Faction()
     if not race or not side or s.voice == "off" then return end
     local now = GetTime()
     streak = lastOpen and now - lastOpen < 2 and streak + 1 or 1
@@ -109,7 +145,7 @@ function banners.Close()
     if not opened then return end
     opened = false
     bookSound(830)
-    local s, race = guide.Settings(), banners.Race()
+    local s, race = guide.Settings(), voiceFor("farewellVoices")
     if race and s.voice ~= "off" and s.farewell and (not lastVoice or GetTime()-lastVoice >= 3) then
         play(race[4])
         lastVoice = GetTime()

@@ -1350,11 +1350,6 @@ local function createGuidePage(parent)
     preview:SetPoint("RIGHT", sound, "LEFT", -6, 0)
     local appearance = button(page, "Appearance", 104)
     appearance:SetPoint("LEFT", page.sourcesTab, "RIGHT", 8, 0)
-    local factionArt = page:CreateTexture(nil, "ARTWORK", nil, -1)
-    factionArt:SetSize(240, 327)
-    factionArt:SetPoint("TOPRIGHT", -45, -50)
-    factionArt:SetAlpha(0.18)
-    factionArt:Hide()
     local colors = CreateFrame("Frame", nil, page, "BackdropTemplate")
     colors:SetFrameLevel(page:GetFrameLevel()+40)
     colors:SetSize(382, 202)
@@ -1401,7 +1396,7 @@ local function createGuidePage(parent)
 
     local panelBox = CreateFrame("Frame", nil, page, "BackdropTemplate")
     panelBox:SetFrameLevel(page:GetFrameLevel()+40)
-    panelBox:SetSize(380, 264)
+    panelBox:SetSize(610, 382)
     panelBox:SetPoint("CENTER")
     panelBox:EnableMouse(true)
     panel(panelBox)
@@ -1409,7 +1404,7 @@ local function createGuidePage(parent)
     local heading = font(panelBox, "GameFontNormalLarge", GOLD)
     heading:SetPoint("TOPLEFT", 22, -19)
     heading:SetText("Sounds of the Archive")
-    local options = {}
+    local options, voiceChoices, factionHeadings = {}, {}, {}
     local function refresh()
         local s = guide.Settings()
         options.book:SetChecked(s.bookSounds ~= false)
@@ -1419,6 +1414,16 @@ local function createGuidePage(parent)
         options.farewell:SetChecked(s.farewell == true)
         options.farewell:SetEnabled(s.voice ~= "off")
         options.farewell:SetAlpha(s.voice == "off" and .45 or 1)
+        for i, group in ipairs(banners.VoiceGroups()) do
+            factionHeadings[i]:SetText(group.name)
+            for j, entry in ipairs(group.entries) do
+                local row = voiceChoices[i][j]
+                row.token = entry[1]
+                row.label:SetText(entry[2])
+                row.greet:SetChecked(banners.VoiceEnabled("greetingVoices", row.token))
+                row.farewell:SetChecked(banners.VoiceEnabled("farewellVoices", row.token))
+            end
+        end
     end
     local function option(key, label, y)
         local c = CreateFrame("CheckButton", nil, panelBox, "UICheckButtonTemplate")
@@ -1443,6 +1448,45 @@ local function createGuidePage(parent)
     option("always", "Greet me on every visit", 132)
     option("off", "Silent", 158)
     option("farewell", "Say farewell when I close the book", 187)
+    local greetingColumn = font(panelBox, "GameFontHighlightSmall", GOLD)
+    greetingColumn:SetPoint("TOPLEFT", 437, -49)
+    greetingColumn:SetText("Greeting")
+    local farewellColumn = font(panelBox, "GameFontHighlightSmall", GOLD)
+    farewellColumn:SetPoint("TOPLEFT", 517, -49)
+    farewellColumn:SetText("Farewell")
+    for group = 1, 2 do
+        local y = 71 + (group - 1) * 130
+        local header = font(panelBox, "GameFontNormal", GOLD)
+        header:SetPoint("TOPLEFT", 325, -y)
+        factionHeadings[group], voiceChoices[group] = header, {}
+        for i = 1, 4 do
+            local row = {}
+            local top = y + 18 + (i - 1) * 25
+            row.label = font(panelBox, "GameFontHighlight", GOLD)
+            row.label:SetPoint("TOPLEFT", 325, -top - 5)
+            local function toggle(x, event)
+                local box = CreateFrame("CheckButton", nil, panelBox, "UICheckButtonTemplate")
+                box:SetSize(24, 24)
+                box:SetPoint("TOPLEFT", x, -top)
+                box:SetScript("OnClick", function(self)
+                    banners.SetVoiceEnabled(event, row.token, self:GetChecked())
+                end)
+                return box
+            end
+            row.greet = toggle(450, "greetingVoices")
+            row.farewell = toggle(529, "farewellVoices")
+            voiceChoices[group][i] = row
+        end
+    end
+    local poolHint = font(panelBox, "GameFontHighlightSmall", GOLD)
+    poolHint:SetPoint("TOPLEFT", 23, -230)
+    poolHint:SetWidth(278)
+    poolHint:SetText("Choose multiple voices to mix. An empty column follows your character's race when available.")
+    local skyborneHint = font(panelBox, "GameFontHighlightSmall", GOLD)
+    skyborneHint:SetPoint("TOPLEFT", poolHint, "BOTTOMLEFT", 0, -12)
+    skyborneHint:SetWidth(278)
+    skyborneHint:SetText("Skyborne clips are pending verification.")
+    page.voiceChoices = voiceChoices
     local done = button(panelBox, "Done", 76)
     done:SetPoint("BOTTOMRIGHT", -18, 15)
     done:SetScript("OnClick", function() panelBox:Hide() end)
@@ -1461,7 +1505,7 @@ local function createGuidePage(parent)
     preview:SetScript("OnClick", function()
         banners.Turn()
         local other = banners.Faction() == "Alliance" and "Horde" or "Alliance"
-        page:Display("welcome", false, not page.previewing and other or nil)
+        page:Display("welcome", false, other)
     end)
 
     function page:Display(view, automatic, alternate)
@@ -1473,11 +1517,7 @@ local function createGuidePage(parent)
         title:SetTextColor(unpack(ink))
         stripe:SetColorTexture(ink[1], ink[2], ink[3], .9)
         local symbol = side and side .. "Symbol"
-        local background = side and "QuestBG-" .. side
         local atlasInfo = C_Texture and C_Texture.GetAtlasInfo
-        local showArt = view == "welcome" and background and atlasInfo and atlasInfo(background)
-        factionArt:SetShown(showArt and true or false)
-        if showArt then factionArt:SetAtlas(background) end
         crest:SetShown(view == "welcome" and side ~= nil)
         if view == "welcome" and side then
             if atlasInfo and atlasInfo(symbol) then
@@ -1487,8 +1527,10 @@ local function createGuidePage(parent)
                 crest:SetTexCoord(.08, .92, .08, .92)
             end
         end
-        preview:SetShown(not automatic and view == "welcome" and side ~= nil)
-        preview:SetText(alternate and "My introduction" or (side == "Alliance" and "Horde introduction" or "Alliance introduction"))
+        local home = banners.Faction()
+        preview:SetShown(not automatic and home ~= nil)
+        preview:SetEnabled(not alternate)
+        preview:SetText(home == "Alliance" and "Horde introduction" or "Alliance introduction")
         self.view = view
         showChoice()
         local welcome = view == "welcome"
@@ -1496,7 +1538,7 @@ local function createGuidePage(parent)
         self:Show()
         self.welcomeTab:SetShown(not automatic)
         self.notesTab:SetShown(not automatic)
-        self.welcomeTab:SetEnabled(not welcome)
+        self.welcomeTab:SetEnabled(not welcome or alternate ~= nil)
         local sources = view == "sources"
         self.sourcesTab:SetShown(not automatic)
         self.sourcesTab:SetEnabled(not sources)

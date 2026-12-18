@@ -77,3 +77,25 @@ g.Acknowledge("welcome")
 b,g=boot()
 assert(#views==3 and not g.AutoUpdates())
 print("Faction visits, narration, all eight races, cooldowns and sound preferences passed")
+
+assert(b.VoiceGroups()[1].name=="Horde" and b.VoiceGroups()[2].name=="Alliance")
+local prefs = PocketArchivistGuide
+prefs.voice, prefs.farewell, prefs.bookSounds = "always", true, false
+b.SetVoiceEnabled("greetingVoices","Human",true)
+b.SetVoiceEnabled("greetingVoices","Dwarf",true)
+b.SetVoiceEnabled("farewellVoices","Gnome",true)
+assert(b.VoiceEnabled("greetingVoices","Human") and not b.VoiceEnabled("farewellVoices","Human"))
+for i=1,6 do
+    now=now+5
+    b.Open()
+    assert(sounds[#sounds]==5974 or sounds[#sounds]==5904)
+    now=now+5
+    b.Close()
+    assert(sounds[#sounds]==5923)
+end
+b.SetVoiceEnabled("greetingVoices","Human",false)
+b.SetVoiceEnabled("greetingVoices","Dwarf",false)
+now=now+5
+b.Open()
+assert(sounds[#sounds]==5940)
+b.Close()
