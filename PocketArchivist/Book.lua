@@ -882,12 +882,21 @@ local function addSourceControls(b, count)
 end
 
 local function liveState(kind, id)
+    local state = {}
     if kind == "Quest" then
-        return archive.QuestProgress(id) or (C_QuestLog.IsQuestFlaggedCompleted(id) and "Completed") or ""
+        state[1] = archive.QuestProgress(id) or (C_QuestLog.IsQuestFlaggedCompleted(id) and "Completed") or ""
+    else
+        for _, quest in ipairs(archive.ActiveLinks(kind, id)) do
+            state[#state+1] = quest.id .. "/" .. quest.title
+        end
     end
-    local names = {}
-    for i, quest in ipairs(archive.ActiveLinks(kind, id)) do names[i] = quest.title end
-    return table.concat(names, "\n")
+    if archive.Overlaps then
+        for _, match in ipairs(archive.Overlaps(kind, id) or {}) do
+            local npcs = match.creatures and table.concat(match.creatures, ",") or ""
+            state[#state+1] = "+" .. match.id .. "/" .. match.title .. "/" .. npcs
+        end
+    end
+    return table.concat(state, "\n")
 end
 
 local function rememberSelection()

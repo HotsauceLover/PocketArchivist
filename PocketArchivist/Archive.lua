@@ -510,6 +510,25 @@ local function objectives(page, id, area)
     end
 end
 
+local function alongTheWay(page, kind, id)
+    local matches = archive.Overlaps and archive.Overlaps(kind, id)
+    if not matches then return end
+    if kind == "Npc" then
+        local text = ("This creature may help with %d unfinished quests in your log."):format(#matches)
+        addBlock(page, "Along the way", text).level = 2
+        return
+    end
+    local lines = {"These creatures may also help with other quests in your log."}
+    for _, quest in ipairs(matches) do
+        local names = {}
+        for _, npc in ipairs(quest.creatures) do
+            names[#names+1] = link("Npc", npc, entityName(db.Npc, npc, "Creature"))
+        end
+        lines[#lines+1] = link("Quest", quest.id, quest.title) .. " · " .. table.concat(names, ", ")
+    end
+    addBlock(page, "Along the way", table.concat(lines, "\n")).level = 2
+end
+
 function archive.ReadQuest(id, savedTitle)
     local quest = db.Quest
     local listed = quest.Exists(id)
@@ -543,6 +562,7 @@ function archive.ReadQuest(id, savedTitle)
         addBlock(page, "Field notes", questNotes[id], archive.ShareDirections(page.title, questNotes[id]))
     end
     page.level = 2
+    alongTheWay(page, "Quest", id)
     objectives(page, id, area)
     local function contactBlock(role, refs)
         local points = {}
@@ -647,6 +667,7 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
+        alongTheWay(page, "Npc", id)
         page.farmSources = {npc = true, {kind = {field = "npcDrops", entity = "Npc"}, ids = {id}}}
         addBlock(page, "Role", db.Npc.subName(id))
         local points = {}

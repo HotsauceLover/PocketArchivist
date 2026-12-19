@@ -1,4 +1,9 @@
-# Pocket Archivist 1.1.3-beta.2 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.3 — Hunting Grounds
+
+- **Along the way** connects active quests that share creatures or creature drops. Check a quest or NPC page with **A helpful reference** or **Clear directions**. A gentle reminder keeps the hint tucked away.
+- The book updates when another quest finishes or leaves your log. Links now follow the quest ID when two quests share a name.
+
+## Pocket Archivist 1.1.3-beta.2 — Hunting Grounds
 
 - See two ways to collect an item at a glance when available. Rethban Ore now shows a mining source and a creature drop. Expand the list for every source.
 - Repeated directions for the same method share a line. Map points and individual source records are preserved.

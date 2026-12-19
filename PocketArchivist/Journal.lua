@@ -118,6 +118,147 @@ function archive.ActiveLinks(kind, id)
     return relations[kind][id] or {}
 end
 
+-- Store the objective behind each creature. Progress can change while the
+-- roster stays the same, so only the database side lives across log updates.
+local function creatureObjectives(db, questID)
+    local groups = db.Quest.objectives(questID) or {}
+    local rows = {}
+    local function add(ids, entity, target)
+        if ids and #ids > 0 then
+            rows[#rows + 1] = {ids = ids, name = target and entity.name(target)}
+        end
+    end
+    for _, row in ipairs(groups[1] or {}) do
+        if row[3] ~= 5 then add({row[1]}, db.Npc, row[1]) end
+    end
+    for _, row in ipairs(groups[5] or {}) do
+        if row[4] ~= 5 then add(row[1], db.Npc, row[2]) end
+    end
+    for _, row in ipairs(groups[3] or {}) do
+        add(db.Item.npcDrops(row[1]), db.Item, row[1])
+    end
+    return rows
+end
+
+local function finished(row)
+    return row.finished or (row.numRequired and row.numRequired > 0 and
+        row.numFulfilled and row.numFulfilled >= row.numRequired)
+end
+
+-- Native log order can differ from database group order. After partial
+-- completion only keep targets identifiable in an unfinished objective.
+local function stillNeeded(objectives, name)
+    local partial = false
+    for _, row in ipairs(objectives) do
+        if finished(row) then partial = true end
+    end
+    if not partial then return true end
+    if not name or name == "" then return false end
+    local match = false
+    for _, row in ipairs(objectives) do
+        local text = row.text or ""
+        local start, stop = text:find(name, 1, true)
+        if start and (start == 1 or not text:sub(start-1,start-1):match("%w"))
+            and not text:sub(stop+1,stop+1):match("%w") then
+            if finished(row) then return false end
+            match = true
+        end
+    end
+    return match
+end
+
+local targets, previous, overlaps = {}, {}, {}
+local progressDirty = true
+
+local function indexCreatures(pending)
+    local byNpc, shared = {}, {}
+    for _, entry in ipairs(pending) do
+        for _, npc in ipairs(entry.row.ids) do
+            if npc > 0 then
+                local matches = byNpc[npc] or {}
+                if matches[#matches] ~= entry.quest then
+                    matches[#matches+1] = entry.quest
+                    if #matches == 2 then shared[#shared+1] = npc end
+                end
+                byNpc[npc] = matches
+            end
+        end
+    end
+    return {Npc=byNpc, Quest={}, shared=shared}
+end
+
+-- Keep the index for progress changes such as 6/20 to 7/20. Rebuild it
+-- only when the set of unfinished objectives or quest identities changes.
+local function refreshOverlaps(active)
+    local db = archive.Connect()
+    local pending = {}
+    for _, quest in ipairs(active) do
+        local id = quest.id
+        if db.Quest.Exists(id) and not (C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(id)) then
+            targets[id] = targets[id] or creatureObjectives(db, id)
+            local objectives = C_QuestLog.GetQuestObjectives(id) or {}
+            for _, row in ipairs(targets[id]) do
+                if stillNeeded(objectives, row.name) then
+                    pending[#pending+1] = {quest=quest, row=row}
+                end
+            end
+        end
+    end
+    local changed = #pending ~= #previous or not overlaps.Npc
+    for i, entry in ipairs(pending) do
+        if changed or entry.quest ~= previous[i].quest or entry.row ~= previous[i].row then
+            changed = true
+            break
+        end
+    end
+    if changed then
+        previous = pending
+        overlaps = indexCreatures(pending)
+    end
+    progressDirty = false
+end
+
+local function relatedQuests(id)
+    local found, rows = {}, {}
+    for _, npc in ipairs(overlaps.shared) do
+        local matches = overlaps.Npc[npc]
+        local mine = false
+        for _, quest in ipairs(matches) do
+            if quest.id == id then mine = true break end
+        end
+        if mine then
+            for _, quest in ipairs(matches) do
+                if quest.id ~= id then
+                    local pair = found[quest.id]
+                    if not pair then
+                        pair = {id=quest.id, title=quest.title, creatures={}}
+                        found[quest.id] = pair
+                        rows[#rows+1] = pair
+                    end
+                    if #pair.creatures < 4 then pair.creatures[#pair.creatures+1] = npc end
+                end
+            end
+        end
+    end
+    return rows
+end
+
+function archive.Overlaps(kind, id)
+    if kind ~= "Npc" and kind ~= "Quest" then return end
+    local active = readRoster()
+    if #active < 2 then return end
+    if kind == "Quest" and not C_QuestLog.IsOnQuest(id) then return end
+    if progressDirty then refreshOverlaps(active) end
+    if kind == "Npc" then
+        local matches = overlaps.Npc[id]
+        if matches and #matches > 1 then return matches end
+        return
+    end
+    local rows = overlaps.Quest[id] or relatedQuests(id)
+    overlaps.Quest[id] = rows
+    if #rows > 0 then return rows end
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("QUEST_LOG_UPDATE")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -125,6 +266,10 @@ events:RegisterEvent("QUEST_ACCEPTED")
 events:RegisterEvent("QUEST_REMOVED")
 events:SetScript("OnEvent", function(_, event)
     dirty = true
-    if event ~= "QUEST_LOG_UPDATE" then collapsedSignature = nil end
+    progressDirty = true
+    if event ~= "QUEST_LOG_UPDATE" then
+        targets, previous, overlaps = {}, {}, {}
+        collapsedSignature = nil
+    end
     if archive.QueueBookRefresh then archive.QueueBookRefresh() end
 end)

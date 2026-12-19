@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.2 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.3 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -168,6 +168,10 @@ In Options > Keybindings, find Pocket Archivist and bind “Look up hovered
 item or NPC” to a free key. Hover a bag item or creature and press it.
 The tooltip lists up to two related active quests, with a count for any
 others. Without a binding, it shows the exact slash command to look it up.
+
+Along the way appears at A helpful reference and Clear directions when
+active objectives share creatures or creature drops. Quest pages show up
+to four examples per related quest. Open a teal name for details.
 
 Active quest pages show counts and turn-in readiness from your character's
 log. Field notes supply written landmark directions on selected quests.

@@ -54,6 +54,7 @@ guide.releases = {
     {version = "1.1.2", name = "Between Battles", page = true, text = "Gear starts with your class and level. Choose a specialization and a PvE level or PvP bracket to prepare a Wowhead search.\n\nShow me opens an Alliance Warlock example. Hover over an item to compare it, then choose Back to return here. If you’re staying in a bracket, check the XP reward before turning in Marks of Honor.\n\nFor shortcuts, open Commands from the ? menu or type /pa commands."},
     {version = "1.1.3-beta.1", name = "Hunting Grounds", text = "Open Farming on an item, choose Creatures and open a zone’s Sources. Compare reported Classic drop rates with the pins and areas for each creature. Rates may differ in Forever. Pin a source and choose Open map to see its recorded locations."},
     {version = "1.1.3-beta.2", name = "Hunting Grounds", text = "Source previews show two different ways to collect an item when possible. Repeated directions share a line. Look for (Quest Item) beside objectives and in item details. Try /pa 96403 for a hint about Important Heirlooms that follows your guidance setting."},
+    {version = "1.1.3-beta.3", name = "Hunting Grounds", text = "Along the way points out creatures shared by active quests. Open a quest or creature and choose A helpful reference or Clear directions. Follow a teal name to look closer. Hints clear as you finish the work."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

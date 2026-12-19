@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -29,6 +29,7 @@ LABELS = {
     "ledger": "Material goals and inventory progress",
     "recipes": "Recipe selection and import validation",
     "catalog": "Quest, item and NPC catalog lookups",
+    "overlap": "Dungeon progress, overlapping objectives and same-name links",
     "journal": "Quest progress and linked objectives",
     "notebook": "Notes, bookmarks and character history",
     "guide": "Welcome, updates and guidance preferences",
@@ -45,7 +46,7 @@ MANUAL = [
     "Map zoom, fog, map changes, path traversal and clearing",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
-    "Higher-level gathering and cloth locations in WoW Forever",
+    "Check a shared creature, follow its quest link, then finish one objective",
 ]
 
 
