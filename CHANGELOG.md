@@ -1,4 +1,11 @@
-# Pocket Archivist 1.1.3-beta.1 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.2 — Hunting Grounds
+
+- See two ways to collect an item at a glance when available. Rethban Ore now shows a mining source and a creature drop. Expand the list for every source.
+- Repeated directions for the same method share a line. Map points and individual source records are preserved.
+- See **(Quest Item)** on item summaries and beside quest objectives when QuestieDB identifies a quest item.
+- Look up **Important Heirlooms** in the Hall of Thanes. Your guidance setting controls how much the field note reveals.
+
+## Pocket Archivist 1.1.3-beta.1 — Hunting Grounds
 
 - Open **Farming → Creatures → Sources** on an item to compare Classic drop reports alongside the number of areas and pins for each creature.
 - Choose **Pin**, then **Open map**. A creature with an unknown rate can still be mapped.

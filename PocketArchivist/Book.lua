@@ -454,7 +454,23 @@ local function layoutEntry()
         end
         b.heading:SetWidth(headingWidth)
         b.heading:SetPoint("TOPLEFT")
-        local bodyTop = math.max((single or b.copy:IsShown() or warningShown) and 20 or 0, math.ceil(b.heading:GetStringHeight())) + 3
+        local headingHeight = math.ceil(b.heading:GetStringHeight())
+        if b.section.tag then
+            b.tag = b.tag or font(b, "GameFontHighlightSmall", SEPIA)
+            b.tag:SetText(b.section.tag)
+            b.tag:ClearAllPoints()
+            local left = math.ceil(b.heading:GetStringWidth()) + 5
+            if left + b.tag:GetStringWidth() <= headingWidth then
+                b.tag:SetPoint("TOPLEFT", left, -1)
+            else
+                b.tag:SetPoint("TOPLEFT", 0, -headingHeight)
+                headingHeight = headingHeight + math.ceil(b.tag:GetStringHeight())
+            end
+            b.tag:Show()
+        elseif b.tag then
+            b.tag:Hide()
+        end
+        local bodyTop = math.max((single or b.copy:IsShown() or warningShown) and 20 or 0, headingHeight) + 3
         if b.pager and b.pager:IsShown() then
             b.pager:SetPoint("TOPLEFT", 0, -bodyTop)
             bodyTop = bodyTop + b.pager:GetHeight() + 4

@@ -146,3 +146,67 @@ checkContext(5201, "guide:pvp", "pvp", true)
 checkContext(6324, "guide:pve", "pve", false)
 checkContext(6324, "guide:hybrid", "hybrid", true)
 print("Shared items use the selected gear guide and the appropriate bracket warning")
+
+-- A method beyond the two-line preview must remain reachable in both the
+-- quest and the item book, without modifying the provider's original arrays.
+local veins = {}
+for index=1,28 do veins[index]=index end
+db.Object.name=function(id) return "Vein "..id end
+i.objectDrops=function() return veins end
+i.vendors=list
+q.objectives=function() return {[3]={{1}}} end
+local function section(page,heading)
+    for _,block in ipairs(page.blocks) do
+        if block.heading==heading then return block end
+    end
+    error("Missing "..heading)
+end
+for _,block in ipairs({section(archive.ReadQuest(11),names[1]),
+                      section(archive.ReadEntry("Item",1),"Where to get it")}) do
+    local sources=block.sources
+    assert(sources.count==29 and block.body:find("Vein 1") and block.body:find("Scout"))
+    assert(block.points[1].line==1 and block.points[2].line==2)
+    assert(archive.SourceText(sources,2,2,true):find("Drops from Scout"))
+    local full=archive.SourceText(sources,1,24,true).."\n"..archive.SourceText(sources,25,29,true)
+    local row=0
+    for line in full:gmatch("[^\n]+") do
+        row=row+1
+        assert(line==archive.SourceText(sources,row,row,true))
+        if row~=2 then assert(tonumber(line:match("Vein (%d+)"))==(row==1 and 1 or row-1)) end
+    end
+    assert(row==29 and #veins==28 and veins[2]==2)
+end
+
+names[1], names[2]="Dwarven Heirloom","Heirloom Axe"
+i.class=function(id) return id==1 and 12 or 2 end
+i.requiredLevel=number(0)
+i.objectDrops=function() return {31,32} end
+i.npcDrops=list
+db.Object.name=function() return names[1] end
+C_Map={GetAreaInfo=function() return "The Hall of Thanes" end}
+db.Object.spawns=function() return {[1]={{-1,-1}}} end
+q.Exists=function() return true end
+q.name=function() return "Important Heirlooms" end
+local heir=archive.ReadEntry("Item",1)
+assert(heir.title==names[1] and heir.meta:find("(Quest Item)",1,true))
+assert(not archive.Summary(2,"Item"):find("Quest Item"))
+assert(heir.farmSources.count==2 and section(heir,"Where to get it").body=="The Hall of Thanes")
+for level=1,3 do
+    local page=archive.ReadQuest(96403)
+    local block=section(page,names[1])
+    assert(block.tag=="(Quest Item)" and block.linkedHeading:find("|Hpa:Item:1|hDwarven Heirloom|h",1,true))
+    assert(block.body=="The Hall of Thanes" and #block.points==2)
+    assert(block.points[2].line==1 and not block.points[2].x)
+    local nextLevel=archive.ApplyGuidance(page,level)
+    assert(nextLevel==(level<3 and level+1 or nil))
+    local note=section(page,"Field notes")
+    assert(note.body:find(({"small treasures","near the end","Reliquary of Kings"})[level],1,true))
+    if level<3 then assert(not note.share:find("vaults")) end
+end
+db.Object.spawns=function(id) return {[1]={{id,34}}} end
+local page=archive.ReadQuest(96403)
+local block=section(page,names[1])
+assert(block.body:find("31.0") and block.body:find("32.0") and block.points[2].line==2)
+archive.ApplyGuidance(page,2)
+assert(block.body=="The Hall of Thanes" and block.points[2].line==1 and not block.share:find("32.0"))
+print("Source alternatives, paging, duplicate lines, quest tags and graded collection hints passed")

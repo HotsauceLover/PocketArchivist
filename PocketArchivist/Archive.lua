@@ -205,6 +205,11 @@ local function areaName(id)
     return (C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(id)) or ("Area " .. id)
 end
 
+-- QuestieDB's item class, independent of name and use in an objective.
+local function questTag(id)
+    if db.Item.class and db.Item.class(id) == 12 then return "(Quest Item)" end
+end
+
 function archive.Summary(id, kind)
     if (kind == "Item" or kind == "Npc") and not db[kind].Exists(id) then return "#" .. id end
     local parts = {}
@@ -212,6 +217,7 @@ function archive.Summary(id, kind)
     if kind == "Item" then
         level = db.Item.requiredLevel(id)
         if level and level > 0 then parts[1] = "Requires level " .. level end
+        parts[#parts + 1] = questTag(id)
     elseif kind == "Npc" then
         level = db.Npc.minLevel(id)
         local high = db.Npc.maxLevel(id)
@@ -313,6 +319,14 @@ local fieldNotes = {
     },
 }
 
+local collectionHints = {
+    [96403] = {
+        "Keep an eye out for small treasures as you explore.",
+        "Pick up heirlooms as you go. There are more near the end of the dungeon.",
+        "Check along the walls and around tables and chairs. If you still need heirlooms, search the vaults in the final room, the Reliquary of Kings.",
+    },
+}
+
 local questNotes = {
     [959] = "Enter the Wailing Caverns cave southwest of the Crossroads. Search the short side passages near the first fork, before the dungeon portal. Mad Magglish uses stealth, so walk into the alcoves to find him. Loot the 99-Year-Old Port from him.",
     [1486] = "Head to Lushwater Oasis southwest of the Crossroads. Look for the skull-shaped entrance to Wailing Caverns. Deviate creatures in the entrance tunnels and inside the dungeon can drop hides. The expanded source list includes Deviate Vipers, which also count toward Deviate Eradication.",
@@ -369,27 +383,44 @@ local function sourcesForItem(id, name, area, note)
     return sources
 end
 
--- Read names and spawn positions only for the requested slice of QuestieDB's lists.
-function archive.SourceText(sources, first, last, omitNote, linked, points)
-    local lines = {}
-    if sources.note and not omitNote then lines[1] = sources.note end
-    local offset = 0
+-- Bring the next method forward once. The same ordinal always identifies
+-- the same record in the preview, expanded pages, Copy and Share. Leave
+-- QuestieDB's arrays untouched and never enumerate an entire drop list.
+local function sourceAt(sources, ordinal)
+    if sources[2] and ordinal > 1 and ordinal <= #sources[1].ids + 1 then
+        if ordinal == 2 then return sources[2].kind, sources[2].ids[1] end
+        return sources[1].kind, sources[1].ids[ordinal - 1]
+    end
     for _, group in ipairs(sources) do
-        local kind = group.kind
+        if ordinal <= #group.ids then return group.kind, group.ids[ordinal] end
+        ordinal = ordinal - #group.ids
+    end
+end
+
+function archive.SourceText(sources, first, last, omitNote, linked, points)
+    local lines, seen = {}, {}
+    if sources.note and not omitNote then lines[1] = sources.note end
+    for number = first, math.min(last, sources.count) do
+        local kind, id = sourceAt(sources, number)
         local entity = db[kind.entity]
-        for i = math.max(1, first - offset), math.min(#group.ids, last - offset) do
-            local id = group.ids[i]
-            local name = entityName(entity, id, kind.entity)
-            local place = entity.spawns and placeOf(entity, id, sources.area, points, name == sources.name and name or (sources.name .. " · " .. name), #lines + 1, kind.field)
-            if name == sources.name and place then
-                lines[#lines + 1] = place
-            else
-                if linked then name = link(kind.entity, id, name) end
-                lines[#lines + 1] = at(kind.verb .. " " .. name, place)
-            end
+        local name = entityName(entity, id, kind.entity)
+        local label = name == sources.name and name or (sources.name .. " · " .. name)
+        local start = points and #points + 1
+        local place = entity.spawns and placeOf(entity, id, sources.area, points, label, #lines + 1, kind.field)
+        local text = place
+        if kind.entity ~= "Object" or name ~= sources.name or not place then
+            if linked then name = link(kind.entity, id, name) end
+            text = at(kind.verb .. " " .. name, place)
         end
-        offset = offset + #group.ids
-        if offset >= last then break end
+        -- Merge repeated directions within a method, retaining every map
+        -- point on its visible line. Raw source IDs stay available by ordinal.
+        local key = kind.field .. ":" .. text
+        if not seen[key] then
+            lines[#lines + 1] = text
+            seen[key] = #lines
+        elseif points then
+            for j = start, #points do points[j].line = seen[key] end
+        end
     end
     return table.concat(lines, "\n")
 end
@@ -428,6 +459,8 @@ local function objectives(page, id, area)
                 local points = {}
                 local section = targetBlock(page, label, archive.SourceText(sources, 1, previewSize, false, true, points), note)
                 section.points = points
+                section.sourcePreview = true
+                section.tag = questTag(target)
                 section.linkedHeading = link(kind, target, label)
                 if sources.count > previewSize then section.sources = sources end
             else
@@ -500,6 +533,11 @@ function archive.ReadQuest(id, savedTitle)
         if text ~= "" then goal[#goal + 1] = text end
     end
     addBlock(page, "Objective", table.concat(goal, "\n"))
+    local hints = collectionHints[id]
+    if hints then
+        local block = addBlock(page, "Field notes", hints[3], archive.ShareDirections(page.title, hints[3]))
+        block.hints = hints
+    end
     page.level = 3
     if questNotes[id] then
         addBlock(page, "Field notes", questNotes[id], archive.ShareDirections(page.title, questNotes[id]))
@@ -519,7 +557,9 @@ function archive.ReadQuest(id, savedTitle)
     local xp = rewards and rewards.db and rewards.db[id]
     if xp and xp[2] and xp[2] > 0 then addBlock(page, "Listed reward", xp[2] .. " XP") end
     page.level = 3
-    if fieldNotes[id] or questNotes[id] then
+    if hints then
+        addBlock(page, "Sources", "Vault landmarks from Wowhead’s Forever dungeon guide and player reports. Quest and item records from QuestieDB.")
+    elseif fieldNotes[id] or questNotes[id] then
         addBlock(page, "Sources", "Landmarks reported by Forever players. Quest data and map positions from QuestieDB.")
     end
     if #page.blocks == 0 then addBlock(page, "Quest record", "Further details are available through the Wowhead link when published.") end
@@ -599,6 +639,7 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         local points = {}
         local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true, points) or "No sources recorded.")
         block.points = points
+        block.sourcePreview = true
         if sources.count == 0 then block.share = nil end
         if sources.count > previewSize then block.sources = sources end
         page.level = 2
@@ -638,12 +679,24 @@ function archive.ApplyGuidance(page, level)
             offer(minimum)
         else
             local body = block.body
+            if block.hints then
+                body = block.hints[level]
+                offer(level + 1)
+            end
             if block.note then
                 body = body:sub(#block.note + 1):gsub("^ — ", ""):gsub("^\n", "")
             end
             -- Match only the decimal pair produced by location().
             if minimum == 2 or block.copyLabel then
                 body = body:gsub(" %(%d+%.%d, %d+%.%d%)", "")
+            end
+            -- Two distinct points can read identically once coordinates are hidden.
+            if block.sourcePreview then
+                local first, second = body:match("^([^\n]+)\n([^\n]+)$")
+                if first and first == second then
+                    body = first
+                    for _, point in ipairs(block.points) do point.line = 1 end
+                end
             end
             if body ~= block.body or block.sources then offer(3) end
             block.sources = nil

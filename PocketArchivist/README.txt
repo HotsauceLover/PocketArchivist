@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.1 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.2 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -174,6 +174,11 @@ log. Field notes supply written landmark directions on selected quests.
 QuestieDB supplies names and example locations. A zone without coordinates
 means the database has no exact point for that source.
 
+The preview shows two ways to obtain an item when available. Identical
+directions for the same method share a line. Counts still refer to records.
+(Quest Item) follows the item class in QuestieDB. Try Important Heirlooms
+to see how the field note changes as you ask for more detail.
+
 Click Show sources to expand the two-source preview. Longer lists have up to
 24 sources per page. Open Copy for displayed directions, or Wowhead link for the entry URL.
 In an expandable list, use Next in the pop-up to choose an individual source.
@@ -198,6 +203,11 @@ Pocket Archivist reads the installed QuestieDB Forever database on demand.
 It uses built-in game artwork. The English field notes are original summaries.
 Treacherous Cold's rifle landmarks draw on player reports by Goldenpineapple
 and 123user. Further references for the Wailing Caverns notes appear below.
+
+The Important Heirlooms hints draw on Wowhead’s Hall of Thanes dungeon
+guide and 123user’s report on the quest page.
+https://www.wowhead.com/forever/guide/hall-of-thanes-dungeon-overview-location-rewards
+https://www.wowhead.com/forever/quest=96403/important-heirlooms#comments
 
 https://www.wowhead.com/forever/quest=99162/treacherous-cold#comments
 https://www.wowhead.com/forever/quest=959/trouble-at-the-docks#comments
