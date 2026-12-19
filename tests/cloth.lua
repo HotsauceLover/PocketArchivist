@@ -27,3 +27,19 @@ assert(#c.Areas(zone)==1)
 zone.sources[1].category=2
 assert(not c.Areas(zone))
 print("Cloth fallback, native priority and distinct creature clusters passed")
+
+assert(c.ReportedRate(db,2589,40)==45.7)
+assert(not c.ReportedRate(db,2589,41))
+assert(not c.ReportedRate(db,2592,40))
+assert(c.ReportedRate(db,2592,42)==50)
+assert(not c.ReportedRate(db,999,42))
+db.Support.Get=function() return {wowheadData=[[
+return {
+    [2592] = {
+        [42] = 101,
+        [43] = 1.2.3,
+    },
+}
+]]} end
+assert(not c.ReportedRate(db,2592,42) and not c.ReportedRate(db,2592,43))
+assert(not c.ReportedRate({},2592,42))

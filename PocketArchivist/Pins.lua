@@ -202,6 +202,7 @@ function pins.FarmIndex(sources)
                                     name = name or entity.name(id) or (kind.entity .. " #" .. id)
                                     local list = entry.sources
                                     list[#list+1] = {zone=zone, map=info.map,
+                                        creatureID=kind.field == "npcDrops" and id or nil,
                                         node=kind.entity == "Object" and archive.Paths.IsNode(item,id),
                                         category=kind.entity == "Object" and 2 or 3,
                                         sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
@@ -217,6 +218,33 @@ function pins.FarmIndex(sources)
             end
         end
         self.done = not sources[group]
+    end
+    -- Only look up percentages and sample marker shapes for visible creatures.
+    -- The Forever source list remains authoritative outside the cloth fallback.
+    function index:Describe(source)
+        if not source.creatureID then return source.detail end
+        if source.description then return source.description end
+        local rows = pins.FarmRows(source)
+        local areas = 0
+        for _, marker in ipairs(rows) do
+            if marker.radius then areas = areas + 1 end
+        end
+        local count = #rows - areas
+        local shapes = {}
+        if areas > 0 then shapes[1] = areas .. (areas == 1 and " area" or " areas") end
+        if count > 0 then shapes[#shapes+1] = count .. (count == 1 and " pin" or " pins") end
+        local detail = source.detail
+        if not npc then
+            local rate = archive.Cloth.ReportedRate(db, item, source.creatureID)
+            detail = "Drop rate unknown"
+            if rate then
+                local text = rate < 0.1 and "<0.1" or rate == 100 and "100"
+                    or rate > 99.9 and ">99.9" or ("%.1f"):format(rate):gsub("%.0$", "")
+                detail = text .. "% reported in Classic"
+            end
+        end
+        source.description = #rows > 0 and (detail .. " · " .. table.concat(shapes, ", ")) or detail
+        return source.description
     end
     function index:Sort()
         local current = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
@@ -255,15 +283,16 @@ end
 function pins.FarmChoices(index, filter)
     local zones, all = {}, {}
     for _, zone in ipairs(index:Sort()) do
-        local sources = {}
+        local sources, hasCreatures = {}, false
         for _, source in ipairs(zone.sources) do
             if filter == 1 or source.category == filter then
+                if source.creatureID then hasCreatures = true end
                 sources[#sources+1] = source
                 all[#all+1] = source
             end
         end
         if #sources > 0 then
-            zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current, sources=sources}
+            zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current, sources=sources, hasCreatures=hasCreatures}
         end
     end
     return zones, all

@@ -52,6 +52,7 @@ guide.releases = {
     {version = "1.1.2-beta.9", name = "Between Battles", text = "Open Gear beside Quests, Items and NPCs to make a Wowhead search for any Forever class or specialization. Choose PvE and enter your level, or choose PvP and pick 19, 29, 39, 49 or 60. Use Copy search and the keyboard shortcut shown, then paste the phrase into Wowhead or a web search."},
     {version = "1.1.2-beta.10", name = "Between Battles", text = "The welcome message in chat links to the Archive and the command cheat sheet. Update messages link to Release Notes and the command cheat sheet. You can also type /pa updates or /pa commands."},
     {version = "1.1.2", name = "Between Battles", page = true, text = "Gear starts with your class and level. Choose a specialization and a PvE level or PvP bracket to prepare a Wowhead search.\n\nShow me opens an Alliance Warlock example. Hover over an item to compare it, then choose Back to return here. If you’re staying in a bracket, check the XP reward before turning in Marks of Honor.\n\nFor shortcuts, open Commands from the ? menu or type /pa commands."},
+    {version = "1.1.3-beta.1", name = "Hunting Grounds", text = "Open Farming on an item, choose Creatures and open a zone’s Sources. Compare reported Classic drop rates with the pins and areas for each creature. Rates may differ in Forever. Pin a source and choose Open map to see its recorded locations."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

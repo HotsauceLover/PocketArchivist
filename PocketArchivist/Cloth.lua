@@ -2,27 +2,38 @@ local _, archive = ...
 local cloth = {}
 archive.Cloth = cloth
 local materials = {[2589]=true,[2592]=true,[4306]=true,[4338]=true,[14047]=true}
-local cache = {}
+local lastData, lastItem, lastReport
 
 -- Read just the requested item's numeric rows. Never execute database text.
 local function reports(db, item)
-    if cache[item] then return cache[item] end
-    if not (db.Support and db.Support.Get) then return end
+    if type(item) ~= "number" or not (db and db.Support and db.Support.Get) then return end
     local ok, module = pcall(db.Support.Get, "QuestieClassicItemDrops")
     local raw = ok and type(module)=="table" and module.wowheadData
     if type(raw)~="string" then return end
+    -- Bound the cache to one item, including misses on repeated page turns.
+    if raw == lastData and item == lastItem then return lastReport end
+    lastData, lastItem, lastReport = raw, item, nil
     local _,start = raw:find("\n    ["..item.."] = {",1,true)
     if not start then return end
     local finish = raw:find("\n    },",start+1,true)
     if not finish or finish-start>65536 then return end
     local block = raw:sub(start+1,finish-1)
     if block:find("{",1,true) then return end
-    local ids = {}
+    local ids, rates = {}, {}
     for id, rate in block:gmatch("\n        %[(%d+)%] = ([%d.]+),") do
-        if (tonumber(rate) or 0)>0 then ids[#ids+1]=tonumber(id) end
+        local npc, value = tonumber(id), tonumber(rate)
+        if npc > 0 and value and value > 0 and value <= 100 and not rates[npc] then
+            ids[#ids+1] = npc
+            rates[npc] = value
+        end
     end
-    cache[item]=ids
-    return ids
+    lastReport = {ids=ids, rates=rates}
+    return lastReport
+end
+
+function cloth.ReportedRate(db, item, npc)
+    local report = reports(db, item)
+    return report and report.rates[npc]
 end
 
 function cloth.Sources(sources,db)
@@ -30,7 +41,8 @@ function cloth.Sources(sources,db)
     for _,group in ipairs(sources) do
         if group.kind.field=="npcDrops" and #group.ids>0 then return sources,true end
     end
-    local ids=reports(db,sources.id)
+    local report=reports(db,sources.id)
+    local ids=report and report.ids
     if not ids or #ids==0 then return sources,true end
     local result={}
     for i,g in ipairs(sources) do result[i]=g end

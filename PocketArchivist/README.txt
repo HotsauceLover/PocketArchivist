@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.2 — Between Battles
+Pocket Archivist 1.1.3-beta.1 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -93,6 +93,11 @@ in the open list. Your usual guidance setting stays the same.
 Ore and herbs · Suggested Path draws one route through clusters of recorded
 sites. Heavy Thorium Ore, Demonsage and Moonroot are included. Sparse records
 may have no route. Terrain, caves and live spawns can vary.
+
+Creature drops · Under Sources, a percentage is a Classic Wowhead report
+for that item and creature from QuestieDB. Unknown means no usable report.
+The counts show map markings for that source, not live creatures. Pin a
+source and choose Open map to see isolated pins and shaded groups.
 
 Creatures and cloth · Suggested Areas shades groups of recorded locations.
 Try Creatures for Linen, Wool, Silk, Mageweave or Runecloth. If direct drops

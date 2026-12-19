@@ -748,7 +748,9 @@ local function createMapDialog(parent)
                 or (bulk and "Choose a zone. Pin All Zones uses the selected filter." or "Choose a zone to see its sources.")
             hint:SetText(self.farm.done and help or "Looking up farming locations…")
         end
-        if farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
+        if zone and zone.hasCreatures and not self.farm.npc then
+            hint:SetText(zone.label .. " · Rates may differ in Forever. Pin a source, then open the map.")
+        elseif farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
         end
         if farming and self.farm.done and #self.choices == 0 then
@@ -786,7 +788,7 @@ local function createMapDialog(parent)
                     local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText("Sources")
-                    row.area:SetText(data.detail or ((data.current and "Current zone · " or "") ..
+                    row.area:SetText((zone and self.farm:Describe(data)) or ((data.current and "Current zone · " or "") ..
                         #data.sources .. (#data.sources == 1 and " source" or " sources")))
                 elseif data.current then
                     row.area:SetText("Current zone")
@@ -1805,7 +1807,7 @@ local function createGuidePage(parent, popup)
         elseif sources then
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
-                .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. When QuestieDB lacks direct cloth drops, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever locations. Drops may differ."
+                .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. Farming pairs Classic Wowhead drop reports from QuestieDB with Forever creature locations. Rates may differ in Forever."
                 .. "\n\nPocket Archivist draws paths and areas from recorded locations. Terrain and live spawns can vary.\n\nChoose a website below to copy its address."
         elseif welcome then
             headingText = alternate and ("Beneath the banners of the " .. alternate) or guide.Greeting()

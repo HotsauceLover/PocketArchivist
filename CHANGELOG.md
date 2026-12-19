@@ -1,4 +1,10 @@
-# Pocket Archivist 1.1.2 — Between Battles
+# Pocket Archivist 1.1.3-beta.1 — Hunting Grounds
+
+- Open **Farming → Creatures → Sources** on an item to compare Classic drop reports alongside the number of areas and pins for each creature.
+- Choose **Pin**, then **Open map**. A creature with an unknown rate can still be mapped.
+- Percentages come from Classic Wowhead reports supplied by QuestieDB. Forever drops may differ. Markings show recorded locations and say nothing about respawn times.
+
+## Pocket Archivist 1.1.2 — Between Battles
 
 - Open **Gear** to prepare a Wowhead search by class, specialization and PvE level or PvP bracket. Hover over an item in the list or its heading to compare gear.
 - Try `/pa item guide:hybrid` for Alliance Warlock picks at levels 20–29. Check the experience reward before turning in Marks of Honor if you want to stay in a bracket.

@@ -162,3 +162,34 @@ assert(not pins.FarmPinned(book,gathering) and pins.FarmPinned(book,objects[2].s
 pins.Clear()
 assert(not pins.Any() and not next(visible))
 print("Filtered scopes, current-map-only sampling, cache and bulk removal passed")
+
+-- Look up rates only for the displayed item's own mapped creature IDs.
+local reports = 0
+farmDB.Support = {Get=function(key)
+    assert(key=="QuestieClassicItemDrops")
+    reports=reports+1
+    return {wowheadData=[[
+return {
+    [321] = {
+        [3] = 34.1344,
+        [4] = 0.001,
+        [5] = 99.999,
+        [6] = 100,
+        [7] = 25,
+    },
+}
+]]}
+end}
+local farm = pins.FarmIndex({id=321,{kind={field="npcDrops",entity="Npc"},ids={3,4,5,6,8}}})
+farm:Scan(40)
+local z = pins.FarmChoices(farm,3)[1]
+assert(z.hasCreatures and #z.sources==5 and reports==0)
+for i,expected in ipairs({"34.1%","<0.1%",">99.9%","100%"}) do
+    assert(farm:Describe(z.sources[i])==expected.." reported in Classic · 1 pin")
+end
+assert(farm:Describe(z.sources[5])=="Drop rate unknown · 1 pin")
+assert(farm:Describe(gathering[1])=="World object")
+local direct = pins.FarmIndex({npc=true,{kind={field="npcDrops",entity="Npc"},ids={3}}})
+direct:Scan(40)
+assert(direct:Describe(direct.zones[1].sources[1])=="Recorded creature spawns · 1 pin")
+print("Lazy item and NPC matching, missing rates, rounding and NPC isolation passed")

@@ -12,6 +12,7 @@ function pins.FirstActive() end
 function pins.FarmPinned() return false end
 function pins.FarmChoices(index) return index.zones,index.zones end
 local index={zones={},calls=0}
+function index:Describe(source) return source.detail end
 for i=1,11 do index.zones[i]={map=i,label="Zone "..i,sources={{label="Source "..i}}} end
 function index:Scan(limit)
     assert(limit<=40 and not self.done)
@@ -47,6 +48,7 @@ z.sources[1].detail = "In the valley"
 assert(not d.showFarm:IsShown() and not d.clear:IsShown())
 sim:click(d.rows[1])
 assert(d.zone==z and not d.bulk:IsShown() and d.showFarm:IsVisible())
+assert(d.rows[1].area:GetText()=="In the valley")
 assert(d.rows[1].pin:IsVisible() and not d.rows[1]:IsVisible() and d.rows[1].name:IsVisible())
 sim:click(d.showFarm)
 assert(opened==6)
