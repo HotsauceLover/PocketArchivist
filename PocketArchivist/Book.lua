@@ -585,11 +585,29 @@ local function createMapDialog(parent)
         dialog:Hide()
         parent.openLedger()
     end)
+    local sortRates = CreateFrame("CheckButton", nil, box, "UICheckButtonTemplate")
+    dialog.sortRates = sortRates
+    sortRates:SetSize(26, 26)
+    sortRates:SetPoint("TOPLEFT", 376, -14)
+    sortRates.Text:SetText("Sort by drop %")
+    sortRates:SetHitRectInsets(0, -math.ceil(sortRates.Text:GetStringWidth()), 0, 0)
+    sortRates:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Classic drop reports", 1, .82, .35)
+        GameTooltip:AddLine("Your zone stays first. Other zones sort by their highest reported creature rate. Unknown rates come last.", 1,1,1,true)
+        GameTooltip:AddLine("Classic Wowhead estimates from QuestieDB lack sample counts. Even 100% is no guarantee in Forever.", .82,.72,1,true)
+        GameTooltip:Show()
+    end)
+    sortRates:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    sortRates:SetScript("OnClick", function(self)
+        dialog.farm.byRate = self:GetChecked()
+        dialog:Filter(3)
+    end)
     dialog.path = button(box, "Suggested Path", 148)
     dialog.path:SetPoint("TOPLEFT", 371, -72)
     dialog.path:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        if dialog.farm and (dialog.farm.cloth or dialog.farm.npc) then
+        if dialog.zone and dialog.zone.areas then
             GameTooltip:SetText("Suggested Areas", 1, .82, .35)
             GameTooltip:AddLine("Shaded areas show groups of creature locations recorded in QuestieDB for Forever.",1,1,1,true)
             if dialog.farm.classic then
@@ -623,7 +641,7 @@ local function createMapDialog(parent)
     end)
     function dialog:Filter(filter)
         self.filter, self.farm.filter = filter, filter
-        self.list, self.filtered = pins.FarmChoices(self.farm, filter)
+        self.list, self.filtered, self.hasRates = pins.FarmChoices(self.farm, filter)
         local previous = self.zone
         local target = previous and previous.map
         self.zone, self.choices = nil, self.list
@@ -732,15 +750,20 @@ local function createMapDialog(parent)
             control:SetEnabled(farming and self.farm.done and self.filter ~= i)
         end
         local zone = farming and self.zone
-        local cloth = farming and (self.farm.cloth or self.farm.npc)
-        if zone and cloth then
+        local sortable = farming and self.farm.done and self.filter == 3 and not self.farm.npc
+            and #self.filtered > 1
+        sortRates:SetShown(sortable)
+        sortRates:SetChecked(sortable and self.farm.byRate or false)
+        title:SetWidth(sortable and 345 or 438)
+        local areas = zone and (self.farm.npc or self.farm.cloth or self.filter == 3)
+        if areas then
             if zone.areas == nil then zone.areas = archive.Cloth.Areas(zone) or false end
         elseif zone and zone.path == nil then
             zone.path = archive.Paths.Build(zone) or false
         end
         local drawn = zone and pins.HasPath(parent, zone)
         self.path:SetShown(drawn or (zone and (zone.path or zone.areas) and true) or false)
-        self.path:SetText(cloth and (drawn and "Hide Areas" or "Suggested Areas")
+        self.path:SetText(areas and (drawn and "Hide Areas" or "Suggested Areas")
             or (drawn and "Hide Path" or "Suggested Path"))
         self.ledger:SetShown(farming and parent.kind == "Item")
         local canOpen = farming and (self.zone ~= nil or pins.FirstActive(parent) ~= nil)
@@ -764,7 +787,10 @@ local function createMapDialog(parent)
                 or (bulk and "Choose a zone. Pin All Zones uses the selected filter." or "Choose a zone to see its sources.")
             hint:SetText(self.farm.done and help or "Looking up farming locations…")
         end
-        if zone and zone.hasCreatures and not self.farm.npc then
+        if sortable and self.farm.byRate and not zone then
+            hint:SetText(self.hasRates and "Highest Classic rate per zone for one creature. Even 100% can vary in Forever."
+                or "No Classic rates for these creatures. You can still pin their locations.")
+        elseif zone and zone.hasCreatures and not self.farm.npc then
             hint:SetText(zone.label .. " · Rates may differ in Forever. Pin a source, then open the map.")
         elseif farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
@@ -805,7 +831,8 @@ local function createMapDialog(parent)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText("Sources")
                     row.area:SetText((zone and self.farm:Describe(data)) or ((data.current and "Current zone · " or "") ..
-                        #data.sources .. (#data.sources == 1 and " source" or " sources")))
+                        #data.sources .. (#data.sources == 1 and " source" or " sources") ..
+                        (data.rate and (" · Top creature " .. pins.RateText(data.rate) .. " (Classic)") or "")))
                 elseif data.current then
                     row.area:SetText("Current zone")
                 end

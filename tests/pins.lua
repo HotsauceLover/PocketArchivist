@@ -193,3 +193,36 @@ local direct = pins.FarmIndex({npc=true,{kind={field="npcDrops",entity="Npc"},id
 direct:Scan(40)
 assert(direct:Describe(direct.zones[1].sources[1])=="Recorded creature spawns · 1 pin")
 print("Lazy item and NPC matching, missing rates, rounding and NPC isolation passed")
+
+-- A current zone with no rate outranks even a guaranteed Classic report.
+-- Sorting must preserve both the default order and the original pin scope.
+local original = z.sources
+local function zone(map, ids)
+    local sources = {}
+    for i, id in ipairs(ids) do
+        sources[i]={category=3,creatureID=id,label="Creature "..id,sourceKey="npc:"..id}
+    end
+    return {map=map,label="Zone "..map,sources=sources}
+end
+farm.zones = {zone(1,{8}),zone(2,{3,4}),zone(3,{8}),zone(4,{6,5,3}),zone(5,{3})}
+C_Map.GetBestMapForUnit = function() return 3 end
+farm.byRate=true
+local ranked, scope = pins.FarmChoices(farm,3)
+assert(#scope==8 and #ranked==5)
+for i,id in ipairs({3,4,2,5,1}) do assert(ranked[i].map==id) end
+assert(ranked[1].current and not ranked[1].rate and ranked[2].rate==100)
+assert(ranked[3].rate==34.1344 and ranked[4].rate==ranked[3].rate)
+assert(pins.FarmChoices(farm,1)[2].map==1)
+farm.byRate=false
+assert(pins.FarmChoices(farm,3)[2].map==1)
+farm.zones={{map=3,label="Here",sources=original}}
+farm.byRate=true
+pins.FarmToggle(book,{original[1]})
+local sorted = pins.FarmChoices(farm,3)[1]
+assert(pins.FarmPinned(book,{sorted.sources[3]}))
+pins.FarmToggle(book,{sorted.sources[3]})
+assert(not pins.FarmPinned(book,{original[1]}))
+for i,id in ipairs({6,5,3,4,8}) do assert(sorted.sources[i].creatureID==id) end
+assert(original[1].creatureID==3 and sorted.sources[3]==original[1])
+assert(not pins.FarmChoices(direct,3)[1].rate)
+print("Current zone, highest creature rate, missing reports, ties and reversible sorting passed")

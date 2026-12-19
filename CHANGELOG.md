@@ -1,4 +1,10 @@
-# Pocket Archivist 1.1.3-beta.3 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.4 — Hunting Grounds
+
+- Under **Farming → Creatures**, check **Sort by drop %** to keep your zone first and compare other zones by their highest reported creature drop rate. Open **Sources** to see which creature it belongs to. Uncheck to restore the original order.
+- Classic estimates come through QuestieDB. Forever drops may differ. Creatures without an estimate still have map controls.
+- **Suggested Areas** now works for other creature drops too. Choose a zone’s **Sources** to see it when enough locations cluster together.
+
+## Pocket Archivist 1.1.3-beta.3 — Hunting Grounds
 
 - **Along the way** connects active quests that share creatures or creature drops. Check a quest or NPC page with **A helpful reference** or **Clear directions**. A gentle reminder keeps the hint tucked away.
 - The book updates when another quest finishes or leaves your log. Links now follow the quest ID when two quests share a name.

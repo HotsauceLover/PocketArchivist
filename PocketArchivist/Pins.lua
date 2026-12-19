@@ -219,7 +219,16 @@ function pins.FarmIndex(sources)
         end
         self.done = not sources[group]
     end
-    -- Only look up percentages and sample marker shapes for visible creatures.
+    -- Cache missing reports too. The Creatures filter compares rates without
+    -- sampling any pins. Other filters resolve only visible creature rows.
+    function index:Rate(source)
+        if not npc and item and source.creatureID then
+            if source.rate == nil then
+                source.rate = archive.Cloth.ReportedRate(db, item, source.creatureID) or false
+            end
+            return source.rate or nil
+        end
+    end
     -- The Forever source list remains authoritative outside the cloth fallback.
     function index:Describe(source)
         if not source.creatureID then return source.detail end
@@ -235,12 +244,10 @@ function pins.FarmIndex(sources)
         if count > 0 then shapes[#shapes+1] = count .. (count == 1 and " pin" or " pins") end
         local detail = source.detail
         if not npc then
-            local rate = archive.Cloth.ReportedRate(db, item, source.creatureID)
+            local rate = self:Rate(source)
             detail = "Drop rate unknown"
             if rate then
-                local text = rate < 0.1 and "<0.1" or rate == 100 and "100"
-                    or rate > 99.9 and ">99.9" or ("%.1f"):format(rate):gsub("%.0$", "")
-                detail = text .. "% reported in Classic"
+                detail = pins.RateText(rate) .. " reported in Classic"
             end
         end
         source.description = #rows > 0 and (detail .. " · " .. table.concat(shapes, ", ")) or detail
@@ -280,8 +287,24 @@ local function reset(entry)
     selected, hidden, rendered, renderedMap = {}, {}, {}, nil
 end
 
+function pins.RateText(rate)
+    local text = rate < 0.1 and "<0.1" or rate == 100 and "100"
+        or rate > 99.9 and ">99.9" or ("%.1f"):format(rate):gsub("%.0$", "")
+    return text .. "%"
+end
+
+local function byRate(a,b)
+    if a.current ~= b.current then return a.current end
+    local left, right = a.rate or 0, b.rate or 0
+    if left ~= right then return left > right end
+    if a.label ~= b.label then return a.label < b.label end
+    return (a.sourceKey or a.map) < (b.sourceKey or b.map)
+end
+
 function pins.FarmChoices(index, filter)
     local zones, all = {}, {}
+    local hasRates = false
+    local ranked = filter == 3 and index.byRate and not index.npc
     for _, zone in ipairs(index:Sort()) do
         local sources, hasCreatures = {}, false
         for _, source in ipairs(zone.sources) do
@@ -292,10 +315,24 @@ function pins.FarmChoices(index, filter)
             end
         end
         if #sources > 0 then
-            zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current, sources=sources, hasCreatures=hasCreatures}
+            local peak
+            if ranked then
+                for _, source in ipairs(sources) do
+                    local rate = index:Rate(source)
+                    if rate and (not peak or rate > peak) then peak = rate end
+                end
+                if peak then
+                    hasRates = true
+                    table.sort(sources, byRate)
+                end
+            end
+            zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current,
+                sources=sources, hasCreatures=hasCreatures, rate=peak}
         end
     end
-    return zones, all
+    -- Sort view copies only. Keep bulk selections and default ordering intact.
+    if hasRates then table.sort(zones, byRate) end
+    return zones, all, hasRates
 end
 
 local function farmMarkers(id)
@@ -495,6 +532,7 @@ end
 
 function pins.HasPath(book, zone)
     return route and owner == entryKey(book) and route.map == zone.map
+        and (not not route.areas) == (not not zone.areas)
 end
 
 function pins.TogglePath(book, zone)

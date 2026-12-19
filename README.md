@@ -44,11 +44,12 @@ If you’re staying in a PvP bracket, check the XP reward before turning in Mark
 
 **Farming** on an item or NPC page lets you mark recorded sources. Choose **Sources** for a zone, **Pin** for one source, **Pin All** for a zone or **Pin All Zones** for the filtered list. Use **Open map** to see your markings. Close the map to return to the book.
 
-- **Hunting Grounds preview (1.1.3-beta.3)** · **Along the way** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest or NPC page.
+- **Hunting Grounds preview (1.1.3-beta.4)** · **Along the way** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest or NPC page.
 - **Item sources** · Source previews show different ways to collect an item when available. QuestieDB’s item class determines the **(Quest Item)** label. Look up **Important Heirlooms** and ask for more detail to reveal the vault hint.
+- **Sort by drop %** · In **Farming → Creatures**, keep your zone first and sort the rest by the highest Classic rate for a single creature. Open **Sources** to compare creatures, with unknown rates last. Uncheck to restore the usual order. A high percentage alone cannot predict how much you will collect.
 - **Creature drops** · In **Farming → Creatures → Sources**, each creature shows its pin and area counts. Percentages are Classic Wowhead reports supplied by QuestieDB for that specific item and creature. Unknown rates leave the map controls available. Drops may differ in Forever.
 - **Suggested Path** connects clusters of recorded gathering sites for ore and herbs. You may need to go around cliffs or find a cave entrance.
-- **Suggested Areas** shows groups of creature locations for NPCs and cloth. Where Forever drops are missing, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever spawn locations. Drops can differ.
+- **Suggested Areas** shows groups of creature locations on NPC pages and under **Farming → Creatures → Sources** for items. Where Forever drops are missing, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever spawn locations. Drops can differ.
 - **Hide Path** or **Hide Areas** leaves your pins in place. Shift-click a diamond to remove it. **Clear map** or `/pa clearpins` removes Pocket Archivist markings. They also clear when you mark another entry, reload or log out.
 
 Choose your marker color under **? → Appearance**. Locations are recorded examples. Counts tell you how many sources are in the database. Live spawns and drop rates can vary.

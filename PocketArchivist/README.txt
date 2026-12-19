@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.3 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.4 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -99,7 +99,12 @@ for that item and creature from QuestieDB. Unknown means no usable report.
 The counts show map markings for that source, not live creatures. Pin a
 source and choose Open map to see isolated pins and shaded groups.
 
-Creatures and cloth · Suggested Areas shades groups of recorded locations.
+In Farming > Creatures, check Sort by drop % to compare multiple sources.
+Your zone stays first. Other zones sort by the highest Classic rate for
+one creature. Open Sources for individual rates. Unknowns come last.
+Uncheck to restore the original order. A rare spawn can have a high rate.
+
+Suggested Areas shades clusters on NPC pages and in Creatures > Sources.
 Try Creatures for Linen, Wool, Silk, Mageweave or Runecloth. If direct drops
 are missing, Farming pairs Classic Wowhead reports supplied by QuestieDB
 with Forever creature locations. Drops may differ in Forever. Source counts
