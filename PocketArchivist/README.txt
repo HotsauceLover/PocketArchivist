@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.5 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.6 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -176,9 +176,25 @@ item or NPC” to a free key. Hover a bag item or creature and press it.
 The tooltip lists up to two related active quests, with a count for any
 others. Without a binding, it shows the exact slash command to look it up.
 
-Along the way appears at A helpful reference and Clear directions when
-active objectives share creatures or creature drops. Quest pages show up
-to four examples per related quest. Open a teal name for details.
+While you're here appears at A helpful reference and Clear directions when
+unfinished objectives share a creature. Look on the quest, creature or
+needed item page. Open a teal name for details. At A gentle reminder,
+choose I'm stuck to reveal connections for this entry.
+
+Selected item pages list a profession alongside recorded sources. These
+notes use individual item IDs, so a catch, a cooked dish and its recipe
+can have different sources. Coverage is partial. A profession alone does
+not supply coordinates or a drop rate. In Farming, choose Creatures to
+compare reported rates. One note covers a zone with no rate estimates.
+
+Profession references for this edition
+Wowhead Forever profession guides, item records and profession lists
+https://www.wowhead.com/forever/profession-leveling-guides/tailoring
+https://www.wowhead.com/forever/guide/professions/mining/overview-leveling
+https://www.wowhead.com/forever/guide/professions/skinning/overview-leveling
+Fishing and cooking references from Icy Veins and WoW-professions
+https://www.icy-veins.com/wow-forever/fishing/
+https://www.wow-professions.com/forever/fishing-and-cooking-leveling-guide
 
 Active quest pages show counts and turn-in readiness from your character's
 log. Field notes supply written landmark directions on selected quests.

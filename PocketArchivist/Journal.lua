@@ -123,9 +123,9 @@ end
 local function creatureObjectives(db, questID)
     local groups = db.Quest.objectives(questID) or {}
     local rows = {}
-    local function add(ids, entity, target)
+    local function add(ids, entity, target, item)
         if ids and #ids > 0 then
-            rows[#rows + 1] = {ids = ids, name = target and entity.name(target)}
+            rows[#rows + 1] = {ids = ids, item = item, name = target and entity.name(target)}
         end
     end
     for _, row in ipairs(groups[1] or {}) do
@@ -135,7 +135,7 @@ local function creatureObjectives(db, questID)
         if row[4] ~= 5 then add(row[1], db.Npc, row[2]) end
     end
     for _, row in ipairs(groups[3] or {}) do
-        add(db.Item.npcDrops(row[1]), db.Item, row[1])
+        add(db.Item.npcDrops(row[1]), db.Item, row[1], row[1])
     end
     return rows
 end
@@ -171,8 +171,9 @@ local targets, previous, overlaps = {}, {}, {}
 local progressDirty = true
 
 local function indexCreatures(pending)
-    local byNpc, shared = {}, {}
+    local byNpc, shared, byItem = {}, {}, {}
     for _, entry in ipairs(pending) do
+        if entry.row.item then byItem[entry.row.item] = entry.row.ids end
         for _, npc in ipairs(entry.row.ids) do
             if npc > 0 then
                 local matches = byNpc[npc] or {}
@@ -184,7 +185,7 @@ local function indexCreatures(pending)
             end
         end
     end
-    return {Npc=byNpc, Quest={}, shared=shared}
+    return {Npc=byNpc, Quest={}, Item={}, sources=byItem, shared=shared}
 end
 
 -- Keep the index for progress changes such as 6/20 to 7/20. Rebuild it
@@ -218,13 +219,19 @@ local function refreshOverlaps(active)
     progressDirty = false
 end
 
-local function relatedQuests(id)
+local function relatedQuests(id, item)
     local found, rows = {}, {}
     for _, npc in ipairs(overlaps.shared) do
         local matches = overlaps.Npc[npc]
         local mine = false
-        for _, quest in ipairs(matches) do
-            if quest.id == id then mine = true break end
+        if item then
+            -- Only an unfinished collection objective counts. A quest
+            -- starter or another objective on the same quest isn't enough.
+            mine = item[npc]
+        else
+            for _, quest in ipairs(matches) do
+                if quest.id == id then mine = true break end
+            end
         end
         if mine then
             for _, quest in ipairs(matches) do
@@ -244,7 +251,7 @@ local function relatedQuests(id)
 end
 
 function archive.Overlaps(kind, id)
-    if kind ~= "Npc" and kind ~= "Quest" then return end
+    if kind ~= "Npc" and kind ~= "Quest" and kind ~= "Item" then return end
     local active = readRoster()
     if #active < 2 then return end
     if kind == "Quest" and not C_QuestLog.IsOnQuest(id) then return end
@@ -252,6 +259,19 @@ function archive.Overlaps(kind, id)
     if kind == "Npc" then
         local matches = overlaps.Npc[id]
         if matches and #matches > 1 then return matches end
+        return
+    end
+    if kind == "Item" then
+        local rows = overlaps.Item[id]
+        if not rows then
+            local sources = overlaps.sources[id]
+            if not sources then return end
+            local eligible = {}
+            for _, npc in ipairs(sources) do eligible[npc] = true end
+            rows = relatedQuests(nil, eligible)
+            overlaps.Item[id] = rows
+        end
+        if #rows > 0 then return rows end
         return
     end
     local rows = overlaps.Quest[id] or relatedQuests(id)

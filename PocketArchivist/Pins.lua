@@ -224,7 +224,7 @@ function pins.FarmIndex(sources)
         self.done = not sources[group]
     end
     -- Cache missing reports too. The Creatures filter compares rates without
-    -- sampling any pins. Other filters resolve only visible creature rows.
+    -- sampling any pins. Other filters check rates only inside the selected zone.
     function index:Rate(source)
         if not npc and item and source.creatureID then
             if source.rate == nil then
@@ -233,10 +233,22 @@ function pins.FarmIndex(sources)
             return source.rate or nil
         end
     end
+    function index:HasRates(zone)
+        if zone.hasRates == nil then
+            zone.hasRates = false
+            for _, source in ipairs(zone.sources) do
+                if self:Rate(source) then
+                    zone.hasRates = true
+                    break
+                end
+            end
+        end
+        return zone.hasRates
+    end
     -- The Forever source list remains authoritative outside the cloth fallback.
-    function index:Describe(source)
+    function index:Describe(source, shapesOnly)
         if not source.creatureID then return source.detail end
-        if source.description then return source.description end
+        if source.description then return shapesOnly and source.shapes or source.description end
         local rows = pins.FarmRows(source)
         local areas = 0
         for _, marker in ipairs(rows) do
@@ -254,8 +266,9 @@ function pins.FarmIndex(sources)
                 detail = pins.RateText(rate) .. " reported in Classic"
             end
         end
-        source.description = #rows > 0 and (detail .. " · " .. table.concat(shapes, ", ")) or detail
-        return source.description
+        source.shapes = #rows > 0 and table.concat(shapes, ", ") or source.detail
+        source.description = #rows > 0 and (detail .. " · " .. source.shapes) or detail
+        return shapesOnly and source.shapes or source.description
     end
     function index:Sort()
         local current = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
@@ -307,13 +320,16 @@ end
 
 function pins.FarmChoices(index, filter)
     local zones, all = {}, {}
-    local hasRates = false
+    local hasRates, creatures = false, 0
     local ranked = filter == 3 and index.byRate and not index.npc
     for _, zone in ipairs(index:Sort()) do
         local sources, hasCreatures = {}, false
         for _, source in ipairs(zone.sources) do
             if filter == 1 or source.category == filter then
-                if source.creatureID then hasCreatures = true end
+                if source.creatureID then
+                    hasCreatures = true
+                    creatures = creatures + 1
+                end
                 sources[#sources+1] = source
                 all[#all+1] = source
             end
@@ -336,7 +352,7 @@ function pins.FarmChoices(index, filter)
     end
     -- Sort view copies only. Keep bulk selections and default ordering intact.
     if hasRates then table.sort(zones, byRate) end
-    return zones, all, hasRates
+    return zones, all, hasRates, creatures > 1
 end
 
 local function farmMarkers(id)

@@ -1,4 +1,10 @@
-# Pocket Archivist 1.1.3-beta.5 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.6 — Hunting Grounds
+
+- **While you're here** connects unfinished quests through shared creatures. Check a quest, a needed item or a creature at **A helpful reference** or **Clear directions**. Choose **I'm stuck** to reveal a connection from **A gentle reminder**.
+- Selected fish, meals, materials and crafted items now name a profession alongside any recorded sources. An unknown source stays open for further research.
+- **Farming → Creatures** lets you sort by reported Classic rates. If a zone has no estimates, one note covers the list. Each creature keeps its areas and pins.
+
+## Pocket Archivist 1.1.3-beta.5 — Hunting Grounds
 
 - **Open map** and **Show area** beside a source preview locations in gold. Close the map to clear the preview and keep your existing pins.
 - Return to the same Farming zone, filter, sort and page. **View zone** shows your markings for this entry or previews the current page if the zone has none.

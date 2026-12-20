@@ -510,23 +510,37 @@ local function objectives(page, id, area)
     end
 end
 
-local function alongTheWay(page, kind, id)
+local function whileHere(page, kind, id)
     local matches = archive.Overlaps and archive.Overlaps(kind, id)
     if not matches then return end
     if kind == "Npc" then
         local text = ("This creature may help with %d unfinished quests in your log."):format(#matches)
-        addBlock(page, "Along the way", text).level = 2
+        addBlock(page, "While you're here", text).level = 2
         return
     end
-    local lines = {"These creatures may also help with other quests in your log."}
+    -- Keep identical examples together, especially when an item page
+    -- lists both the collection quest and the related kill quest.
+    local lines = {"You may make progress on these quests together."}
+    local groups, byTargets = {}, {}
     for _, quest in ipairs(matches) do
+        local key = table.concat(quest.creatures, ",")
+        local group = byTargets[key]
+        if not group then
+            group = {quests={}, creatures=quest.creatures}
+            byTargets[key] = group
+            groups[#groups+1] = group
+        end
+        group.quests[#group.quests+1] = link("Quest", quest.id, quest.title)
+    end
+    for _, group in ipairs(groups) do
         local names = {}
-        for _, npc in ipairs(quest.creatures) do
+        for _, npc in ipairs(group.creatures) do
             names[#names+1] = link("Npc", npc, entityName(db.Npc, npc, "Creature"))
         end
-        lines[#lines+1] = link("Quest", quest.id, quest.title) .. " · " .. table.concat(names, ", ")
+        lines[#lines+1] = table.concat(group.quests, " + ") .. " · " .. table.concat(names, ", ")
     end
-    addBlock(page, "Along the way", table.concat(lines, "\n")).level = 2
+    addBlock(page, "While you're here", table.concat(lines, "\n")).level = 2
+    return matches
 end
 
 function archive.ReadQuest(id, savedTitle)
@@ -562,7 +576,7 @@ function archive.ReadQuest(id, savedTitle)
         addBlock(page, "Field notes", questNotes[id], archive.ShareDirections(page.title, questNotes[id]))
     end
     page.level = 2
-    alongTheWay(page, "Quest", id)
+    whileHere(page, "Quest", id)
     objectives(page, id, area)
     local function contactBlock(role, refs)
         local points = {}
@@ -606,9 +620,18 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         url = "https://www.wowhead.com/forever/" .. lower(kind) .. "=" .. id}
     local related = archive.ActiveLinks(kind, id)
     if #related > 0 then
-        local names = {}
-        for i, quest in ipairs(related) do names[i] = link("Quest", quest.id, quest.title) end
-        addBlock(page, "In your quest log", table.concat(names, "\n"))
+        local shared = kind == "Item" and whileHere(page, kind, id)
+        local shown, names, all = {}, {}, {}
+        for _, quest in ipairs(shared or {}) do shown[quest.id] = true end
+        for i, quest in ipairs(related) do
+            all[i] = link("Quest", quest.id, quest.title)
+            if not shown[quest.id] then names[#names+1] = all[i] end
+        end
+        local log = addBlock(page, "In your quest log", table.concat(names, "\n"))
+        if shared then
+            if log then log.gentleBody = table.concat(all, "\n")
+            else page.gentleLog = table.concat(all, "\n") end
+        end
     end
     if kind == "Item" then
         local sources = sourcesForItem(id, title)
@@ -643,10 +666,11 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         -- Keep vendor lists accessible even when hundreds of creatures drop an item.
         local order = {objectDrops=1, vendors=2, questRewards=3, itemDrops=4, npcDrops=5}
         table.sort(sources, function(a,b) return order[a.kind.field] < order[b.kind.field] end)
+        local acquisition = archive.Acquisition and archive.Acquisition(id)
         if sources.count > 0 then
             local methods = {objectDrops = "World objects", npcDrops = "Creature drops", vendors = "Vendors",
                 itemDrops = "Inside another item", questRewards = "Quest rewards"}
-            local hints, counts = {}, {}
+            local hints, counts = {acquisition}, {acquisition}
             for _, group in ipairs(sources) do
                 local method = methods[group.kind.field]
                 hints[#hints + 1] = method
@@ -657,17 +681,24 @@ function archive.ReadEntry(kind, id, savedTitle, query)
             page.level = 2
         end
         local points = {}
-        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true, points) or "No sources recorded.")
+        local block = targetBlock(page, "Where to get it", sources.count > 0 and archive.SourceText(sources, 1, previewSize, false, true, points) or acquisition or "The Archive has yet to record a source.")
         block.points = points
         block.sourcePreview = true
-        if sources.count == 0 then block.share = nil end
+        if sources.count == 0 then
+            if acquisition then
+                block.copyLabel = title
+                block.share = archive.ShareDirections(title, acquisition)
+            else
+                block.share = nil
+            end
+        end
         if sources.count > previewSize then block.sources = sources end
         page.level = 2
         local starts = db.Item.startQuest(id)
         if starts and starts > 0 then questList(page, "Starts a quest", {starts}) end
         questList(page, "Related quests", db.Item.relatedQuests(id))
     else
-        alongTheWay(page, "Npc", id)
+        whileHere(page, "Npc", id)
         page.farmSources = {npc = true, {kind = {field = "npcDrops", entity = "Npc"}, ids = {id}}}
         addBlock(page, "Role", db.Npc.subName(id))
         local points = {}
@@ -693,13 +724,16 @@ function archive.ApplyGuidance(page, level)
     if level == 1 and page.sourceHint then
         visible[1] = {heading = "Source types", body = page.sourceHint}
     end
+    if level == 1 and page.gentleLog then
+        visible[#visible+1] = {heading = "In your quest log", body = page.gentleLog}
+    end
     for _, block in ipairs(page.blocks) do
         local minimum = block.level or 1
         if block.note and block.body == block.note then minimum = 3 end
         if minimum > level then
             offer(minimum)
         else
-            local body = block.body
+            local body = level == 1 and block.gentleBody or block.body
             if block.hints then
                 body = block.hints[level]
                 offer(level + 1)

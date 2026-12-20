@@ -1,4 +1,4 @@
-# Pocket Archivist Test Bench 0.4.0
+# Pocket Archivist Test Bench 0.4.1
 
 A developer-only desktop companion for Windows (Python 3.9+ with Tk), with
 the same offline runner used in CI. It tests the actual addon Lua files
@@ -43,6 +43,10 @@ checking contents and integrity. The report records the addon version and
 source fingerprint, test output, elapsed seconds and manual observations.
 Manual entries are session-only until exported; no automatic pass is
 inferred from a player note or a previous addon version.
+
+## What changed in 0.4.1
+
+- Check item acquisition labels, shared objectives on item pages, guidance levels and the display of missing drop rates.
 
 ## What changed in 0.4.0
 

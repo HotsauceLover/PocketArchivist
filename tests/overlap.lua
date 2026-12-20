@@ -53,13 +53,17 @@ assert(not hint(5755))
 change({1486,1487,99},"QUEST_ACCEPTED")
 assert(#hint(5755)==2 and #hint(3636)==2 and not a.Overlaps("Quest",99))
 assert(#a.Overlaps("Quest",1487)[1].creatures==2)
+local pair=assert(a.Overlaps("Item",6443))
+assert(#pair==2 and #pair[1].creatures==2 and not a.Overlaps("Item",5881))
 local before=reads
 progress[1487]={{text="Deviate Viper slain",finished=true},{text="Deviate Ravager slain"}}
 change(roster,"QUEST_LOG_UPDATE")
 assert(not hint(5755) and #hint(3636)==2 and reads==before)
+assert(a.Overlaps("Item",6443)[1].creatures[1]==3636)
 ready[1486]=true
 change(roster,"QUEST_LOG_UPDATE")
 assert(not hint(3636) and not a.Overlaps("Quest",1487))
+assert(not a.Overlaps("Item",6443))
 change({1487},"QUEST_REMOVED")
 assert(not hint(3636))
 ready, progress={},{}

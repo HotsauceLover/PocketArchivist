@@ -675,7 +675,7 @@ local function createMapDialog(parent)
     end)
     function dialog:Filter(filter)
         self.filter, self.farm.filter = filter, filter
-        self.list, self.filtered, self.hasRates = pins.FarmChoices(self.farm, filter)
+        self.list, self.filtered, self.hasRates, self.canCompare = pins.FarmChoices(self.farm, filter)
         local previous = self.zone
         local target = previous and previous.map
         self.zone, self.choices = nil, self.list
@@ -829,11 +829,17 @@ local function createMapDialog(parent)
                 or (bulk and "Choose a zone. Pin All Zones uses the selected filter." or "Choose a zone to see its sources.")
             hint:SetText(self.farm.done and help or "Looking up farming locations…")
         end
+        local shapesOnly = false
         if sortable and self.farm.byRate and not zone then
             hint:SetText(self.hasRates and "Highest Classic rate per zone for one creature. Even 100% can vary in Forever."
                 or "No Classic rates for these creatures. You can still pin their locations.")
         elseif zone and zone.hasCreatures and not self.farm.npc then
-            hint:SetText(zone.label .. " · Classic rates may vary. Gold previews clear when the map closes.")
+            shapesOnly = not self.farm:HasRates(zone)
+            hint:SetText(zone.label .. (shapesOnly and " · No Classic drop rates here. Locations are still available."
+                or " · Classic rates may vary. Gold previews clear when the map closes."))
+        elseif farming and self.farm.done and self.filter == 1 and not self.farm.npc and not zone
+            and self.canCompare then
+            hint:SetText("Choose a zone or select Creatures to sort by reported Classic drop rates.")
         elseif farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
         end
@@ -877,7 +883,7 @@ local function createMapDialog(parent)
                     local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText("Sources")
-                    row.area:SetText((zone and self.farm:Describe(data)) or ((data.current and "Current zone · " or "") ..
+                    row.area:SetText((zone and self.farm:Describe(data, shapesOnly)) or ((data.current and "Current zone · " or "") ..
                         #data.sources .. (#data.sources == 1 and " source" or " sources") ..
                         (data.rate and (" · Top creature " .. pins.RateText(data.rate) .. " (Classic)") or "")))
                 elseif data.current then
@@ -1908,7 +1914,7 @@ local function createGuidePage(parent, popup)
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
                 .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. Farming pairs Classic Wowhead drop reports from QuestieDB with Forever creature locations. Rates may differ in Forever."
-                .. "\n\nPocket Archivist draws paths and areas from recorded locations. Terrain and live spawns can vary.\n\nChoose a website below to copy its address."
+                .. "\n\nProfession notes draw on Wowhead, Icy Veins and WoW-professions. Pocket Archivist estimates areas and paths from recorded locations. Live spawns can vary.\n\nChoose a website below to copy its address."
         elseif welcome then
             headingText = alternate and ("Beneath the banners of the " .. alternate) or guide.Greeting()
             if alternate then intro = intro .. "\n\n" .. banners.Closing(side) end

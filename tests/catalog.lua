@@ -210,3 +210,46 @@ assert(block.body:find("31.0") and block.body:find("32.0") and block.points[2].l
 archive.ApplyGuidance(page,2)
 assert(block.body=="The Hall of Thanes" and block.points[2].line==1 and not block.share:find("32.0"))
 print("Source alternatives, paging, duplicate lines, quest tags and graded collection hints passed")
+
+-- Only checked IDs can add a profession. Never infer it from an English
+-- name or let it change the number of selectable database sources.
+assert(loadfile("PocketArchivist/Acquisition.lua"))("PocketArchivist",archive)
+i.objectDrops,i.npcDrops,i.vendors,i.relatedQuests=list,list,list,list
+i.class=function(id) return id==1467 and 12 or 7 end
+for id, method in pairs({[2996]="Tailoring",[6291]="fishing",[6290]="Cooking",
+        [2770]="Mining",[2840]="Smelted",[1251]="First Aid",[2318]="Skinning",
+        [6370]="Alchemy",[4359]="Engineering",[2447]="Herbalism"}) do
+    names[id]="Translated name"
+    local entry=archive.ReadEntry("Item",id)
+    local b=section(entry,"Where to get it")
+    assert(b.body:find(method,1,true) and b.share:find(method,1,true))
+    assert(entry.farmSources.count==0 and #b.points==0)
+end
+for id,name in pairs({[1467]="Spotted Sunfish",[4575]="Medicine Staff",[15926]="Spellbinder Orb",
+        [17062]="Recipe: Mithril Head Trout",[99999]="Raw Brilliant Smallfish"}) do
+    names[id]=name
+    local b=section(archive.ReadEntry("Item",id),"Where to get it")
+    assert(not b.share and b.body:find("yet to record"))
+end
+i.npcDrops=function() return {21} end
+i.vendors=function() return {22} end
+local mixed=archive.ReadEntry("Item",6291)
+assert(mixed.farmSources.count==2 and section(mixed,"Recorded sources").body:find("fishing"))
+assert(section(mixed,"Where to get it").body:find("Scout"))
+archive.ApplyGuidance(mixed,1)
+assert(section(mixed,"Source types").body:find("fishing") and mixed.blocks[1].body:find("Vendors"))
+
+archive.ActiveLinks=function() return {{id=11,title="Direct"}} end
+archive.Overlaps=function() return {{id=11,title="Direct",creatures={21}},{id=12,title="Other",creatures={21}}} end
+for level=1,3 do
+    local entry=archive.ReadEntry("Item",6291)
+    archive.ApplyGuidance(entry,level)
+    local text=""
+    for _,b in ipairs(entry.blocks) do text=text..b.heading..b.body end
+    local _,hits=text:gsub("pa:Quest:11|","")
+    local _,creatureHits=text:gsub("pa:Npc:21|","")
+    if level>1 then assert(creatureHits==2) end -- one example plus the drop source
+    assert(hits==1 and (text:find("While you're here",1,true)~=nil)==(level>1))
+    assert((text:find("pa:Quest:12|",1,true)~=nil)==(level>1))
+end
+print("Profession notes, mixed sources and graded shared item links passed")

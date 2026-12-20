@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -48,7 +48,9 @@ MANUAL = [
     "Compare Copy with the source, then preview another source and check your original pins",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
-    "Check a shared creature, follow its quest link, then finish one objective",
+    "Compare a catch and a meal, then an item with a profession and other sources",
+    "Compare a zone without rates to a mixed list in Farming",
+    "Check While you're here on a quest item, follow a link, then finish a shared objective",
 ]
 
 

@@ -188,6 +188,11 @@ for i,expected in ipairs({"34.1%","<0.1%",">99.9%","100%"}) do
     assert(farm:Describe(z.sources[i])==expected.." reported in Classic · 1 pin")
 end
 assert(farm:Describe(z.sources[5])=="Drop rate unknown · 1 pin")
+local missing={sources={z.sources[5],gathering[1]}}
+assert(farm:HasRates(z) and not farm:HasRates(missing))
+assert(farm:Describe(z.sources[5],true)=="1 pin")
+assert(farm:Describe(gathering[1],true)=="World object")
+assert(farm:Describe(z.sources[5])=="Drop rate unknown · 1 pin")
 assert(farm:Describe(gathering[1])=="World object")
 local direct = pins.FarmIndex({npc=true,{kind={field="npcDrops",entity="Npc"},ids={3}}})
 direct:Scan(40)
