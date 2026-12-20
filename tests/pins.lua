@@ -226,3 +226,40 @@ for i,id in ipairs({6,5,3,4,8}) do assert(sorted.sources[i].creatureID==id) end
 assert(original[1].creatureID==3 and sorted.sources[3]==original[1])
 assert(not pins.FarmChoices(direct,3)[1].rate)
 print("Current zone, highest creature rate, missing reports, ties and reversible sorting passed")
+
+-- Exercise the real provider and close hook with a second entry already marked.
+pins.Clear()
+local map=WorldMapFrame
+function map:HookScript(event,fn) assert(event=="OnHide" and not self.close) self.close=fn end
+function map:IsShown() return self.open end
+function OpenWorldMap(id) map.map=id map.open=true end
+function InCombatLockdown() return false end
+function archive.QueueBookRefresh() book.queued=true end
+function book:Show() self.shown=true end
+function book:Hide() self.shown=false end
+book.selected=321
+pins.FarmToggle(book,{original[1]})
+local old = pins.FarmRows(original[1])[1]
+local dialog={farm=true,number=2}
+function dialog:IsShown() return true end
+function dialog:Display(n) assert(n==2) self.returned=true end
+book.mapDialog=dialog
+book.selected=987
+local temp={map=old.map,key=old.key,x=old.x,y=old.y}
+local area={map=old.map,key="patch",x=12,y=20,radius=3}
+pins.Open(book,{temp,area})
+assert(visible.patch.preview and visible[old.key].preview and not temp.preview)
+assert(not book.shown and book.viewingMap and not pins.MarkedOn(book,old.map))
+map.open=false map.close()
+assert(book.shown and dialog.returned and not next(visible))
+book.selected=321
+assert(pins.FarmPinned(book,{original[1]}))
+pins.Open(book,{{map=old.map}})
+assert(visible[old.key] and not visible[old.key].preview and not visible.patch)
+book.mapDialog=nil
+pins.Clear()
+pins.Open(book,{area})
+assert(not pins.Any() and visible.patch.preview)
+map.open=false map.close()
+assert(not pins.Any() and book.queued and not next(visible))
+print("Temporary pins and areas clear on map close and retain other entries' markings")

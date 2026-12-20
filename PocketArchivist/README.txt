@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.4 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.5 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -76,9 +76,9 @@ turning in Marks of Honor.
 Map and Farming
 
 Map opens a single zone directly or lets you choose a continent and zone.
-Your current zone comes first when it has a match. Open map beside a source
-takes you to its zone with your existing markings. With Clear directions,
-Pin beside an individual location marks the recorded point or points.
+Your current zone comes first when it has a match. With Clear directions,
+Open map or Show area beside a source previews its locations in gold.
+Pin keeps those markings in your chosen color after the map closes.
 
 For materials, open an item such as Silk Cloth or Copper Ore and choose
 Farming. Filter by All Sources, Gathering (world objects) or Creatures.
@@ -86,8 +86,10 @@ Farming on an NPC page shows that creature’s recorded locations.
 
 Choose Sources to see a zone's list. Pin marks one source. Pin All marks
 the zone across pages. Pin All Zones covers the filtered list. When only
-one choice is available, use its own button. Open map shows the selected
-zone. Close the map to return to your entry. The mouse wheel changes pages
+one choice is available, use its own button. Copy selects one source with
+a recorded coordinate for Ctrl+C or Command+C. View zone shows your markings
+for this entry or previews this page if none are marked in the zone.
+Close the map to return to the same Farming page. The mouse wheel changes pages
 in the open list. Your usual guidance setting stays the same.
 
 Ore and herbs · Suggested Path draws one route through clusters of recorded
@@ -97,7 +99,7 @@ may have no route. Terrain, caves and live spawns can vary.
 Creature drops · Under Sources, a percentage is a Classic Wowhead report
 for that item and creature from QuestieDB. Unknown means no usable report.
 The counts show map markings for that source, not live creatures. Pin a
-source and choose Open map to see isolated pins and shaded groups.
+source and choose View zone to see isolated pins and shaded groups.
 
 In Farming > Creatures, check Sort by drop % to compare multiple sources.
 Your zone stays first. Other zones sort by the highest Classic rate for

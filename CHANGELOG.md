@@ -1,4 +1,10 @@
-# Pocket Archivist 1.1.3-beta.4 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.5 — Hunting Grounds
+
+- **Open map** and **Show area** beside a source preview locations in gold. Close the map to clear the preview and keep your existing pins.
+- Return to the same Farming zone, filter, sort and page. **View zone** shows your markings for this entry or previews the current page if the zone has none.
+- **Copy** on a Farming row selects the source and a recorded coordinate. Press Ctrl+C or Command+C.
+
+## Pocket Archivist 1.1.3-beta.4 — Hunting Grounds
 
 - Under **Farming → Creatures**, check **Sort by drop %** to keep your zone first and compare other zones by their highest reported creature drop rate. Open **Sources** to see which creature it belongs to. Uncheck to restore the original order.
 - Classic estimates come through QuestieDB. Forever drops may differ. Creatures without an estimate still have map controls.

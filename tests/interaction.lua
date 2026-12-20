@@ -9,6 +9,8 @@ for _,f in ipairs({b.rows[1],b.titleHover}) do
 end
 local pins=sim.archive.Pins
 function pins.FirstActive() end
+function pins.MarkedOn() return false end
+function pins.FarmRows(source) return {{map=source.map,x=source.x,y=source.y}} end
 function pins.FarmPinned() return false end
 function pins.FarmChoices(index) return index.zones,index.zones end
 local index={zones={},calls=0}
@@ -72,8 +74,26 @@ assert(d.zone==z and d.path:IsVisible() and d.path:GetText()=="Suggested Areas")
 d.sortRates:SetChecked(true)
 sim:click(d.sortRates)
 assert(index.byRate and d.zone==z and d.number==1)
+local source=z.sources[6]
+source.map,source.x,source.y=6,35.4,42.3
+sim:click(d.next)
+sim:click(d.rows[1].copy)
+assert(b.copy:IsVisible() and b.copy.edit:GetText():find("Spot 6 — Zone 6 (35.4, 42.3)",1,true))
+assert(b.copy.edit.highlight and b.copy.edit.focus)
+b.copy:Hide()
+opened=nil
+sim:click(d.rows[1].preview)
+assert(opened==6)
+b.viewingMap=true
+b:Hide()
+d:fire("OnHide")
+b.viewingMap=nil
+b:Show()
+d:Display(d.number)
+assert(d.zone==z and d.filter==3 and d.sortRates:GetChecked() and d.number==2)
+assert(d.rows[1].data==source and d.rows[1].copy:IsVisible())
 sim:click(d.zones)
-assert(d.number==2)
+assert(d.number==2 and not d.rows[1].copy:IsShown() and not d.rows[1].preview:IsShown())
 sim:click(d.filters[1])
 assert(not d.sortRates:IsShown())
 d:Hide()

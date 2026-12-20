@@ -56,6 +56,7 @@ guide.releases = {
     {version = "1.1.3-beta.2", name = "Hunting Grounds", text = "Source previews show two different ways to collect an item when possible. Repeated directions share a line. Look for (Quest Item) beside objectives and in item details. Try /pa 96403 for a hint about Important Heirlooms that follows your guidance setting."},
     {version = "1.1.3-beta.3", name = "Hunting Grounds", text = "Along the way points out creatures shared by active quests. Open a quest or creature and choose A helpful reference or Clear directions. Follow a teal name to look closer. Hints clear as you finish the work."},
     {version = "1.1.3-beta.4", name = "Hunting Grounds", text = "In Farming, choose Creatures and check Sort by drop % to keep your zone first and compare the highest reported creature rate in each zone. Classic estimates can differ in Forever. Open Sources to see each creature and try Suggested Areas where locations cluster."},
+    {version = "1.1.3-beta.5", name = "Hunting Grounds", text = "Open a source on the map to preview it in gold. Close the map to return to the same Farming page. Pin keeps a location marked. Copy beside a Farming source selects its name and a recorded coordinate."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -23,7 +23,7 @@ LABELS = {
     "players": "Class, race, level, faction and window bounds",
     "chat": "Chat links, update notices and unsaved notes",
     "dialogs": "Keyboard copying, popup navigation and pending searches",
-    "interaction": "Item tooltips, wheel isolation and idle work",
+    "interaction": "Item tooltips, farming return, source copying and idle work",
     "upgrade": "Saved settings and character data after upgrades",
     "professions": "Ledger bag changes, Tailoring and Engineering",
     "ledger": "Material goals and inventory progress",
@@ -44,6 +44,8 @@ LABELS = {
 MANUAL = [
     "Help and Gear layout, chat clicks, keyboard copying and audio",
     "Map zoom, fog, map changes, path traversal and clearing",
+    "Open a Farming source on page two, close the map and check the sort, zone and page",
+    "Compare Copy with the source, then preview another source and check your original pins",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
     "Check a shared creature, follow its quest link, then finish one objective",

@@ -351,10 +351,7 @@ end
 local function labelPin(control)
     local rows = control.rows
     local count = #rows
-    if rows.hasArea then
-        control:SetText("Open map")
-        return
-    end
+    control.preview:SetText(rows.hasArea and "Show area" or "Open map")
     local action = archive.Pins.AllPinned(book, rows) and "Unpin" or "Pin"
     control:SetText(count > 1 and (action .. " " .. count) or action)
 end
@@ -363,21 +360,24 @@ local function pinControl(block, index, rows)
     block.controls = block.controls or {}
     local control = block.controls[index]
     if not control then
-        control = button(block, "", 94)
+        control = button(block, "", 72)
+        control.preview = button(block, "", 86)
+        control.preview:SetPoint("RIGHT", control, "LEFT", -4, 0)
+        control.preview:SetScript("OnClick", function()
+            book.search:ClearFocus()
+            book.copy:Hide()
+            archive.Pins.Open(book, control.rows)
+        end)
         control:SetScript("OnClick", function(self)
             book.search:ClearFocus()
             book.copy:Hide()
-            if self.rows.hasArea then
-                archive.Pins.Open(book, {{map = self.rows[1].map}})
-            else
-                archive.Pins.Toggle(book, self.rows)
-            end
+            archive.Pins.Toggle(book, self.rows)
         end)
         control:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.rows[1].label, 1, .82, .35, 1, true)
             if self.rows.hasArea then
-                GameTooltip:AddLine("Open the zone and see any existing markings.", 1, 1, 1)
+                GameTooltip:AddLine("Keep these areas and isolated pins on your map.", 1, 1, 1)
             elseif #self.rows > 1 then
                 GameTooltip:AddLine("Recorded locations · Up to 8 per area", 1, 1, 1)
             end
@@ -389,6 +389,7 @@ local function pinControl(block, index, rows)
         end)
         block.controls[index] = control
     end
+    control.preview:Show()
     control.rows = rows
     labelPin(control)
     control:ClearAllPoints()
@@ -419,7 +420,7 @@ local function layoutBody(b, width, top)
         region:SetPoint("TOPLEFT", 0, -top)
         region:SetSpacing(2)
         local rows = b.pinLines[i]
-        region:SetWidth(width - (rows and 102 or 0))
+        region:SetWidth(width - (rows and 170 or 0))
         region:SetText(line)
         region:Show()
         if rows then pinControl(b, i, rows):SetPoint("TOPRIGHT", 0, -top) end
@@ -446,11 +447,11 @@ local function layoutEntry()
         local warningShown = b.warningButton and b.warningButton:IsShown()
         if warningShown then headingWidth = headingWidth - b.warningButton:GetWidth() - 6 end
         if b.more and b.more:IsShown() then headingWidth = headingWidth - b.more:GetWidth() - 5 end
-        for _, control in pairs(b.controls or {}) do control:Hide() end
+        for _, control in pairs(b.controls or {}) do control:Hide() control.preview:Hide() end
         local single = b.pinLines[1] and not (b.body:GetText() or ""):find("\n", 1, true)
         if single then
             pinControl(b, 1, b.pinLines[1]):SetPoint("TOPRIGHT", headingWidth - width, 2)
-            headingWidth = headingWidth - 99
+            headingWidth = headingWidth - 167
         end
         b.heading:SetWidth(headingWidth)
         b.heading:SetPoint("TOPLEFT")
@@ -524,7 +525,20 @@ local function createMapDialog(parent)
         row.name:SetMaxLines(1)
         row.area = font(box, "GameFontHighlightSmall", GOLD)
         row.area:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row.copy = button(box, "Copy", 56)
+        row.copy:SetScript("OnClick", function()
+            local s = row.data
+            local text = ("%s · %s — %s (%.1f, %.1f)"):format(parent.entryTitle, s.label, dialog.zone.label, s.x, s.y)
+            copyText("Copy source", text)
+        end)
+        row.preview = button(box, "Open map", 88)
+        row.preview:SetScript("OnClick", function()
+            parent.copy:Hide()
+            pins.Open(parent, pins.FarmRows(row.data))
+        end)
         row.pin = button(box, "", 100)
+        row.preview:SetPoint("RIGHT", row.pin, "LEFT", -5, 0)
+        row.copy:SetPoint("RIGHT", row.preview, "LEFT", -5, 0)
         row.pin:SetPoint("RIGHT", row, "LEFT", -6, 0)
         row.pin:SetScript("OnClick", function()
             pins.FarmToggle(parent, dialog.zone and {row.data} or row.data.sources)
@@ -626,11 +640,31 @@ local function createMapDialog(parent)
         pins.TogglePath(parent, dialog.zone)
         dialog:Display(dialog.number)
     end)
-    dialog.showFarm = button(box, "Open map", 105)
+    dialog.showFarm = button(box, "View zone", 105)
     dialog.showFarm:SetPoint("TOPRIGHT", -20, -72)
+    dialog.showFarm:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("View zone", 1, .82, .35)
+        GameTooltip:AddLine("See your markings. If this zone has none for this entry, preview the sources on this page in gold.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    dialog.showFarm:SetScript("OnLeave", function() GameTooltip:Hide() end)
     dialog.showFarm:SetScript("OnClick", function()
         local first = pins.FirstActive(parent)
-        if dialog.zone then first = {map=dialog.zone.map} end
+        if dialog.zone then
+            -- A zone with explicit markings opens as selected. Otherwise
+            -- preview only the on-screen sources, never a whole database.
+            if not pins.MarkedOn(parent, dialog.zone.map) then
+                local rows = {}
+                for _, row in ipairs(dialog.rows) do
+                    if row.data and row.data.x and row.data.y then
+                        for _, mark in ipairs(pins.FarmRows(row.data)) do rows[#rows+1] = mark end
+                    end
+                end
+                if #rows > 0 then return pins.Open(parent, rows) end
+            end
+            first = {map=dialog.zone.map}
+        end
         if first then pins.Open(parent, {{map=first.map}}) end
     end)
     dialog.bulk = button(box, "", 148)
@@ -659,6 +693,7 @@ local function createMapDialog(parent)
         self:Display(1)
     end
     function dialog:Browse(index, points)
+        self.farm, self.zone = nil, nil
         local function finish()
             local groups, byContinent, seen = {}, {}, {}
             local current = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
@@ -711,6 +746,7 @@ local function createMapDialog(parent)
         end)
     end
     function dialog:Farm(index)
+        self.mapGroups, self.loadingMap = nil, nil
         self.filter = index.filter or 1
         self.filtered, self.list = {}, {}
         self.farm, self.zone, self.choices = index, nil, {}
@@ -730,6 +766,12 @@ local function createMapDialog(parent)
         scan()
     end
     dialog:SetScript("OnHide", function(self)
+        -- Parent visibility changes fire OnHide for its children too.
+        if self.farm and self:IsShown() and parent.viewingMap then return end
+        if self.farm then
+            if parent.copy then parent.copy:Hide() end
+            archive.QueueBookRefresh()
+        end
         self:SetScript("OnUpdate", nil)
         self.farm, self.zone, self.choices = nil, nil, {}
         self.filtered, self.list = nil, nil
@@ -791,7 +833,7 @@ local function createMapDialog(parent)
             hint:SetText(self.hasRates and "Highest Classic rate per zone for one creature. Even 100% can vary in Forever."
                 or "No Classic rates for these creatures. You can still pin their locations.")
         elseif zone and zone.hasCreatures and not self.farm.npc then
-            hint:SetText(zone.label .. " · Rates may differ in Forever. Pin a source, then open the map.")
+            hint:SetText(zone.label .. " · Classic rates may vary. Gold previews clear when the map closes.")
         elseif farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
         end
@@ -815,12 +857,17 @@ local function createMapDialog(parent)
             row.name:ClearAllPoints()
             row.name:SetPoint("TOPLEFT", 20, -(farming and 120 or 78) - (i-1)*43)
             row.pin:SetShown(farming and data ~= nil)
-            -- All sources in this view share the same Open map action above.
+            local mapped = zone and data and data.x ~= nil and data.y ~= nil
+            row.preview:SetShown(mapped or false)
+            row.copy:SetShown(mapped or false)
+            row.pin:SetWidth(zone and 66 or 100)
             row:SetShown(data ~= nil and not zone)
             row.pin:ClearAllPoints()
             if zone then row.pin:SetPoint("TOPRIGHT", -20, -125 - (i-1)*43)
             else row.pin:SetPoint("RIGHT", row, "LEFT", -6, 0) end
             row.name:SetShown(data ~= nil)
+            row.area:SetWidth(zone and 390 or 400)
+            row.area:SetMaxLines(1)
             row.area:SetShown(data ~= nil and (farming or data.current == true))
             if data then
                 row.name:SetText(data.label)
@@ -1108,6 +1155,7 @@ function archive.QueueBookRefresh()
     C_Timer.After(0.12, function()
         book.refreshPending = false
         if not book:IsShown() then return end
+        if book.mapDialog and book.mapDialog.farm and book.mapDialog:IsVisible() then return end
         if book.kind == "Quest" and book.query == "" and archive.ActiveQuests() ~= book.matches then
             showJournal(true)
         elseif book.selected and book.state ~= liveState(book.kind, book.selected) then

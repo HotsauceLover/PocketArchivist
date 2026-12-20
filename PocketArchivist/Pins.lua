@@ -3,6 +3,10 @@ local pins = {}
 archive.Pins = pins
 local maps, provider, owner, lastKey
 local active = {}
+-- A preview is scoped to one map visit. Never change the selected entry,
+-- its hidden markers, or the source rows held by the farming index.
+local preview = {}
+local gold = {low={.84,.38,.02}, high={1,.95,.35}, shade={1,.68,.09,.45}}
 local areaTemplate = "PocketArchivistAreaTemplate"
 local template = "PocketArchivistMapPinTemplate"
 
@@ -385,6 +389,7 @@ local function tint(gem, palette)
 end
 
 function pins.Clear()
+    preview = {}
     reset(nil)
     refresh()
 end
@@ -441,7 +446,7 @@ function pins.Sample(parent, key)
 end
 
 function pin:OnAcquired(row)
-    tint(self.gem, palettes[pins.Color()])
+    tint(self.gem, row.preview and gold or palettes[pins.Color()])
     self.row = row
     -- Pooled pins must restore full size when reused for a single location.
     if row.compact then self:SetScalingLimits(1, .42, .72)
@@ -452,14 +457,18 @@ function pin:OnMouseEnter()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(self.row.label, 1, .82, .35, 1, true)
     GameTooltip:AddLine(("%s (%.1f, %.1f)"):format(self.row.area, self.row.x, self.row.y), 1, 1, 1)
-    GameTooltip:AddLine("Pocket Archivist · Shift-click to remove", unpack(palettes[pins.Color()].hint))
+    if self.row.preview then
+        GameTooltip:AddLine("Preview · Clears when the map closes", 1, .82, .35)
+    else
+        GameTooltip:AddLine("Pocket Archivist · Shift-click to remove", unpack(palettes[pins.Color()].hint))
+    end
     GameTooltip:Show()
 end
 function pin:OnMouseLeave()
     if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
 end
 function pin:OnMouseClickAction(button)
-    if button == "LeftButton" and IsShiftKeyDown() then
+    if not self.row.preview and button == "LeftButton" and IsShiftKeyDown() then
         self:OnMouseLeave()
         pins.Remove(self.row)
     end
@@ -490,7 +499,7 @@ function patch:OnCanvasSizeChanged()
     self:SetPosition(self.row.x / 100, self.row.y / 100)
 end
 function patch:OnAcquired(row)
-    self.fill:SetColorTexture(unpack(palettes[pins.Color()].shade))
+    self.fill:SetColorTexture(unpack((row.preview and gold or palettes[pins.Color()]).shade))
     self.row = row
     self:OnCanvasSizeChanged()
 end
@@ -516,9 +525,12 @@ local function attach(map)
             else canvas:AcquirePin(routeTemplate,route.points) end
         end
         for key, row in pairs(farmMarkers(id)) do
-            if not active[key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
+            if not active[key] and not preview[key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
         for _, row in pairs(active) do
+            if row.map == id and not preview[row.key] then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
+        end
+        for _, row in pairs(preview) do
             if row.map == id then canvas:AcquirePin(row.radius and areaTemplate or template, row) end
         end
     end
@@ -616,6 +628,13 @@ function pins.Toggle(book, rows)
     end
 end
 
+function pins.MarkedOn(book, map)
+    if owner ~= entryKey(book) then return false end
+    if selected[map] or (route and route.map == map) then return true end
+    for _, row in pairs(active) do if row.map == map then return true end end
+    return false
+end
+
 function pins.FirstActive(book)
     if owner == entryKey(book) then
         if route then return route end
@@ -626,7 +645,7 @@ function pins.FirstActive(book)
     end
 end
 
-function pins.Open(book, rows, farmSource)
+function pins.Open(book, rows)
     if InCombatLockdown() then archive.Chat("Open the map after combat.") return end
     local first = rows[1]
     if not first or not OpenWorldMap then return end
@@ -636,19 +655,42 @@ function pins.Open(book, rows, farmSource)
         archive.Chat("This map is unavailable.")
         return
     end
-    if farmSource then pins.FarmToggle(book, {farmSource}, true)
-    elseif first.x then place(book, rows) end
+    preview = {}
+    if first.x then
+        if attach(map) then
+            for _, row in ipairs(rows) do
+                if row.key and row.x and row.y then
+                    local temp = {preview=true}
+                    for key, value in pairs(row) do temp[key] = value end
+                    preview[row.key] = temp
+                end
+            end
+        else
+            archive.Chat("This map cannot display a preview.")
+        end
+    end
+    -- A zone may reopen before the canvas refreshes its providers.
+    if provider then provider:RefreshAllData() end
     if not book.mapHooked then
         map:HookScript("OnHide", function()
+            if next(preview) then
+                preview = {}
+                if provider then provider:RemoveAllData() end
+            end
             if book.viewingMap then
                 book.viewingMap = nil
                 book:Show()
-                archive.QueueBookRefresh()
+                local dialog = book.mapDialog
+                if dialog and dialog.farm and dialog:IsShown() then
+                    dialog:Display(dialog.number)
+                else
+                    archive.QueueBookRefresh()
+                end
             end
         end)
         book.mapHooked = true
     end
-    if book.mapDialog then book.mapDialog:Hide() end
+    if book.mapDialog and not book.mapDialog.farm then book.mapDialog:Hide() end
     book.viewingMap = true
     book:Hide()
 end
