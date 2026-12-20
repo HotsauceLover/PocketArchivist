@@ -1,4 +1,4 @@
-# Pocket Archivist Test Bench 0.4.1
+# Pocket Archivist Test Bench 0.5.0
 
 A developer-only desktop companion for Windows (Python 3.9+ with Tk), with
 the same offline runner used in CI. It tests the actual addon Lua files
@@ -29,7 +29,7 @@ From the repository root:
 
 ```sh
 python3 testbench/runner.py --report test-report.json
-python3 testbench/runner.py --candidate dist/PocketArchivist-1.1.2.zip --report candidate.json
+python3 testbench/runner.py --candidate dist/PocketArchivist-1.1.3-beta.7.zip --report candidate.json
 ```
 
 The runner uses native Lua 5.1 + luac5.1 when available, otherwise Lupa's
@@ -43,6 +43,12 @@ checking contents and integrity. The report records the addon version and
 source fingerprint, test output, elapsed seconds and manual observations.
 Manual entries are session-only until exported; no automatic pass is
 inferred from a player note or a previous addon version.
+
+## What changed in 0.5.0
+
+- Verify the bundled snapshot, its attribution and ordinary loot counts offline.
+- Exercise creature discovery on gear, small samples, Classic fallback, quest isolation and current-zone ordering.
+- Before a planned data refresh, run `python3 scripts/refresh_drops.py --latest` or select a revision with `--commit SHA`. Review both changed files and run the suite. Ordinary builds use the checked-in pair. Restore both from the same prior revision to roll back.
 
 ## What changed in 0.4.1
 

@@ -1,4 +1,11 @@
-# Pocket Archivist 1.1.3-beta.6 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.7 — Hunting Grounds
+
+- Look up an item to find creatures reported by Forever players alongside its usual chests, vendors and other sources. Gear reports cover the base item across random bonuses.
+- Open **Farming → Creatures → Sources** for estimates and the number of looted corpses. **Sort by drop %** keeps your zone first, groups small samples separately and labels Classic estimates. Locations still come from QuestieDB.
+- The December 20, 2026 snapshot comes with this build. Dungeon and raid rates may run high when empty corpses go uncounted. See **? → Sources** for details.
+- Thanks to [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables). Pocket Archivist pools and indexes their counts by item under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Import credits and changes are in DROP-DATA.txt.
+
+## Pocket Archivist 1.1.3-beta.6 — Hunting Grounds
 
 - **While you're here** connects unfinished quests through shared creatures. Check a quest, a needed item or a creature at **A helpful reference** or **Clear directions**. Choose **I'm stuck** to reveal a connection from **A gentle reminder**.
 - Selected fish, meals, materials and crafted items now name a profession alongside any recorded sources. An unknown source stays open for further research.

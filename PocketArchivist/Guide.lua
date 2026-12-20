@@ -58,6 +58,7 @@ guide.releases = {
     {version = "1.1.3-beta.4", name = "Hunting Grounds", text = "In Farming, choose Creatures and check Sort by drop % to keep your zone first and compare the highest reported creature rate in each zone. Classic estimates can differ in Forever. Open Sources to see each creature and try Suggested Areas where locations cluster."},
     {version = "1.1.3-beta.5", name = "Hunting Grounds", text = "Open a source on the map to preview it in gold. Close the map to return to the same Farming page. Pin keeps a location marked. Copy beside a Farming source selects its name and a recorded coordinate."},
     {version = "1.1.3-beta.6", name = "Hunting Grounds", text = "Look for While you're here on quests, items and creatures that help with more than one unfinished quest. Choose A helpful reference or Clear directions to see it. Selected materials, fish and crafted items now name their professions. In Farming, choose Creatures to compare reported rates."},
+    {version = "1.1.3-beta.7", name = "Hunting Grounds", text = "Look up an item to see creatures other players have looted, including gear with random bonuses. In Farming, choose Creatures and open Sources to compare estimated rates and sample sizes. Your zone stays first. Visit Help → Sources for credits and limitations."},
 }
 
 guide.closingTitle = "A Word from the Archivist"

@@ -30,7 +30,7 @@ end
 -- database's shared arrays intact and require matching localized names.
 function paths.Sources(sources, db)
     if not nodes[sources.id] then return sources end
-    local copy, found = {}, {}
+    local copy, found = {id=sources.id}, {}
     for i, group in ipairs(sources) do
         copy[i] = group
         if group.kind.field == "objectDrops" then

@@ -5,6 +5,8 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
+from refresh_drops import verify as verify_drops
+
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = ROOT / "PocketArchivist"
 
@@ -21,7 +23,8 @@ def build(destination, tag=None):
     bindings = ET.parse(binding_file).getroot()
     if bindings.tag != "Bindings" or not bindings.findall("Binding"):
         raise ValueError("Bindings.xml must declare the add-on bindings")
-    files = [toc, binding_file, ADDON / "README.txt"]
+    verify_drops(ADDON)
+    files = [toc, binding_file, ADDON / "README.txt", ADDON / "DROP-DATA.txt"]
     for line in lines:
         line = line.strip()
         if line and not line.startswith("#"):

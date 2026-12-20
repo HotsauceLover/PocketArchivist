@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -36,6 +36,7 @@ LABELS = {
     "banners": "Alliance, Horde and racial greetings",
     "connection": "Missing or incompatible QuestieDB",
     "share": "Sharing and private drafts",
+    "drops": "Forever reports, source coverage, small samples and mixed sorting",
     "pins": "Map pins, filters and farming areas",
     "cloth": "Cloth source fallback and clusters",
     "paths": "Suggested paths and coordinate limits",
@@ -49,7 +50,8 @@ MANUAL = [
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
     "Compare a catch and a meal, then an item with a profession and other sources",
-    "Compare a zone without rates to a mixed list in Farming",
+    "Check Forever estimates, small samples, Classic fallback, zone order and map return",
+    "Look up a random gear drop and a quest item. Check source attribution under Help",
     "Check While you're here on a quest item, follow a link, then finish a shared objective",
 ]
 
@@ -107,7 +109,7 @@ def verify(path):
     names = [line.strip().replace(chr(92), "/") for line in lines
              if line.strip() and not line.lstrip().startswith("#")]
     expected = {"PocketArchivist/" + n: folder / n for n in
-                names + ["PocketArchivist.toc", "Bindings.xml", "README.txt"]}
+                names + ["PocketArchivist.toc", "Bindings.xml", "README.txt", "DROP-DATA.txt"]}
     expected["PocketArchivist/LICENSE"] = ROOT / "LICENSE"
     with zipfile.ZipFile(path) as z:
         if len(z.namelist()) != len(set(z.namelist())):
@@ -194,6 +196,7 @@ def run(on_result=lambda row: None, candidate=None):
         add(result("Release routing", "SKIP", "Requires Bash on Unix or GitHub Actions."))
     else:
         add(execute("Release routing", [sys.executable, "tests/routing.py"]))
+    add(execute("Snapshot validation and attribution", [sys.executable, "tests/snapshot.py"]))
     add(package(candidate))
     if identity() != (version, digest):
         add(result("Source consistency", "FAIL", "Addon source changed during the run"))

@@ -166,16 +166,17 @@ end
 -- until the player explicitly asks for the complete zone list.
 function pins.FarmIndex(sources)
     local db = archive.Connect()
-    local item = sources.id
+    local item, reports = sources.id, sources.reports
     local npc = sources.npc
     local cloth, classic
     if not npc then
         sources = archive.Paths.Sources(sources, db)
         sources, cloth, classic = archive.Cloth.Sources(sources, db)
     end
-    local index = {zones = {}, cloth = cloth, classic = classic, npc = npc}
+    local index = {zones = {}, cloth = cloth, classic = classic, npc = npc, dropDate = reports and archive.dropDate}
     local byMap, group, cursor, names = {}, 1, 1, {}
     function index:Scan(limit, firstOnly)
+        local start = debugprofilestop and debugprofilestop()
         while sources[group] and limit > 0 do
             local kind = sources[group].kind
             local id = sources[group].ids[cursor]
@@ -207,6 +208,7 @@ function pins.FarmIndex(sources)
                                     local list = entry.sources
                                     list[#list+1] = {zone=zone, map=info.map,
                                         creatureID=kind.field == "npcDrops" and id or nil,
+                                        report=kind.field == "npcDrops" and reports and reports[id] or nil,
                                         node=kind.entity == "Object" and archive.Paths.IsNode(item,id),
                                         category=kind.entity == "Object" and 2 or 3,
                                         sourceKey=kind.field .. ":" .. id .. ":" .. zone, x=x, y=y, spawns=coords,
@@ -219,6 +221,7 @@ function pins.FarmIndex(sources)
                     end
                 end
                 if firstOnly and #self.zones > 0 then break end
+                if start and debugprofilestop() - start >= 2 then break end
             end
         end
         self.done = not sources[group]
@@ -228,7 +231,8 @@ function pins.FarmIndex(sources)
     function index:Rate(source)
         if not npc and item and source.creatureID then
             if source.rate == nil then
-                source.rate = archive.Cloth.ReportedRate(db, item, source.creatureID) or false
+                source.rate = source.report and source.report.rate
+                    or archive.Cloth.ReportedRate(db, item, source.creatureID) or false
             end
             return source.rate or nil
         end
@@ -245,7 +249,7 @@ function pins.FarmIndex(sources)
         end
         return zone.hasRates
     end
-    -- The Forever source list remains authoritative outside the cloth fallback.
+    -- Creature estimates follow the ID across zones. Shape counts are local.
     function index:Describe(source, shapesOnly)
         if not source.creatureID then return source.detail end
         if source.description then return shapesOnly and source.shapes or source.description end
@@ -262,7 +266,9 @@ function pins.FarmIndex(sources)
         if not npc then
             local rate = self:Rate(source)
             detail = "Drop rate unknown"
-            if rate then
+            if source.report then
+                detail = archive.Drops.Label(source.report)
+            elseif rate then
                 detail = pins.RateText(rate) .. " reported in Classic"
             end
         end
@@ -310,10 +316,22 @@ function pins.RateText(rate)
     return text .. "%"
 end
 
+-- Avoid comparing a Classic estimate or a one-off observation directly
+-- against a better sampled Forever rate. Unknowns remain selectable.
+local function evidence(row)
+    if row.report then return row.report.few and 2 or 3 end
+    return row.rate and 1 or 0
+end
+
 local function byRate(a,b)
     if a.current ~= b.current then return a.current end
+    local first, second = evidence(a), evidence(b)
+    if first ~= second then return first > second end
     local left, right = a.rate or 0, b.rate or 0
     if left ~= right then return left > right end
+    if a.report and b.report and a.report.sample ~= b.report.sample then
+        return a.report.sample > b.report.sample
+    end
     if a.label ~= b.label then return a.label < b.label end
     return (a.sourceKey or a.map) < (b.sourceKey or b.map)
 end
@@ -339,7 +357,7 @@ function pins.FarmChoices(index, filter)
             if ranked then
                 for _, source in ipairs(sources) do
                     local rate = index:Rate(source)
-                    if rate and (not peak or rate > peak) then peak = rate end
+                    if rate and (not peak or byRate(source, peak)) then peak = source end
                 end
                 if peak then
                     hasRates = true
@@ -347,7 +365,7 @@ function pins.FarmChoices(index, filter)
                 end
             end
             zones[#zones+1] = {map=zone.map, label=zone.label, current=zone.current,
-                sources=sources, hasCreatures=hasCreatures, rate=peak}
+                sources=sources, hasCreatures=hasCreatures, rate=peak and peak.rate, report=peak and peak.report}
         end
     end
     -- Sort view copies only. Keep bulk selections and default ordering intact.

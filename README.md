@@ -44,11 +44,11 @@ If you’re staying in a PvP bracket, check the XP reward before turning in Mark
 
 **Farming** on an item or NPC page lets you mark recorded sources. Choose **Sources** for a zone, **Pin** for one source, **Pin All** for a zone or **Pin All Zones** for the filtered list. Choose **Copy** beside a source for its name and a recorded coordinate. **View zone** shows your markings for this entry or previews the current page if there are none in the zone. Closing the map restores your Farming page and clears gold previews.
 
-- **Hunting Grounds preview (1.1.3-beta.6)** · **While you're here** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest, needed item or NPC page.
-- **Item sources** · Selected materials, fish and crafted goods now identify their professions. Existing links to creatures, vendors and other sources stay available. In Farming, a single note covers zones where all drop rates are unknown.
+- **Hunting Grounds preview (1.1.3-beta.7)** · **While you're here** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest, needed item or NPC page.
+- **Professions** · Selected materials, fish and crafted goods now identify their professions. Existing links to creatures, vendors and other sources stay available. In Farming, a single note covers zones where all drop rates are unknown.
 - **Item sources** · Source previews show different ways to collect an item when available. QuestieDB’s item class determines the **(Quest Item)** label. Look up **Important Heirlooms** and ask for more detail to reveal the vault hint.
-- **Sort by drop %** · In **Farming → Creatures**, keep your zone first and sort the rest by the highest Classic rate for a single creature. Open **Sources** to compare creatures, with unknown rates last. Uncheck to restore the usual order. A high percentage alone cannot predict how much you will collect.
-- **Creature drops** · In **Farming → Creatures → Sources**, each creature shows its pin and area counts. Percentages are Classic Wowhead reports supplied by QuestieDB for that specific item and creature. Unknown rates leave the map controls available. Drops may differ in Forever.
+- **Creature drops** · See reported sources on item pages, including creatures with no precise map position. Gear reports cover the base item. **Farming → Creatures → Sources** shows estimates, looted sample sizes and map markings. Forever counts come with PA. QuestieDB provides the locations and separately labeled Classic estimates.
+- **Sort by drop %** · Your zone stays first. Other zones use the first ranked creature in each zone. Rates sort within each group, starting with Forever, then small Forever samples (one drop or fewer than 10 looted corpses), Classic and unknown. A rate follows the creature across zones. Empty corpses can go uncounted in dungeons and raids, raising their estimates.
 - **Suggested Path** connects clusters of recorded gathering sites for ore and herbs. You may need to go around cliffs or find a cave entrance.
 - **Suggested Areas** shows groups of creature locations on NPC pages and under **Farming → Creatures → Sources** for items. Where Forever drops are missing, the Archive pairs Classic Wowhead reports supplied by QuestieDB with Forever spawn locations. Drops can differ.
 - **Hide Path** or **Hide Areas** leaves your pins in place. Shift-click a diamond to remove it. **Clear map** or `/pa clearpins` removes Pocket Archivist markings. They also clear when you mark another entry, reload or log out.
@@ -73,7 +73,7 @@ Use **Share** to select one detail. Choose **My note** only if you want to share
 
 Each faction has its own welcome. The introduction button lets you read the other faction’s story without marking a visit. In **? → Sound**, choose greeting and farewell voices or keep your character’s voice. Pick several to mix them across visits. The map keeps its own sounds. The addon uses the game’s recordings.
 
-**? → Sources** credits QuestieDB and Wowhead and offers addresses to visit the projects or report a data issue. Scroll to the end of **Release notes** for the earliest editions and *A Word from the Archivist*. The [changelog](CHANGELOG.md) includes the individual beta changes.
+**? → Sources** credits QuestieDB, Forever Drop Tables and Wowhead and offers addresses to visit the projects or report a data issue. Scroll to the end of **Release notes** for the earliest editions and *A Word from the Archivist*. The [changelog](CHANGELOG.md) includes the individual beta changes.
 
 ## What guides the Archive
 
@@ -86,6 +86,10 @@ A question in General Chat can be the start of an evening’s adventure. Even wh
 
 These principles guide [how we review new features](CONTRIBUTING.md).
 
-## License
+## Community loot data in the Hunting Grounds preview
+
+[Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables) publish the counts. Pocket Archivist pools the group sizes and indexes positive ordinary loot reports by item and creature under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Snapshot date, pinned source, import notices and changes](PocketArchivist/DROP-DATA.txt) include Blackthornes Farmer, Efficient Games and Everloot. To contribute new loot observations, follow [their collection and sharing instructions](https://github.com/valcheffnet/DropTables#adding-your-drops-to-the-shared-database).
+
+## Code license
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under the GNU General Public License, version 3 (GPL-3.0-only). [Full license](LICENSE)

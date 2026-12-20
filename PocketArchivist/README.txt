@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.6 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.7 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -96,15 +96,18 @@ Ore and herbs · Suggested Path draws one route through clusters of recorded
 sites. Heavy Thorium Ore, Demonsage and Moonroot are included. Sparse records
 may have no route. Terrain, caves and live spawns can vary.
 
-Creature drops · Under Sources, a percentage is a Classic Wowhead report
-for that item and creature from QuestieDB. Unknown means no usable report.
-The counts show map markings for that source, not live creatures. Pin a
-source and choose View zone to see isolated pins and shaded groups.
+Creature drops · Item pages include reports for creatures without coordinates.
+Gear reports apply to the base item across random bonuses. In Farming >
+Creatures > Sources, Forever shows an estimated chance per kill and the
+number of looted corpses in the sample. Rates follow the creature across
+zones. Empty corpses can go uncounted in dungeons and raids, raising the
+estimate. Coverage varies. Classic rates from QuestieDB are labeled separately.
 
-In Farming > Creatures, check Sort by drop % to compare multiple sources.
-Your zone stays first. Other zones sort by the highest Classic rate for
-one creature. Open Sources for individual rates. Unknowns come last.
-Uncheck to restore the original order. A rare spawn can have a high rate.
+Sort by drop % keeps your zone first. Each zone uses its first ranked
+creature. Rates sort within groups, starting with Forever, then smaller
+samples (one drop or fewer than 10 looted corpses), Classic and unknown.
+Uncheck to restore the original order. Pin a source and choose View zone
+to see isolated pins and shaded groups. A rare spawn can have a high rate.
 
 Suggested Areas shades clusters on NPC pages and in Creatures > Sources.
 Try Creatures for Linen, Wool, Silk, Mageweave or Runecloth. If direct drops
@@ -226,6 +229,12 @@ passages. No addon is needed to receive the message.
 
 Data and credits
 
+Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables
+Pocket Archivist pools and indexes reported creature loot by item.
+DropData.lua is licensed under CC BY-SA 4.0. See DROP-DATA.txt for the
+snapshot date, changes and notices for Blackthornes Farmer, Efficient Games
+and Everloot. https://creativecommons.org/licenses/by-sa/4.0/
+
 Pocket Archivist reads the installed QuestieDB Forever database on demand.
 It uses built-in game artwork. The English field notes are original summaries.
 Treacherous Cold's rifle landmarks draw on player reports by Goldenpineapple
@@ -242,7 +251,7 @@ https://willocompanion.com/articles/trouble-at-the-docks-quest
 https://playermanual.com/games/world-of-warcraft/forever/dungeons-raids/wailing-caverns/
 https://www.wowhead.com/forever/quest=6981/the-glowing-shard
 
-License
+Code license
 
 Copyright (C) 2026 HotsauceLover. Pocket Archivist is licensed under version 3
 of the GNU General Public License. The full text is in the accompanying LICENSE file.

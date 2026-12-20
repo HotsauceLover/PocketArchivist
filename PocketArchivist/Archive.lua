@@ -92,6 +92,19 @@ local equipmentSlots = {
 local slotAliases = {cloak = "back", shoulders = "shoulder", gloves = "hands",
     belt = "waist", boots = "feet", rings = "ring", trinkets = "trinket"}
 
+-- QuestieDB may name one random variant while the player owns another.
+-- Only fall back on a complete equipment stem and recognized suffixes on both names.
+local suffixes = {
+    ["the tiger"]=true, ["the beast"]=true, ["the eagle"]=true, ["the whale"]=true,
+    ["the gorilla"]=true, ["the boar"]=true, ["the monkey"]=true, ["the bear"]=true,
+    ["the owl"]=true, ["the falcon"]=true, ["the wolf"]=true, power=true, healing=true,
+    agility=true, strength=true, stamina=true, intellect=true, spirit=true,
+}
+local function equipmentStem(key)
+    local base, suffix = key:match("^(.+) of (.+)$")
+    if base and suffixes[suffix] then return base end
+end
+
 -- Each open search owns its cursor. Replacing it on a keystroke cancels the old scan.
 -- QuestieDB owns the full ID list and the name cache. Keep only actual matches here.
 function archive.NewSearch(text, kind)
@@ -147,6 +160,8 @@ function archive.NewSearch(text, kind)
         return key and equipmentSlots[slot][key]
     end
     local numericID = tonumber(query:match("^#?(%d+)$"))
+    local stem = kind == "Item" and catalog.class and equipmentStem(query)
+    local alternate, ambiguous
     local ids
     if numericID then
         ids = catalog.Exists(numericID) and {numericID} or {}
@@ -168,19 +183,22 @@ function archive.NewSearch(text, kind)
             if title and title ~= "" then
                 local key = lower(title)
                 local pos = numericID and 1 or key:find(query, 1, true)
-                if pos then
-                    local rank = 3
-                    if numericID or key == query then rank = 1 elseif pos == 1 then rank = 2 end
+                local variant = not pos and stem and key:sub(1,#stem) == stem and equipmentStem(key) == stem
+                if pos or variant then
+                    local class = (cap or variant) and catalog.class and catalog.class(id)
+                    local gear = class == 2 or class == 4
                     local requiredLevel
-                    if cap then
-                        local class = catalog.class and catalog.class(id)
-                        if class == 2 or class == 4 then requiredLevel = catalog.requiredLevel(id) end
-                    end
+                    if cap and gear then requiredLevel = catalog.requiredLevel(id) end
                     local withinCap = not cap or (type(requiredLevel) == "number"
                         and requiredLevel >= 0 and requiredLevel <= cap)
                     if withinCap and matchesSlot(id) then
-                        matches[#matches + 1] = {id = id, title = title, key = key, rank = rank,
-                            requiredLevel = requiredLevel}
+                        if pos then
+                            local rank = (numericID or key == query) and 1 or pos == 1 and 2 or 3
+                            matches[#matches + 1] = {id=id, title=title, key=key, rank=rank, requiredLevel=requiredLevel}
+                        elseif gear then
+                            if alternate then ambiguous = true end
+                            alternate = {id=id, title=title:sub(1,#stem), key=stem, rank=3, requiredLevel=requiredLevel}
+                        end
                     end
                 end
             end
@@ -188,6 +206,7 @@ function archive.NewSearch(text, kind)
             if start and index % 20 == 0 and debugprofilestop() - start >= 2 then break end
         end
         if index > #ids then
+            if #matches == 0 and alternate and not ambiguous then matches[1] = alternate end
             if #matches > 256 then
                 sort = incrementalSort(matches)
                 return
@@ -363,9 +382,10 @@ local function contacts(refs, area, points, role)
 end
 
 local previewSize = 2
+local creatureDrop = {field = "npcDrops", entity = "Npc", verb = "Drops from"}
 local sourceKinds = {
     {field = "objectDrops", entity = "Object", verb = "Look for"},
-    {field = "npcDrops", entity = "Npc", verb = "Drops from"},
+    creatureDrop,
     {field = "vendors", entity = "Npc", verb = "Sold by"},
     {field = "itemDrops", entity = "Item", verb = "Found in"},
     {field = "questRewards", entity = "Quest", verb = "Reward from"},
@@ -407,10 +427,13 @@ function archive.SourceText(sources, first, last, omitNote, linked, points)
         local label = name == sources.name and name or (sources.name .. " · " .. name)
         local start = points and #points + 1
         local place = entity.spawns and placeOf(entity, id, sources.area, points, label, #lines + 1, kind.field)
+        local report = kind == creatureDrop and sources.reports and sources.reports[id]
         local text = place
         if kind.entity ~= "Object" or name ~= sources.name or not place then
             if linked then name = link(kind.entity, id, name) end
-            text = at(kind.verb .. " " .. name, place)
+            local verb = report and report.extra and "Reported from" or kind.verb
+            text = at(verb .. " " .. name, place)
+            if report then text = text .. " · " .. archive.Drops.Label(report) end
         end
         -- Merge repeated directions within a method, retaining every map
         -- point on its visible line. Raw source IDs stay available by ordinal.
@@ -634,7 +657,13 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         end
     end
     if kind == "Item" then
+        local stem = equipmentStem(lower(title))
+        if stem and savedTitle and lower(savedTitle) == stem then
+            title = savedTitle
+            page.title, page.meta = title, page.meta .. "  ·  Base item"
+        end
         local sources = sourcesForItem(id, title)
+        if archive.Drops then archive.Drops.Attach(sources, db, creatureDrop) end
         page.farmSources = sources
         local showBracketNote = false
         local requested = lower(archive.Trim(query)):match("^guide:(%S+)$")
@@ -674,9 +703,23 @@ function archive.ReadEntry(kind, id, savedTitle, query)
             for _, group in ipairs(sources) do
                 local method = methods[group.kind.field]
                 hints[#hints + 1] = method
-                counts[#counts + 1] = method .. " (" .. #group.ids .. ")"
+                if group.added then
+                    local direct = #group.ids - group.added
+                    if direct > 0 then counts[#counts+1] = method .. " (" .. direct .. ")" end
+                    counts[#counts+1] = "Reported creatures (" .. group.added .. ")"
+                else
+                    counts[#counts+1] = method .. " (" .. #group.ids .. ")"
+                end
             end
-            addBlock(page, "Recorded sources", table.concat(counts, " · ")).level = 2
+            local summary = table.concat(counts, " · ")
+            if sources.reports then
+                local class = db.Item.class and db.Item.class(id)
+                if stem and (class == 2 or class == 4) then
+                    summary = summary .. "\nReports cover the base item across random bonuses."
+                end
+                summary = summary .. "\nForever Drop Tables · " .. archive.dropDate .. " · Instance rates may run high."
+            end
+            addBlock(page, "Recorded sources", summary).level = 2
             page.sourceHint = table.concat(hints, " · ")
             page.level = 2
         end

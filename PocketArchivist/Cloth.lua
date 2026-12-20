@@ -38,12 +38,25 @@ end
 
 function cloth.Sources(sources,db)
     if not materials[sources.id] then return sources end
+    local reported
     for _,group in ipairs(sources) do
-        if group.kind.field=="npcDrops" and #group.ids>0 then return sources,true end
+        if group.kind.field=="npcDrops" and #group.ids>0 then
+            if not group.reportsOnly then return sources,true end
+            reported = {}
+            for _,id in ipairs(group.ids) do reported[id] = true end
+        end
     end
     local report=reports(db,sources.id)
     local ids=report and report.ids
     if not ids or #ids==0 then return sources,true end
+    if reported then
+        local remaining = {}
+        for _,id in ipairs(ids) do
+            if not reported[id] then remaining[#remaining+1] = id end
+        end
+        if #remaining == 0 then return sources,true end
+        ids = remaining
+    end
     local result={}
     for i,g in ipairs(sources) do result[i]=g end
     result[#result+1]={kind={entity="Npc",field="npcDrops"},ids=ids,classic=true}

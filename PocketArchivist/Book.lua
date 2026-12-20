@@ -512,6 +512,11 @@ local function createMapDialog(parent)
     local hint = font(box, "GameFontHighlightSmall", GOLD)
     hint:SetPoint("TOPLEFT", 20, -48)
     hint:SetWidth(460)
+    local credit = font(box, "GameFontHighlightSmall", GOLD)
+    credit:SetPoint("BOTTOMLEFT", 20, 56)
+    credit:SetWidth(620)
+    credit:SetMaxLines(1)
+    credit:Hide()
     local close = CreateFrame("Button", nil, box, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function() dialog:Hide() end)
@@ -607,9 +612,10 @@ local function createMapDialog(parent)
     sortRates:SetHitRectInsets(0, -math.ceil(sortRates.Text:GetStringWidth()), 0, 0)
     sortRates:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Classic drop reports", 1, .82, .35)
-        GameTooltip:AddLine("Your zone stays first. Other zones sort by their highest reported creature rate. Unknown rates come last.", 1,1,1,true)
-        GameTooltip:AddLine("Classic Wowhead estimates from QuestieDB lack sample counts. Even 100% is no guarantee in Forever.", .82,.72,1,true)
+        GameTooltip:SetText("Creature drop estimates", 1, .82, .35)
+        GameTooltip:AddLine("Your zone stays first. Rates apply to a creature across zones. Each zone shows its first ranked creature.", 1,1,1,true)
+        GameTooltip:AddLine("Forever first, then small samples, Classic estimates and unknowns. Each group sorts by rate.", 1,1,1,true)
+        GameTooltip:AddLine("A single drop or fewer than 10 looted corpses counts as a small sample. Dungeon and raid rates can run high.", .82,.72,1,true)
         GameTooltip:Show()
     end)
     sortRates:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -624,7 +630,7 @@ local function createMapDialog(parent)
         if dialog.zone and dialog.zone.areas then
             GameTooltip:SetText("Suggested Areas", 1, .82, .35)
             GameTooltip:AddLine("Shaded areas show groups of creature locations recorded in QuestieDB for Forever.",1,1,1,true)
-            if dialog.farm.classic then
+            if dialog.farm.classic and not dialog.farm.dropDate then
                 GameTooltip:AddLine("QuestieDB lists these drops from Classic Wowhead reports. Drops may differ in Forever.",.82,.72,1,true)
             end
             GameTooltip:Show()
@@ -786,7 +792,13 @@ local function createMapDialog(parent)
             or "Choose a continent or zone to open the map.")
         local farming = self.farm ~= nil
         hint:SetWidth(farming and 620 or 460)
-        box:SetSize(farming and 660 or 500, farming and 394 or 352)
+        local date = farming and self.farm.dropDate
+        local showCredit = date and self.filter ~= 2
+        credit:SetShown(showCredit and true or false)
+        if showCredit then
+            credit:SetText("Forever Drop Tables contributors · " .. date .. " · Dungeon and raid estimates may run high.")
+        end
+        box:SetSize(farming and 660 or 500, showCredit and 416 or farming and 394 or 352)
         for i, control in ipairs(self.filters) do
             control:SetShown(farming and not self.farm.npc)
             control:SetEnabled(farming and self.farm.done and self.filter ~= i)
@@ -831,16 +843,16 @@ local function createMapDialog(parent)
         end
         local shapesOnly = false
         if sortable and self.farm.byRate and not zone then
-            hint:SetText(self.hasRates and "Highest Classic rate per zone for one creature. Even 100% can vary in Forever."
-                or "No Classic rates for these creatures. You can still pin their locations.")
+            hint:SetText(self.hasRates and "Your zone first. Each estimate belongs to one creature across all zones."
+                or "No estimates for these creatures. You can still pin their locations.")
         elseif zone and zone.hasCreatures and not self.farm.npc then
             shapesOnly = not self.farm:HasRates(zone)
-            hint:SetText(zone.label .. (shapesOnly and " · No Classic drop rates here. Locations are still available."
-                or " · Classic rates may vary. Gold previews clear when the map closes."))
+            hint:SetText(zone.label .. (shapesOnly and " · No drop estimates here. Locations are still available."
+                or " · Rates are estimates. Gold previews clear when the map closes."))
         elseif farming and self.farm.done and self.filter == 1 and not self.farm.npc and not zone
             and self.canCompare then
-            hint:SetText("Choose a zone or select Creatures to sort by reported Classic drop rates.")
-        elseif farming and self.farm.done and self.farm.classic and self.filter ~= 2 then
+            hint:SetText("Choose a zone or select Creatures to sort by estimated drop rate.")
+        elseif farming and self.farm.done and self.farm.classic and not date and self.filter ~= 2 then
             hint:SetText((self.zone and self.zone.label or "Choose a zone") .. " · Classic drop reports. Drops may differ in Forever.")
         end
         if farming and self.farm.done and #self.choices == 0 then
@@ -883,9 +895,18 @@ local function createMapDialog(parent)
                     local marked = pins.FarmPinned(parent, self.zone and {data} or data.sources)
                     row.pin:SetText((marked and "Unpin" or "Pin") .. (self.zone and "" or " All"))
                     row:SetText("Sources")
-                    row.area:SetText((zone and self.farm:Describe(data, shapesOnly)) or ((data.current and "Current zone · " or "") ..
-                        #data.sources .. (#data.sources == 1 and " source" or " sources") ..
-                        (data.rate and (" · Top creature " .. pins.RateText(data.rate) .. " (Classic)") or "")))
+                    if zone then
+                        row.area:SetText(self.farm:Describe(data, shapesOnly))
+                    else
+                        local detail = (data.current and "Current zone · " or "") ..
+                            #data.sources .. (#data.sources == 1 and " source" or " sources")
+                        if data.report then
+                            detail = detail .. " · " .. archive.Drops.Label(data.report)
+                        elseif data.rate then
+                            detail = detail .. " · " .. pins.RateText(data.rate) .. " (Classic)"
+                        end
+                        row.area:SetText(detail)
+                    end
                 elseif data.current then
                     row.area:SetText("Current zone")
                 end
@@ -1913,7 +1934,11 @@ local function createGuidePage(parent, popup)
         elseif sources then
             headingText = "Sources & acknowledgments"
             intro = "QuestieDB  ·  Required\nThe QuestieDB team and its contributors maintain the quest, item, creature and object records behind these pages. Your quest progress comes from the game."
-                .. "\n\nWowhead  ·  External reference\nWowhead and its community provide further reading. Farming pairs Classic Wowhead drop reports from QuestieDB with Forever creature locations. Rates may differ in Forever."
+                .. "\n\nForever Drop Tables contributors  ·  " .. (archive.dropDate or "Community reports")
+                .. "\nhttps://github.com/valcheffnet/DropTables"
+                .. "\nPocket Archivist groups reported loot by item and creature under CC BY-SA 4.0. Includes Blackthornes Farmer, EG Link by Efficient Games and Everloot. Full credits and changes are in DROP-DATA.txt."
+                .. "\n\nA rate estimates the chance per kill. Looted counts are sampled corpses. A single drop or fewer than 10 looted corpses gives limited evidence. Missing empty corpses can raise dungeon and raid estimates. Reports span builds and may miss sources."
+                .. "\n\nWowhead  ·  External reference\nClassic estimates from QuestieDB appear where Forever reports are missing. Drops may differ in Forever."
                 .. "\n\nProfession notes draw on Wowhead, Icy Veins and WoW-professions. Pocket Archivist estimates areas and paths from recorded locations. Live spawns can vary.\n\nChoose a website below to copy its address."
         elseif welcome then
             headingText = alternate and ("Beneath the banners of the " .. alternate) or guide.Greeting()
