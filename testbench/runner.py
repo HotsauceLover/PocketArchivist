@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -27,7 +27,7 @@ LABELS = {
     "upgrade": "Saved settings and character data after upgrades",
     "professions": "Ledger bag changes, Tailoring and Engineering",
     "ledger": "Material goals and inventory progress",
-    "recipes": "Recipe selection and import validation",
+    "recipes": "Recipe outputs, fixed materials and import validation",
     "catalog": "Quest, item and NPC catalog lookups",
     "overlap": "Dungeon progress, overlapping objectives and same-name links",
     "journal": "Quest progress and linked objectives",
@@ -49,10 +49,10 @@ MANUAL = [
     "Compare Copy with the source, then preview another source and check your original pins",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
-    "Compare a catch and a meal, then an item with a profession and other sources",
+    "Follow Brilliant Smallfish to its raw ingredient and Back. Preview a learned recipe and check its output page.",
     "Check Forever estimates, small samples, Classic fallback, zone order and map return",
     "Look up a random gear drop and a quest item. Check source attribution under Help",
-    "Check While you're here on a quest item, follow a link, then finish a shared objective",
+    "Check While you're here on an item while both shared objectives are unfinished. Finish one and check the hint clears.",
 ]
 
 

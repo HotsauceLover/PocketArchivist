@@ -3,7 +3,7 @@ for _, file in ipairs({"Ledger", "Recipes"}) do
     assert(loadfile("PocketArchivist/" .. file .. ".lua"))("PocketArchivist", a)
 end
 local names = {[4306]="Silk Cloth", [2840]="Copper Bar"}
-function a.Connect() return {Item={name=function(id) return names[id] end}} end
+function a.Connect() return {Item={name=function(id) return names[id] end, Exists=function(id) return id==4305 or names[id]~=nil end}} end
 local r, l = a.Recipes, a.Ledger
 assert(not r.Selected())
 local function slot(id, count)
@@ -64,3 +64,16 @@ PocketArchivistRecipes = nil
 assert(#r.UsedIn(4306)==0 and not r.Saved(3839))
 PocketArchivistRecipes = saved
 assert(#r.UsedIn(4306)==1)
+assert(#r.Materials(4305)==0)
+silk.outputItemID=4305
+r.Remember(silk)
+local ingredients=r.Materials(4305)
+assert(#ingredients==1 and ingredients[1].rows[1].goal==4 and ingredients[1].rows[1].id==4306)
+assert(#r.Materials(4306)==0)
+r.Remember({outputItemID=4305, recipeID=2999,name="Other method",reagentSlotSchematics={slot(2840,3)}})
+local methods=r.Materials(4305)
+assert(#methods==2 and methods[1].id==2999 and methods[2].id==3839)
+silk.outputItemID="4305"
+r.Remember(silk)
+assert(#r.Materials(4305)==1 and #r.UsedIn(4306)==1)
+print("Saved output links, older records and alternate recipes passed")

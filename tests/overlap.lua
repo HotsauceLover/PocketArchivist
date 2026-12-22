@@ -63,7 +63,7 @@ assert(a.Overlaps("Item",6443)[1].creatures[1]==3636)
 ready[1486]=true
 change(roster,"QUEST_LOG_UPDATE")
 assert(not hint(3636) and not a.Overlaps("Quest",1487))
-assert(not a.Overlaps("Item",6443))
+assert(not a.Overlaps("Item",6443) and not a.Overlaps("Quest",1486))
 change({1487},"QUEST_REMOVED")
 assert(not hint(3636))
 ready, progress={},{}

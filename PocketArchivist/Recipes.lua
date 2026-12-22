@@ -62,6 +62,9 @@ function recipes.Remember(data)
     local plan = recipes.Plan(data, 1)
     if not plan then return end
     local saved = {recipeID=data.recipeID, name=data.name, reagentSlotSchematics={}}
+    if positive(data.outputItemID) and archive.Connect().Item.Exists(data.outputItemID) then
+        saved.outputItemID = data.outputItemID
+    end
     for _, row in ipairs(plan) do
         saved.reagentSlotSchematics[#saved.reagentSlotSchematics + 1] = {
             quantityRequired=row.goal, reagents={{itemID=row.id}},
@@ -75,6 +78,31 @@ function recipes.Saved(id)
     local data = type(PocketArchivistRecipes) == "table" and PocketArchivistRecipes[id]
     if type(data) == "table" and data.recipeID == id and type(data.name) == "string"
         and type(data.reagentSlotSchematics) == "table" then return data end
+end
+
+-- One craft, keyed by the finished item. Names come from the player's catalog.
+-- These five simple dishes also work before the player learns Cooking.
+local catch = {[6290]=6291, [4592]=6289, [4593]=6308, [5095]=6361, [8364]=8365}
+function recipes.Materials(itemID)
+    local matches = {}
+    if type(PocketArchivistRecipes) == "table" then
+        for id in pairs(PocketArchivistRecipes) do
+            local data = recipes.Saved(id)
+            if data and data.outputItemID == itemID then
+                local plan = recipes.Plan(data, 1)
+                if plan then matches[#matches+1] = {id=id, name=data.name, rows=plan} end
+            end
+        end
+    end
+    if #matches > 0 then
+        table.sort(matches, function(a,b) return a.id < b.id end)
+    elseif catch[itemID] then
+        local id = catch[itemID]
+        local db = archive.Connect()
+        local name = db and db.Item.Exists(id) and db.Item.name(id)
+        if name and name ~= "" then matches[1] = {rows={{id=id, title=name, goal=1}}} end
+    end
+    return matches
 end
 
 function recipes.UsedIn(itemID)

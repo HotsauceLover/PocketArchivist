@@ -253,3 +253,40 @@ for level=1,3 do
     assert((text:find("pa:Quest:12|",1,true)~=nil)==(level>1))
 end
 print("Profession notes, mixed sources and graded shared item links passed")
+archive.ActiveLinks=list
+i.npcDrops,i.vendors=list,list
+assert(loadfile("PocketArchivist/Recipes.lua"))("PocketArchivist",archive)
+local heading="Materials needed · One craft"
+for cooked,raw in pairs({[6290]=6291,[4592]=6289,[4593]=6308,[5095]=6361,[8364]=8365}) do
+    names[cooked],names[raw]="Translated meal","Translated catch"
+    local entry=archive.ReadEntry("Item",cooked)
+    archive.ApplyGuidance(entry,2)
+    local materials=section(entry,heading)
+    assert(materials.body:find("1 × ",1,true) and materials.body:find("pa:Item:"..raw.."|hTranslated catch",1,true))
+    assert(entry.farmSources.count==0)
+    local function noPlan(e)
+        for _,b in ipairs(e.blocks) do assert(b.heading~=heading) end
+    end
+    noPlan(archive.ReadEntry("Item",raw))
+    local gentle=archive.ReadEntry("Item",cooked)
+    archive.ApplyGuidance(gentle,1)
+    noPlan(gentle)
+end
+archive.Recipes.Remember({recipeID=7751,outputItemID=6290,name="Different recipe",
+    reagentSlotSchematics={{quantityRequired=2,reagents={{itemID=6291}}}}})
+local page=archive.ReadEntry("Item",6290)
+assert(section(page,heading).body:find("2 ×",1,true))
+local n=0
+for _,block in ipairs(page.blocks) do if block.heading==heading then n=n+1 end end
+assert(n==1)
+names[4575]="Medicine Staff of the Tiger"
+i.class=function(id) return id==6290 and 0 or 2 end
+assert(archive.ReadEntry("Item",4575).title=="Medicine Staff")
+assert(archive.ItemTitle(5,"Sword of Power")=="Sword of Power")
+C_Item={GetItemNameByID=function(id) return "Sword" end}
+assert(archive.ItemTitle(5,"Sword of Power")=="Sword")
+assert(archive.ItemTitle(6290,"Sword of Power")=="Sword of Power")
+assert(archive.ItemTitle(6,"Blade of Power")=="Blade of Power")
+C_Item.GetItemNameByID=function() error("unavailable") end
+assert(archive.ItemTitle(5,"Sword of Power")=="Sword of Power")
+print("Direct gear titles, all five meals, guidance and recipe precedence passed")

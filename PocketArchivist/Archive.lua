@@ -105,6 +105,22 @@ local function equipmentStem(key)
     if base and suffixes[suffix] then return base end
 end
 
+-- Keep literal catalog names searchable. Confirm a base title only for
+-- displayed items, without requesting item loads during the catalog scan.
+function archive.ItemTitle(id, title)
+    if type(title) ~= "string" then return title end
+    local stem = equipmentStem(lower(title))
+    if not stem then return title end
+    local class = db and db.Item.class and db.Item.class(id)
+    if class ~= 2 and class ~= 4 then return title end
+    if id == 4575 and stem == "medicine staff" then return title:sub(1,#stem), true end
+    if C_Item and C_Item.GetItemNameByID then
+        local ok, base = pcall(C_Item.GetItemNameByID, id)
+        if ok and type(base) == "string" and lower(base) == stem then return base, true end
+    end
+    return title
+end
+
 -- Each open search owns its cursor. Replacing it on a keystroke cancels the old scan.
 -- QuestieDB owns the full ID list and the name cache. Keep only actual matches here.
 function archive.NewSearch(text, kind)
@@ -348,7 +364,7 @@ local collectionHints = {
 
 local questNotes = {
     [959] = "Enter the Wailing Caverns cave southwest of the Crossroads. Search the short side passages near the first fork, before the dungeon portal. Mad Magglish uses stealth, so walk into the alcoves to find him. Loot the 99-Year-Old Port from him.",
-    [1486] = "Head to Lushwater Oasis southwest of the Crossroads. Look for the skull-shaped entrance to Wailing Caverns. Deviate creatures in the entrance tunnels and inside the dungeon can drop hides. The expanded source list includes Deviate Vipers, which also count toward Deviate Eradication.",
+    [1486] = "Head to Lushwater Oasis southwest of the Crossroads. Look for the skull-shaped entrance to Wailing Caverns. Deviate creatures in the entrance tunnels and inside the dungeon can drop hides. Deviate Vipers also help with Deviate Eradication while you still need both hides and viper kills.",
     [6981] = "Speak to Sputtervalve in Ratchet first. Then take the shard to Falla Sagewind near Wailing Caverns. Their map positions are listed below.",
 }
 
@@ -658,8 +674,9 @@ function archive.ReadEntry(kind, id, savedTitle, query)
     end
     if kind == "Item" then
         local stem = equipmentStem(lower(title))
-        if stem and savedTitle and lower(savedTitle) == stem then
-            title = savedTitle
+        local display, confirmed = archive.ItemTitle(id, title)
+        if confirmed or (stem and savedTitle and lower(savedTitle) == stem) then
+            title = confirmed and display or savedTitle
             page.title, page.meta = title, page.meta .. "  ·  Base item"
         end
         local sources = sourcesForItem(id, title)
@@ -683,6 +700,16 @@ function archive.ReadEntry(kind, id, savedTitle, query)
             section.level = 1
             section.marksWarning = true
         end
+        local plans = archive.Recipes and archive.Recipes.Materials and archive.Recipes.Materials(id) or {}
+        for _, plan in ipairs(plans) do
+            local lines = {}
+            for _, row in ipairs(plan.rows) do
+                lines[#lines+1] = row.goal .. " × " .. link("Item", row.id, row.title)
+            end
+            local heading = "Materials needed · One craft"
+            if #plans > 1 then heading = heading .. " · " .. plan.name end
+            addBlock(page, heading, table.concat(lines, "\n")).level = 2
+        end
         local usedIn = archive.Recipes and archive.Recipes.UsedIn(id) or {}
         if #usedIn > 0 then
             local links = {}
@@ -696,6 +723,9 @@ function archive.ReadEntry(kind, id, savedTitle, query)
         local order = {objectDrops=1, vendors=2, questRewards=3, itemDrops=4, npcDrops=5}
         table.sort(sources, function(a,b) return order[a.kind.field] < order[b.kind.field] end)
         local acquisition = archive.Acquisition and archive.Acquisition(id)
+        if not acquisition and plans[1] and plans[1].name then
+            acquisition = "Made with a recipe you know"
+        end
         if sources.count > 0 then
             local methods = {objectDrops = "World objects", npcDrops = "Creature drops", vendors = "Vendors",
                 itemDrops = "Inside another item", questRewards = "Quest rewards"}

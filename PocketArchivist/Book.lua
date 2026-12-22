@@ -1156,7 +1156,7 @@ local function showPage(number, preferred, preserve, restore)
         row.questID = match and match.id
         row:SetShown(match ~= nil)
         if match then
-            row.title:SetText(match.title)
+            row.title:SetText(book.kind == "Item" and archive.ItemTitle(match.id, match.title) or match.title)
             row.sub:SetText(archive.Summary(match.id, book.kind))
             if match.id == preferred then selected = match end
         end

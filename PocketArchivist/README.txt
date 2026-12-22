@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.7 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.8 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -137,6 +137,12 @@ or required choices can still be tracked by setting individual goals.
 
 Open Ledger from Farming to set a goal for the item you are viewing.
 
+Materials needed shows one craft at A helpful reference or Clear directions.
+Follow an ingredient to its item page and choose Back to return. This works
+for five fish dishes and for learned recipes previewed with /pa recipe when
+the game supplies the output item ID and fixed materials. Preview older saved
+recipes again to add that link. Separate methods keep their own quantities.
+
 Preview a learned recipe to remember it on this character. Its materials link back to the recipe under Used In. Reopen it to calculate another batch with live bag counts. Completed material goals show Ready.
 
 Welcome and release notes
@@ -189,6 +195,16 @@ notes use individual item IDs, so a catch, a cooked dish and its recipe
 can have different sources. Coverage is partial. A profession alone does
 not supply coordinates or a drop rate. In Farming, choose Creatures to
 compare reported rates. One note covers a zone with no rate estimates.
+
+Medicine Staff uses the base name for all its random bonuses.
+https://www.wowhead.com/forever/item=4575/medicine-staff
+
+Cooking references from ForeverDB, checked December 22, 2026
+https://www.foreverdb.app/en/forever/spells/7751/brilliant-smallfish
+https://www.foreverdb.app/en/forever/spells/7753/longjaw-mud-snapper
+https://www.foreverdb.app/en/forever/spells/7755/bristle-whisker-catfish
+https://www.foreverdb.app/en/forever/spells/7827/rainbow-fin-albacore
+https://www.foreverdb.app/en/forever/spells/20916/mithril-headed-trout
 
 Profession references for this edition
 Wowhead Forever profession guides, item records and profession lists

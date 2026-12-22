@@ -1,4 +1,12 @@
-# Pocket Archivist 1.1.3-beta.7 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.8 — Hunting Grounds
+
+- **Materials needed** shows clickable ingredients for one craft. Try Brilliant Smallfish at A helpful reference or Clear directions. Five fish dishes work even without Cooking. For other crafts, preview a learned recipe with `/pa recipe`. The game must provide a result item and fixed ingredients.
+- Search for **Medicine Staff** by name, random bonus or ID 4575. The book shows its base name and groups reports across bonuses.
+- **While you're here** connects unfinished objectives. Once either shared target is done, the hint clears even before turn-in.
+- **Farming → Creatures** compares estimated drop rates and sample sizes, with your zone first. A small sample can be misleading. Dungeon and raid rates can run high.
+- Includes the December 20 snapshot from [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables), pooled and indexed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See DROP-DATA.txt for changes and import notices. QuestieDB remains the only required addon.
+
+## Pocket Archivist 1.1.3-beta.7 — Hunting Grounds
 
 - Look up an item to find creatures reported by Forever players alongside its usual chests, vendors and other sources. Gear reports cover the base item across random bonuses.
 - Open **Farming → Creatures → Sources** for estimates and the number of looted corpses. **Sort by drop %** keeps your zone first, groups small samples separately and labels Classic estimates. Locations still come from QuestieDB.
