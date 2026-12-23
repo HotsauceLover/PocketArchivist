@@ -45,8 +45,10 @@ for _, mac in ipairs({false, true}) do
     assert(prompt)
     selectSource(1)
     selectSource(2)
+    assert(dialog.label:GetText():find("Done, then Show 25 sources", 1, true))
     assert(not picker.next:IsEnabled())
     press(picker.prev, "Silk Cloth — Place 1")
+    assert(dialog.label:GetText() == "Copy directions")
     press(picker.prev, "Preview")
     assert(not picker.prev:IsEnabled())
     sim:click(block.more)
@@ -54,9 +56,11 @@ for _, mac in ipairs({false, true}) do
     press(block.copy, a.ShareDirections(block.section.heading, a.SourceText(sources, 1, 24)))
     for n=1,24 do selectSource(n) end
     assert(not picker.next:IsEnabled())
+    assert(dialog.label:GetText():find("Done, then Next in the book", 1, true))
     sim:click(block.pager.next)
     assert(not dialog:IsVisible() and not edit.focus)
     press(block.copy, "Where to get it — Place 25")
     selectSource(25)
+    assert(dialog.label:GetText() == "Copy directions")
     assert(not picker.next:IsEnabled())
 end

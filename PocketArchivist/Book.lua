@@ -169,6 +169,13 @@ local function createCopyDialog(parent)
         picker.label:SetText(index == 0 and "Shown text · Next for one source" or ("Source %d of %d"):format(number, sources.count))
         picker.prev:SetEnabled(index > 0)
         picker.next:SetEnabled(number < last)
+        -- The selector covers the visible page. Point to the book only when more records exist.
+        if number == last and last < sources.count then
+            local action = block.sourcePage == 0 and block.more:GetText() or "Next in the book"
+            dialog.label:SetText("For more, choose Done, then " .. action .. ".")
+        else
+            dialog.label:SetText("Copy directions")
+        end
         edit:SetText(value)
         dialog:SelectText()
     end

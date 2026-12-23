@@ -1,4 +1,16 @@
-# Pocket Archivist 1.1.3-beta.9 — Hunting Grounds
+# Pocket Archivist 1.1.3 — Hunting Grounds
+
+- **Find a place to farm.** Try `/pa item Wool Cloth`, then **Farming → Creatures**. Your zone comes first when available. Choose **Sources** to compare estimated drop rates and sample sizes. Turn on **Sort by drop %** when you want it.
+- **Keep your place.** Preview locations in gold or pin a source to keep it marked. Closing the map returns you to the same Farming list. When you copy an item source, the pop-up explains how to go beyond the two-source preview.
+- **While you're here** connects unfinished quests that share a creature. Follow a linked name from a quest, item or creature at **A helpful reference** or **Clear directions**. The hint clears when either shared objective is done.
+- **Trace an ingredient.** Look up Brilliant Smallfish and follow Raw Brilliant Smallfish. Five fish dishes include ingredient links. Preview a learned recipe with `/pa recipe` to remember materials for one craft when the game supplies a fixed recipe and its output.
+- **Look up gear by its base name.** Creature reports for items such as Medicine Staff cover all random bonuses together.
+
+The December 23, 2026 snapshot covers 5,089 items and 37,524 item–creature pairs. Reports are incomplete. Empty corpses can go uncounted in dungeons and raids, raising estimates. Classic estimates are labeled separately. QuestieDB for Forever remains the only required addon.
+
+Thanks to [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables). Pocket Archivist pools and indexes their counts by item under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See DROP-DATA.txt for the source revision, changes and import credits.
+
+## Pocket Archivist 1.1.3-beta.9 — Hunting Grounds
 
 - The December 23 snapshot covers 5,089 items and 37,524 item–creature pairs. Reports can change or disappear as the community revises its data. Estimates can run high in dungeons and raids when empty corpses go uncounted.
 - To copy one source, use **Copy** beside **Show sources**, then **Next** in the pop-up. Press Ctrl+C or Command+C on Mac. For a later source, expand the list and open its page first.

@@ -1,6 +1,6 @@
 # Pocket Archivist
 
-**Stable v1.1.2 — Between Battles** · WoW Forever · Requires QuestieDB
+**Stable v1.1.3 — Hunting Grounds** · WoW Forever · Requires QuestieDB
 
 An in-game field guide for any class in WoW Forever. Find quest landmarks and turn-ins, look up item sources, browse gear by level and slot, and keep notes or crafting goals. Pocket Archivist uses QuestieDB for reference data and your in-game quest log for progress.
 
@@ -44,9 +44,13 @@ If you’re staying in a PvP bracket, check the XP reward before turning in Mark
 
 **Farming** on an item or NPC page lets you mark recorded sources. Choose **Sources** for a zone, **Pin** for one source, **Pin All** for a zone or **Pin All Zones** for the filtered list. Choose **Copy** beside a source for its name and a recorded coordinate. **View zone** shows your markings for this entry or previews the current page if there are none in the zone. Closing the map restores your Farming page and clears gold previews.
 
-- **Hunting Grounds preview (1.1.3-beta.9)** · **While you're here** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest, needed item or NPC page.
+## Hunting Grounds
+
+Try `/pa item Wool Cloth`. Open **Farming → Creatures** and choose **Sources** for a zone. Compare sample sizes before you travel. A rare creature can have a high drop rate and still be hard to find.
+
+- **While you're here** highlights creatures shared by unfinished quests at the two higher guidance levels. Follow a linked name on a quest, needed item or NPC page.
 - **Professions** · Selected materials, fish and crafted goods now identify their professions. Existing links to creatures, vendors and other sources stay available. In Farming, a single note covers zones where all drop rates are unknown.
-- **Item sources** · Source previews show different ways to collect an item when available. On the item page, click **Copy** beside **Show sources**, then **Next** in the pop-up to select one source on that page. Press Ctrl+C or Command+C on Mac. QuestieDB’s item class determines the **(Quest Item)** label. Look up **Important Heirlooms** and ask for more detail to reveal the vault hint.
+- **Item sources** · Source previews show different ways to collect an item when available. On the item page, click **Copy** beside **Show sources**, then **Next** in the pop-up to select one source on that page. To go beyond the preview, choose **Done → Show sources** and reopen **Copy**. Press Ctrl+C or Command+C on Mac. QuestieDB’s item class determines the **(Quest Item)** label. Look up **Important Heirlooms** and ask for more detail to reveal the vault hint.
 - **Materials needed** · At A helpful reference or Clear directions, open Brilliant Smallfish and click Raw Brilliant Smallfish. Five fish dishes include ingredient links. Preview a learned recipe with `/pa recipe` to remember its fixed ingredients when the client identifies the result. Quantities are for one craft.
 - **Random bonuses** · Search for Medicine Staff, a specific bonus or item 4575. The book shows the base name when confirmed. Drop estimates cover all bonuses together.
 - **Creature drops** · See reported sources on item pages, including creatures with no precise map position. Gear reports cover the base item. **Farming → Creatures → Sources** shows estimates, looted sample sizes and map markings. Forever counts come with PA. QuestieDB provides the locations and separately labeled Classic estimates.
@@ -88,7 +92,7 @@ A question in General Chat can be the start of an evening’s adventure. Even wh
 
 These principles guide [how we review new features](CONTRIBUTING.md).
 
-## Community loot data in the Hunting Grounds preview
+## Community loot data
 
 [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables) publish the counts. Pocket Archivist pools the group sizes and indexes positive ordinary loot reports by item and creature under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Snapshot date, pinned source, import notices and changes](PocketArchivist/DROP-DATA.txt) include Blackthornes Farmer, Efficient Games and Everloot. To contribute new loot observations, follow [their collection and sharing instructions](https://github.com/valcheffnet/DropTables#adding-your-drops-to-the-shared-database).
 

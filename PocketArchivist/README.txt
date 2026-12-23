@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.9 — Hunting Grounds
+Pocket Archivist 1.1.3 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -229,7 +229,9 @@ Click Show sources to expand the two-source preview. Longer lists have up to
 24 sources per page. Use Wowhead link for the entry URL.
 On the item page, click Copy beside Show sources or Show fewer. The pop-up
 starts with the displayed directions. Click Next in the pop-up to select one
-source. For a later source, open its page in the book before clicking Copy.
+source. The preview stops at the second source. Choose Done, then Show
+sources to expand the list. For a later page, choose Done, use Next in
+the book, then open Copy again.
 The text is selected for you. Press Ctrl+C or Command+C on Mac.
 Use Select to highlight the text again if you click elsewhere.
 

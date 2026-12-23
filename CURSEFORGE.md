@@ -6,6 +6,10 @@ Pocket Archivist is a lightweight field guide for **WoW Forever** players of any
 
 Choose **A gentle reminder**, **A helpful reference** or **Clear directions**. If you need another clue, use **I'm stuck** or **More detail** on that page. Your usual preference carries over to your next search.
 
+### While you're here
+
+At **A helpful reference** or **Clear directions**, the book points out creatures that help with more than one unfinished quest. Follow the linked name to see what else you can collect. The hint clears when you finish the shared objective.
+
 ### Find gear and creature locations
 
 Browse gear by recorded equip level and slot. Try `/pa item level:19 slot:ring`, then open a result to see its sources. Hover gear to compare it with what you have equipped.
@@ -16,13 +20,13 @@ Open an NPC entry and choose **Farming** to browse its recorded spawn locations.
 
 ### Looking for materials?
 
-Try `/pa item Copper Ore` or `/pa item Silk Cloth`. Choose **Farming** to browse sources by zone. Mark individual sources, draw a suggested gathering path for ore or herbs, or shade areas where cloth-dropping creatures have been recorded. Clear your markings whenever you like.
+Try `/pa item Wool Cloth`. Open **Farming → Creatures** and choose **Sources** for a zone. Compare estimates and sample sizes, with your current zone first when available. Preview locations in gold or pin an area to keep it marked. Closing the map returns you to the same list. For ore and herbs, try a suggested gathering path. Terrain and live spawns vary.
 
-Suggestions depend on available records. A path can cross rough terrain. Live nodes and drops vary. Where Forever drop records are missing, cloth suggestions may use historical Classic reports with Forever creature locations.
+The included snapshot comes from [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables). Pocket Archivist pools and indexes their counts under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Credits and changes](https://github.com/HotsauceLover/PocketArchivist/blob/main/PocketArchivist/DROP-DATA.txt) accompany the data. No additional loot addon is required. Reports are incomplete. Dungeon and raid estimates can run high when empty corpses go uncounted. Classic estimates are labeled separately.
 
 ### Plan a craft
 
-Select a learned recipe in Professions, leave the window open and type `/pa recipe`. Enter a craft count to see how much you need and choose **Apply** to save material goals. Check them later with `/pa ledger`, or follow **Used In** from an ingredient to reopen a remembered recipe.
+Look up **Brilliant Smallfish** and follow its raw ingredient. To plan your own craft, select a learned recipe in Professions, leave the window open and type `/pa recipe`. Enter a craft count to see how much you need and choose **Apply** to save material goals. Check them later with `/pa ledger`, or follow **Used In** from an ingredient to reopen a remembered recipe.
 
 ### A page between friends
 
