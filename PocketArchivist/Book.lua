@@ -112,7 +112,7 @@ local function copyText(title, value, sourceBlock)
     dialog.picker:SetShown(sourceBlock ~= nil)
     dialog:SetHeight(sourceBlock and 138 or 112)
     if sourceBlock then
-        dialog.picker.label:SetText("Displayed directions")
+        dialog.picker.label:SetText("Shown text · Next for one source")
         dialog.picker.prev:Disable()
         dialog.picker.next:Enable()
     end
@@ -166,7 +166,7 @@ local function createCopyDialog(parent)
         if index > 0 then
             value = archive.ShareDirections(sources.name, archive.SourceText(sources, number, number, true))
         end
-        picker.label:SetText(index == 0 and "Displayed directions" or ("Source %d of %d"):format(number, sources.count))
+        picker.label:SetText(index == 0 and "Shown text · Next for one source" or ("Source %d of %d"):format(number, sources.count))
         picker.prev:SetEnabled(index > 0)
         picker.next:SetEnabled(number < last)
         edit:SetText(value)

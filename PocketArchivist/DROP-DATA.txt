@@ -1,11 +1,11 @@
 Pocket Archivist | Forever creature loot snapshot
 Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables
 https://creativecommons.org/licenses/by-sa/4.0/
-Source: https://github.com/valcheffnet/DropTables/blob/2d0d0d99313b043ca1e7a3c9e13f98e5d303ef54/data/shared.json
-Latest submission: 2026-12-20T14:37:45+00:00
-Source SHA-256: 12e81c58f9c68efd1ad7555fca4e2f92a2734e4168adcb693c9e4a8965625596
-DropData.lua SHA-256: cba4491579db8a5ad4959d4b141e13af847be6d6976dfd8d3a594e68158fa57a
-Items: 4912   Pairs: 33729
+Source: https://github.com/valcheffnet/DropTables/blob/7d38ee483ab27083562da10d2fa39bcd29c2e92a/data/shared.json
+Latest submission: 2026-12-23T10:26:51+00:00
+Source SHA-256: a1e782d66dd48399f8b00546815111e3300a42ffa1d6d70f442af9ac6dddcf15
+DropData.lua SHA-256: 197f4716dc39b2a0a7669481e9adf80ce163a7e17f440f07610d39d69c1ca3d8
+Items: 5089   Pairs: 37524
 
 Pocket Archivist pooled group sizes, retained positive normal-loot counts,
 removed names, locations and contributor identifiers and indexed by item.
@@ -41,7 +41,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 EG Link output, recorded by players on WoW Forever
-https://github.com/JIVESCORP/eg-link-output-wowf/tree/ebe76f0ddf54b82c08dbe45041d953bece0995ca/data/wowf
+https://github.com/JIVESCORP/eg-link-output-wowf/tree/f1cb54d16533b99894154b558d25072822b013e9/data/wowf
 Efficient Games, https://efficient.games
 CC BY 4.0
 Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0

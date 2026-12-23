@@ -1,4 +1,10 @@
-# Pocket Archivist 1.1.3-beta.8 — Hunting Grounds
+# Pocket Archivist 1.1.3-beta.9 — Hunting Grounds
+
+- The December 23 snapshot covers 5,089 items and 37,524 item–creature pairs. Reports can change or disappear as the community revises its data. Estimates can run high in dungeons and raids when empty corpses go uncounted.
+- To copy one source, use **Copy** beside **Show sources**, then **Next** in the pop-up. Press Ctrl+C or Command+C on Mac. For a later source, expand the list and open its page first.
+- Thanks to [Forever Drop Tables contributors](https://github.com/valcheffnet/DropTables). Pocket Archivist pools and indexes their counts by item under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See DROP-DATA.txt for changes and import notices. QuestieDB remains the only required addon.
+
+## Pocket Archivist 1.1.3-beta.8 — Hunting Grounds
 
 - **Materials needed** shows clickable ingredients for one craft. Try Brilliant Smallfish at A helpful reference or Clear directions. Five fish dishes work even without Cooking. For other crafts, preview a learned recipe with `/pa recipe`. The game must provide a result item and fixed ingredients.
 - Search for **Medicine Staff** by name, random bonus or ID 4575. The book shows its base name and groups reports across bonuses.

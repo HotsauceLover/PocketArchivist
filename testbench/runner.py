@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 LABELS = {
     "navigation": "Character defaults, page controls and Ledger navigation",
     "search": "Incremental sorting, cancellation and result order",
@@ -23,6 +23,7 @@ LABELS = {
     "players": "Class, race, level, faction and window bounds",
     "chat": "Chat links, update notices and unsaved notes",
     "dialogs": "Keyboard copying, popup navigation and pending searches",
+    "sourcecopy": "Item source selection, keyboard focus and pagination",
     "interaction": "Item tooltips, farming return, source copying and idle work",
     "upgrade": "Saved settings and character data after upgrades",
     "professions": "Ledger bag changes, Tailoring and Engineering",
@@ -46,7 +47,7 @@ MANUAL = [
     "Help and Gear layout, chat clicks, keyboard copying and audio",
     "Map zoom, fog, map changes, path traversal and clearing",
     "Open a Farming source on page two, close the map and check the sort, zone and page",
-    "Compare Copy with the source, then preview another source and check your original pins",
+    "Use Copy beside Show sources, then Next in the pop-up. Paste one source into unsent chat and compare it with the first row.",
     "Actual logout/reload: notes, bookmarks and preferences",
     "Combat, other addons and normal gameplay responsiveness",
     "Follow Brilliant Smallfish to its raw ingredient and Back. Preview a learned recipe and check its output page.",

@@ -1,4 +1,4 @@
-Pocket Archivist 1.1.3-beta.8 — Hunting Grounds
+Pocket Archivist 1.1.3-beta.9 — Hunting Grounds
 An in-game field guide for WoW Forever
 
 Use the question mark for guidance settings, introduction, release notes,
@@ -10,7 +10,7 @@ Exit WoW, open the release ZIP, and copy PocketArchivist to
 World of Warcraft\_forever_\Interface\AddOns\
 Replace the old PocketArchivist files when updating. The new key bindings
 load when the client starts. Keep QuestieDB enabled alongside Pocket Archivist.
-The Forever release of QuestieDB 1.1.15 was used for testing.
+Offline checks covered QuestieDB Forever 1.1.15 and 1.1.16.
 https://www.curseforge.com/wow/addons/questiedb
 
 Open the book
@@ -226,8 +226,10 @@ directions for the same method share a line. Counts still refer to records.
 to see how the field note changes as you ask for more detail.
 
 Click Show sources to expand the two-source preview. Longer lists have up to
-24 sources per page. Open Copy for displayed directions, or Wowhead link for the entry URL.
-In an expandable list, use Next in the pop-up to choose an individual source.
+24 sources per page. Use Wowhead link for the entry URL.
+On the item page, click Copy beside Show sources or Show fewer. The pop-up
+starts with the displayed directions. Click Next in the pop-up to select one
+source. For a later source, open its page in the book before clicking Copy.
 The text is selected for you. Press Ctrl+C or Command+C on Mac.
 Use Select to highlight the text again if you click elsewhere.
 
